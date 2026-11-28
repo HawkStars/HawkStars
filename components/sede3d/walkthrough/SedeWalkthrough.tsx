@@ -12,7 +12,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { floorLabel } from './floors';
 import LogoPreview, { NO_LOGO_TRIAL, type LogoTrial } from './LogoPreview';
 import MoveButtons from './MoveButtons';
 import { cn } from '@/lib/utils';
@@ -21,23 +20,20 @@ import WalkMinimap from './WalkMinimap';
 import type { BuildingSign, TrainingRoomSign } from './trainingRoomSigns';
 import type { Pose, RoomInfo, SpotId, WalkMap, WalkthroughScene } from './walkthroughScene';
 import { useRoomyScreen } from '../useRoomyScreen';
+import { Trans } from 'react-i18next';
+import { useWalkText } from './useWalkText';
 
 const MODEL_URL = '/models/sede-revit.glb';
 const JOYSTICK_RADIUS = 48;
-const SPEEDS: { label: string; factor: number }[] = [
-  { label: 'Devagar', factor: 0.6 },
-  { label: 'Normal', factor: 1 },
-  { label: 'Depressa', factor: 1.6 },
+const SPEEDS: { key: 'slow' | 'normal' | 'fast'; factor: number }[] = [
+  { key: 'slow', factor: 0.6 },
+  { key: 'normal', factor: 1 },
+  { key: 'fast', factor: 1.6 },
 ];
 
 /** Arrival points; their positions come from the `spot:<id>` nodes in the model. */
-const SPOTS: { id: SpotId; label: string }[] = [
-  { id: 'entrada', label: 'Entrada' },
-  { id: 'piso0', label: 'Piso 0 · Restaurante' },
-  { id: 'piso1', label: 'Piso 1 · Átrio' },
-  { id: 'formacao', label: 'Sala de formação A' },
-  { id: 'piso2', label: 'Piso 2 · Sala de formação B' },
-];
+/** Labels in i18n `spots.<id>`. */
+const SPOTS: SpotId[] = ['entrada', 'piso0', 'piso1', 'formacao', 'piso2'];
 
 type Props = {
   /** Names and logos shown in the two training rooms. */
@@ -52,6 +48,8 @@ type Props = {
  * the room you are in (a panel that opens and closes) and use the minimap to go anywhere.
  */
 const SedeWalkthrough = ({ signs, building }: Props) => {
+  const { t, floor, room: roomName } = useWalkText();
+  const b = { b: <b /> };
   const containerRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<WalkthroughScene | null>(null);
   const stickOrigin = useRef<{ id: number; x: number; y: number } | null>(null);
@@ -125,7 +123,7 @@ const SedeWalkthrough = ({ signs, building }: Props) => {
       if (e.code === 'KeyI') setExpanded((x) => !x);
       if (e.code === 'KeyP') setShowDoors((x) => !x);
       const i = Number(e.key) - 1;
-      if (Number.isInteger(i) && SPOTS[i]) sceneRef.current?.goTo(SPOTS[i].id);
+      if (Number.isInteger(i) && SPOTS[i]) sceneRef.current?.goTo(SPOTS[i]);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -196,11 +194,7 @@ const SedeWalkthrough = ({ signs, building }: Props) => {
 
   return (
     <div className='bg-bege-light relative h-[calc(100svh-5rem)] min-h-72 w-full overflow-hidden select-none'>
-      <div
-        ref={containerRef}
-        className='absolute inset-0'
-        aria-label='Visita em primeira pessoa à sede'
-      />
+      <div ref={containerRef} className='absolute inset-0' aria-label={t('sceneLabel')} />
 
       {status !== 'ready' && (
         <p
@@ -208,8 +202,8 @@ const SedeWalkthrough = ({ signs, building }: Props) => {
           className='text-body_regular absolute inset-0 grid place-items-center text-black/60'
         >
           {status === 'error'
-            ? 'Não foi possível carregar o modelo.'
-            : `A carregar o modelo 3D… ${Math.round(progress * 100)}%`}
+            ? t('loadError')
+            : t('loading', { percent: Math.round(progress * 100) })}
         </p>
       )}
 
@@ -243,44 +237,40 @@ const SedeWalkthrough = ({ signs, building }: Props) => {
       {status === 'ready' && !started && (
         <div className='absolute inset-0 z-20 grid place-items-center bg-black/30 p-4'>
           <div className='card border-bege-dark bg-bege-light w-full max-w-md border p-6 shadow-md'>
-            <p className='text-eyebrow text-green'>Visita virtual · teste</p>
-            <h1 className='text-h2_bold mt-1'>Percorre a sede HawkStars</h1>
+            <p className='text-eyebrow text-green'>{t('start.eyebrow')}</p>
+            <h1 className='text-h2_bold mt-1'>{t('start.title')}</h1>
             <ul className='mt-4 flex flex-col gap-1.5 text-sm text-black/70'>
               <li className='pointer-coarse:hidden'>
-                <b>W A S D</b> ou <b>↑ ↓</b> para andar, <b>← →</b> para rodar, <b>Shift</b> para
-                correr
+                <Trans t={t} i18nKey='start.walk' components={b} />
               </li>
               <li>
-                <b>Clica</b> (ou toca) no chão para ires até lá; no menu há botões de movimento, a
-                velocidade e a lista de todas as salas
+                <Trans t={t} i18nKey='start.click' components={b} />
               </li>
               <li className='pointer-coarse:hidden'>
-                <b>Rato</b> para olhar à volta, <b>Esc</b> para largar o rato
+                <Trans t={t} i18nKey='start.mouse' components={b} />
               </li>
               <li className='pointer-coarse:hidden'>
-                <b>I</b> abre ou fecha a informação da sala; aponta para uma placa e carrega em{' '}
-                <b>E</b> para ver os parceiros
+                <Trans t={t} i18nKey='start.info' components={b} />
               </li>
               <li className='hidden pointer-coarse:list-item'>
-                <b>Joystick</b> em baixo à esquerda para andar
+                <Trans t={t} i18nKey='start.joystick' components={b} />
               </li>
               <li className='hidden pointer-coarse:list-item'>
-                <b>Arrasta</b> no ecrã para olhar à volta; toca no nome da sala para saber mais
+                <Trans t={t} i18nKey='start.drag' components={b} />
               </li>
               <li>
-                As <b>portas</b> estão escondidas para veres por onde se passa; mostra-as no menu
+                <Trans t={t} i18nKey='start.doors' components={b} />
                 <span className='pointer-coarse:hidden'>
                   {' '}
-                  ou com a tecla <b>P</b>
+                  <Trans t={t} i18nKey='start.doorsKey' components={b} />
                 </span>
               </li>
               <li>
-                <b>Mapa</b> e botões dos pisos (ou teclas 1–5) para ir a qualquer sala. As escadas
-                também se sobem a pé.
+                <Trans t={t} i18nKey='start.map' components={b} />
               </li>
             </ul>
             <Button size='lg' className='mt-6 w-full' onClick={start}>
-              Começar a visita
+              {t('start.button')}
             </Button>
           </div>
         </div>
@@ -289,7 +279,7 @@ const SedeWalkthrough = ({ signs, building }: Props) => {
       {/* floors */}
       {walking && !locked && (
         <nav
-          aria-label='Ir para'
+          aria-label={t('menu.label')}
           className='card border-bege-dark bg-bege-light/95 absolute top-16 left-4 z-10 flex max-h-[calc(100%-5rem)] w-72 flex-col gap-1 overflow-y-auto border p-2 shadow-md md:top-4 md:max-h-[calc(100%-2rem)]'
         >
           <button
@@ -299,68 +289,68 @@ const SedeWalkthrough = ({ signs, building }: Props) => {
             onClick={() => setMenuChoice(!menuOpen)}
             className='flex items-center justify-between gap-3 rounded-md px-3 py-1.5 text-sm font-medium'
           >
-            Menu
+            {t('menu.toggle')}
             <LuChevronDown
               aria-hidden='true'
               className={cn('size-4 shrink-0 transition-transform', menuOpen && 'rotate-180')}
             />
           </button>
           <div id='walk-menu' className={cn('flex flex-col gap-1', !menuOpen && 'hidden')}>
-            {SPOTS.map((s, i) => (
+            {SPOTS.map((id, i) => (
               <Button
-                key={s.id}
+                key={id}
                 size='sm'
                 variant='ghost'
                 className='justify-start'
                 onClick={() => {
-                  goTo(s.id);
+                  goTo(id);
                   foldIfSmall();
                 }}
               >
                 <span className='w-4 text-black/40 tabular-nums pointer-coarse:hidden'>
                   {i + 1}
                 </span>
-                {s.label}
+                {t(`spots.${id}`)}
               </Button>
             ))}
             <div className='border-bege-dark mt-1 flex items-center justify-between gap-3 border-t px-3 pt-2'>
               <Label htmlFor='walk-doors' className='text-sm'>
-                Mostrar portas
+                {t('menu.doors')}
                 <span className='ml-1 text-xs text-black/40 pointer-coarse:hidden'>P</span>
               </Label>
               <Switch
                 id='walk-doors'
-                aria-label='Mostrar portas'
+                aria-label={t('menu.doors')}
                 checked={showDoors}
                 onCheckedChange={setShowDoors}
               />
             </div>
             <div className='flex items-center justify-between gap-3 px-3 pt-1'>
               <Label htmlFor='walk-buttons' className='text-sm'>
-                Botões de movimento
+                {t('menu.moveButtons')}
               </Label>
               <Switch
                 id='walk-buttons'
-                aria-label='Botões de movimento no ecrã'
+                aria-label={t('menu.moveButtonsAria')}
                 checked={moveButtons}
                 onCheckedChange={setMoveButtons}
               />
             </div>
             <div className='px-3 pt-1'>
               <p id='walk-speed' className='text-sm'>
-                Velocidade
+                {t('menu.speed')}
               </p>
               <div role='group' aria-labelledby='walk-speed' className='mt-1 flex gap-1'>
                 {SPEEDS.map((sp) => (
                   <Button
-                    key={sp.label}
+                    key={sp.key}
                     size='sm'
                     variant={speed === sp.factor ? 'default' : 'outline'}
                     aria-pressed={speed === sp.factor}
                     className='flex-1 px-2'
                     onClick={() => setSpeed(sp.factor)}
                   >
-                    {sp.label}
+                    {t(`speeds.${sp.key}`)}
                   </Button>
                 ))}
               </div>
@@ -372,49 +362,34 @@ const SedeWalkthrough = ({ signs, building }: Props) => {
                   foldIfSmall();
                 }}
               >
-                <SelectTrigger aria-label='Ir para uma sala' className='h-9 bg-white text-sm'>
-                  <SelectValue placeholder='Ir para uma sala…' />
+                <SelectTrigger aria-label={t('menu.goToRoom')} className='h-9 bg-white text-sm'>
+                  <SelectValue placeholder={t('menu.goToRoomPlaceholder')} />
                 </SelectTrigger>
                 <SelectContent>
                   {[...rooms]
-                    .sort((a, b) => a.floor.localeCompare(b.floor) || a.name.localeCompare(b.name))
+                    .sort(
+                      (a, c) =>
+                        a.floor.localeCompare(c.floor) ||
+                        roomName(a.name).localeCompare(roomName(c.name))
+                    )
                     .map((r) => (
                       <SelectItem key={r.id} value={r.id}>
-                        {floorLabel(r.floor)} · {r.name}
+                        {floor(r.floor)} · {roomName(r.name)}
                       </SelectItem>
                     ))}
                 </SelectContent>
               </Select>
             </div>
+            <LogoPreview
+              value={logo}
+              onChange={setLogo}
+              onView={(target, where) => sceneRef.current?.viewSign(target, where)}
+              className='border-bege-dark mt-1 border-t px-3 pt-2'
+            />
             <Button size='sm' className='mt-1 pointer-coarse:hidden' onClick={resume}>
-              Continuar
+              {t('menu.resume')}
             </Button>
           </div>
-          <div className='px-3 pt-2'>
-            <Select onValueChange={goToRoom}>
-              <SelectTrigger aria-label='Ir para uma sala' className='h-9 bg-white text-sm'>
-                <SelectValue placeholder='Ir para uma sala…' />
-              </SelectTrigger>
-              <SelectContent>
-                {[...rooms]
-                  .sort((a, b) => a.floor.localeCompare(b.floor) || a.name.localeCompare(b.name))
-                  .map((r) => (
-                    <SelectItem key={r.id} value={r.id}>
-                      {floorLabel(r.floor)} · {r.name}
-                    </SelectItem>
-                  ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <LogoPreview
-            value={logo}
-            onChange={setLogo}
-            onView={(target, where) => sceneRef.current?.viewSign(target, where)}
-            className='border-bege-dark mt-1 border-t px-3 pt-2'
-          />
-          <Button size='sm' className='mt-1 pointer-coarse:hidden' onClick={resume}>
-            Continuar
-          </Button>
         </nav>
       )}
 
@@ -436,11 +411,9 @@ const SedeWalkthrough = ({ signs, building }: Props) => {
       {walking && locked && (
         <p className='pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-black/50 px-4 py-1.5 text-xs text-white'>
           {aim ? (
-            <>
-              <b>E</b> ou clique · {aim}
-            </>
+            <Trans t={t} i18nKey='hint.aim' values={{ label: aim }} components={b} />
           ) : (
-            'Esc para largar o rato e escolher um piso · 1–5 para saltar · I informação da sala'
+            t('hint.locked')
           )}
         </p>
       )}

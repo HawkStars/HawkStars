@@ -1,0 +1,103 @@
+{
+  "metaTitle": "HawkStars headquarters · virtual tour",
+  "sceneLabel": "First-person tour of the headquarters",
+  "loadError": "The model could not be loaded.",
+  "loading": "Loading the 3D model… {{percent}}%",
+  "start": {
+    "eyebrow": "Virtual tour · test",
+    "title": "Walk through the HawkStars headquarters",
+    "walk": "<b>W A S D</b> or <b>↑ ↓</b> to walk, <b>← →</b> to turn, <b>Shift</b> to run",
+    "click": "<b>Click</b> (or tap) the floor to walk there; the menu has movement buttons, the speed and a list of every room",
+    "mouse": "<b>Mouse</b> to look around, <b>Esc</b> to release the mouse",
+    "info": "<b>I</b> opens or closes the room information; aim at a sign and press <b>E</b> to see the partners",
+    "joystick": "<b>Joystick</b> at the bottom left to walk",
+    "drag": "<b>Drag</b> on the screen to look around; tap the room name to learn more",
+    "doors": "The <b>doors</b> are hidden so you can see the way through; show them from the menu",
+    "doorsKey": "or with the <b>P</b> key",
+    "map": "<b>Map</b> and floor buttons (or keys 1–5) to go to any room. You can also take the stairs on foot.",
+    "button": "Start the tour"
+  },
+  "menu": {
+    "label": "Go to",
+    "toggle": "Menu",
+    "doors": "Show doors",
+    "moveButtons": "Movement buttons",
+    "moveButtonsAria": "On-screen movement buttons",
+    "speed": "Speed",
+    "goToRoom": "Go to a room",
+    "goToRoomPlaceholder": "Go to a room…",
+    "resume": "Continue"
+  },
+  "spots": {
+    "entrada": "Entrance",
+    "piso0": "Floor 0 · Restaurant",
+    "piso1": "Floor 1 · Atrium",
+    "formacao": "Training room A",
+    "piso2": "Floor 2 · Training room B"
+  },
+  "speeds": {
+    "slow": "Slow",
+    "normal": "Normal",
+    "fast": "Fast"
+  },
+  "hint": {
+    "aim": "<b>E</b> or click · {{label}}",
+    "locked": "Esc to release the mouse and pick a floor · 1–5 to jump · I room information"
+  },
+  "floors": {
+    "P0": "Floor 0",
+    "P1": "Floor 1",
+    "P2": "Floor 2",
+    "TETO": "Rooftop"
+  },
+  "rooms": {
+    "Cobertura acessível": "Accessible rooftop",
+    "Cowork": "Cowork",
+    "Escritório": "Office",
+    "Estúdio de gravação": "Recording studio",
+    "Restaurante": "Restaurant",
+    "Sala de formação A": "Training room A",
+    "Sala de formação B": "Training room B",
+    "Sala de gaming e criação": "Gaming and creation room",
+    "Zona de convívio": "Lounge",
+    "Átrio de entrada": "Entrance hall"
+  },
+  "room": {
+    "current": "Current room",
+    "floor": "Floor",
+    "area": "Area",
+    "partners": "Room partners"
+  },
+  "minimap": {
+    "floors": "Floors",
+    "plan": "Plan of {{floor}}",
+    "goTo": "Go to: {{room}}"
+  },
+  "move": {
+    "group": "Movement buttons",
+    "forward": "Walk forward",
+    "left": "Turn left",
+    "right": "Turn right",
+    "back": "Walk back"
+  },
+  "naming": {
+    "title": "Naming: try a name and logo",
+    "where": "Where",
+    "targetA": "Room A",
+    "targetB": "Room B",
+    "targetBuilding": "Building",
+    "roomName": "Room name",
+    "buildingName": "Building name",
+    "roomPlaceholder": "E.g. Example Foundation Room",
+    "buildingPlaceholder": "E.g. Example Training Centre",
+    "logo": "Logo (PNG or SVG with a transparent background works best)",
+    "onWall": "On the wall",
+    "viewRoom": "View in the room",
+    "viewBuilding": "View the building",
+    "viewDoor": "View the door",
+    "reset": "Reset",
+    "roomHint": "Shows on the plaque by the room's door and on the front wall.",
+    "buildingHint": "Shows on the façade sign, facing the lane.",
+    "privacy": "The image stays in your browser; it is not uploaded."
+  }
+}
