@@ -4,6 +4,7 @@ import { useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { useWalkText } from './useWalkText';
 import type { NamingTarget } from './walkthroughScene';
 
 /**
@@ -26,10 +27,11 @@ export const NO_LOGO_TRIAL: LogoTrial = {
   width: 1.6,
 };
 
-const TARGETS: { id: NamingTarget; label: string }[] = [
-  { id: 'formacao-a', label: 'Sala A' },
-  { id: 'formacao-b', label: 'Sala B' },
-  { id: 'edificio', label: 'Edifício' },
+/** Labels in i18n `naming.<label>`. */
+const TARGETS: { id: NamingTarget; label: 'targetA' | 'targetB' | 'targetBuilding' }[] = [
+  { id: 'formacao-a', label: 'targetA' },
+  { id: 'formacao-b', label: 'targetB' },
+  { id: 'edificio', label: 'targetBuilding' },
 ];
 
 type Props = {
@@ -48,6 +50,7 @@ type Props = {
  * menu closes then). The file never leaves the browser: it is shown from an object URL.
  */
 const LogoPreview = ({ value, onChange, onView, className }: Props) => {
+  const { t } = useWalkText();
   const fileId = useId();
   const nameId = useId();
   const widthId = useId();
@@ -58,8 +61,8 @@ const LogoPreview = ({ value, onChange, onView, className }: Props) => {
 
   return (
     <div className={cn('flex flex-col gap-2', className)}>
-      <p className='text-sm font-semibold'>Naming: experimentar nome e logotipo</p>
-      <div role='group' aria-label='Onde' className='flex gap-1'>
+      <p className='text-sm font-semibold'>{t('naming.title')}</p>
+      <div role='group' aria-label={t('naming.where')} className='flex gap-1'>
         {TARGETS.map((r) => (
           <Button
             key={r.id}
@@ -69,24 +72,24 @@ const LogoPreview = ({ value, onChange, onView, className }: Props) => {
             className='flex-1 px-1'
             onClick={() => onChange({ ...value, target: r.id })}
           >
-            {r.label}
+            {t(`naming.${r.label}`)}
           </Button>
         ))}
       </div>
       <Label htmlFor={nameId} className='text-xs font-normal text-black/70'>
-        Nome {room ? 'da sala' : 'do edifício'}
+        {t(room ? 'naming.roomName' : 'naming.buildingName')}
       </Label>
       <input
         id={nameId}
         type='text'
         value={value.name}
         maxLength={60}
-        placeholder={room ? 'Ex.: Sala Fundação Exemplo' : 'Ex.: Centro de Formação Exemplo'}
+        placeholder={t(room ? 'naming.roomPlaceholder' : 'naming.buildingPlaceholder')}
         onChange={(e) => onChange({ ...value, name: e.target.value })}
         className='border-bege-dark focus-visible:border-green h-9 rounded-md border bg-white px-2 text-sm outline-none'
       />
       <Label htmlFor={fileId} className='text-xs font-normal text-black/70'>
-        Logotipo (PNG ou SVG com fundo transparente fica melhor)
+        {t('naming.logo')}
       </Label>
       <input
         key={inputKey}
@@ -108,7 +111,7 @@ const LogoPreview = ({ value, onChange, onView, className }: Props) => {
           htmlFor={widthId}
           className='grid grid-cols-[auto_1fr_auto] items-center gap-2 text-xs'
         >
-          <span>Na parede</span>
+          <span>{t('naming.onWall')}</span>
           <input
             id={widthId}
             type='range'
@@ -126,7 +129,7 @@ const LogoPreview = ({ value, onChange, onView, className }: Props) => {
       )}
       <div className='flex gap-1'>
         <Button size='sm' className='flex-1 px-2' onClick={() => onView(value.target, 'sala')}>
-          {room ? 'Ver na sala' : 'Ver o edifício'}
+          {t(room ? 'naming.viewRoom' : 'naming.viewBuilding')}
         </Button>
         {room && (
           <Button
@@ -135,7 +138,7 @@ const LogoPreview = ({ value, onChange, onView, className }: Props) => {
             className='flex-1 px-2'
             onClick={() => onView(value.target, 'porta')}
           >
-            Ver a porta
+            {t('naming.viewDoor')}
           </Button>
         )}
         {active && (
@@ -147,15 +150,12 @@ const LogoPreview = ({ value, onChange, onView, className }: Props) => {
               onChange({ ...value, url: null, fileName: '', name: '' });
             }}
           >
-            Repor
+            {t('naming.reset')}
           </Button>
         )}
       </div>
       <p className='text-xs text-black/50'>
-        {room
-          ? 'Aparece na placa à porta da sala e na parede da frente.'
-          : 'Aparece na placa da fachada, virada para a travessa.'}{' '}
-        A imagem fica só no teu browser; não é enviada.
+        {t(room ? 'naming.roomHint' : 'naming.buildingHint')} {t('naming.privacy')}
       </p>
     </div>
   );

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
-import { floorLabel } from './floors';
+import { useWalkText } from './useWalkText';
 import type { Pose, WalkMap } from './walkthroughScene';
 
 type Props = {
@@ -18,6 +18,7 @@ type Props = {
  * the floor tabs show another floor (the map follows the visitor again when they change floor).
  */
 const WalkMinimap = ({ map, pose, room, onGo, className }: Props) => {
+  const { t, floor, room: roomName } = useWalkText();
   const [picked, setPicked] = useState<{ floor: string; from: string | null } | null>(null);
   // a picked tab holds until the visitor changes floor
   const following = !picked || picked.from !== (pose?.floor ?? null);
@@ -29,7 +30,7 @@ const WalkMinimap = ({ map, pose, room, onGo, className }: Props) => {
 
   return (
     <div className={cn('card border-bege-dark border bg-white/95 p-2 shadow-md', className)}>
-      <div className='mb-1 flex gap-1' role='tablist' aria-label='Pisos'>
+      <div className='mb-1 flex gap-1' role='tablist' aria-label={t('minimap.floors')}>
         {map.floors.map((f) => (
           <button
             key={f.floor}
@@ -41,7 +42,7 @@ const WalkMinimap = ({ map, pose, room, onGo, className }: Props) => {
             )}
             onClick={() => setPicked({ floor: f.floor, from: pose?.floor ?? null })}
           >
-            {floorLabel(f.floor)}
+            {floor(f.floor)}
           </button>
         ))}
       </div>
@@ -49,7 +50,7 @@ const WalkMinimap = ({ map, pose, room, onGo, className }: Props) => {
         viewBox={map.viewBox.join(' ')}
         className='block h-auto w-full'
         role='img'
-        aria-label={`Planta do ${floorLabel(plan.floor)}`}
+        aria-label={t('minimap.plan', { floor: floor(plan.floor) })}
       >
         {plan.rooms.map((r, i) => (
           <path
@@ -65,7 +66,7 @@ const WalkMinimap = ({ map, pose, room, onGo, className }: Props) => {
             )}
             onClick={r.id ? () => onGo(r.id as string) : undefined}
           >
-            <title>{r.id ? `Ir para: ${r.name}` : r.name}</title>
+            <title>{r.id ? t('minimap.goTo', { room: roomName(r.name) }) : roomName(r.name)}</title>
           </path>
         ))}
         <path

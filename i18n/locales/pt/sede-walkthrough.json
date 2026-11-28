@@ -1,0 +1,103 @@
+{
+  "metaTitle": "Sede HawkStars · visita virtual",
+  "sceneLabel": "Visita em primeira pessoa à sede",
+  "loadError": "Não foi possível carregar o modelo.",
+  "loading": "A carregar o modelo 3D… {{percent}}%",
+  "start": {
+    "eyebrow": "Visita virtual · teste",
+    "title": "Percorre a sede HawkStars",
+    "walk": "<b>W A S D</b> ou <b>↑ ↓</b> para andar, <b>← →</b> para rodar, <b>Shift</b> para correr",
+    "click": "<b>Clica</b> (ou toca) no chão para ires até lá; no menu há botões de movimento, a velocidade e a lista de todas as salas",
+    "mouse": "<b>Rato</b> para olhar à volta, <b>Esc</b> para largar o rato",
+    "info": "<b>I</b> abre ou fecha a informação da sala; aponta para uma placa e carrega em <b>E</b> para ver os parceiros",
+    "joystick": "<b>Joystick</b> em baixo à esquerda para andar",
+    "drag": "<b>Arrasta</b> no ecrã para olhar à volta; toca no nome da sala para saber mais",
+    "doors": "As <b>portas</b> estão escondidas para veres por onde se passa; mostra-as no menu",
+    "doorsKey": "ou com a tecla <b>P</b>",
+    "map": "<b>Mapa</b> e botões dos pisos (ou teclas 1–5) para ir a qualquer sala. As escadas também se sobem a pé.",
+    "button": "Começar a visita"
+  },
+  "menu": {
+    "label": "Ir para",
+    "toggle": "Menu",
+    "doors": "Mostrar portas",
+    "moveButtons": "Botões de movimento",
+    "moveButtonsAria": "Botões de movimento no ecrã",
+    "speed": "Velocidade",
+    "goToRoom": "Ir para uma sala",
+    "goToRoomPlaceholder": "Ir para uma sala…",
+    "resume": "Continuar"
+  },
+  "spots": {
+    "entrada": "Entrada",
+    "piso0": "Piso 0 · Restaurante",
+    "piso1": "Piso 1 · Átrio",
+    "formacao": "Sala de formação A",
+    "piso2": "Piso 2 · Sala de formação B"
+  },
+  "speeds": {
+    "slow": "Devagar",
+    "normal": "Normal",
+    "fast": "Depressa"
+  },
+  "hint": {
+    "aim": "<b>E</b> ou clique · {{label}}",
+    "locked": "Esc para largar o rato e escolher um piso · 1–5 para saltar · I informação da sala"
+  },
+  "floors": {
+    "P0": "Piso 0",
+    "P1": "Piso 1",
+    "P2": "Piso 2",
+    "TETO": "Cobertura"
+  },
+  "rooms": {
+    "Cobertura acessível": "Cobertura acessível",
+    "Cowork": "Cowork",
+    "Escritório": "Escritório",
+    "Estúdio de gravação": "Estúdio de gravação",
+    "Restaurante": "Restaurante",
+    "Sala de formação A": "Sala de formação A",
+    "Sala de formação B": "Sala de formação B",
+    "Sala de gaming e criação": "Sala de gaming e criação",
+    "Zona de convívio": "Zona de convívio",
+    "Átrio de entrada": "Átrio de entrada"
+  },
+  "room": {
+    "current": "Sala atual",
+    "floor": "Piso",
+    "area": "Área",
+    "partners": "Parceiros da sala"
+  },
+  "minimap": {
+    "floors": "Pisos",
+    "plan": "Planta do {{floor}}",
+    "goTo": "Ir para: {{room}}"
+  },
+  "move": {
+    "group": "Botões de movimento",
+    "forward": "Andar em frente",
+    "left": "Rodar para a esquerda",
+    "right": "Rodar para a direita",
+    "back": "Andar para trás"
+  },
+  "naming": {
+    "title": "Naming: experimentar nome e logotipo",
+    "where": "Onde",
+    "targetA": "Sala A",
+    "targetB": "Sala B",
+    "targetBuilding": "Edifício",
+    "roomName": "Nome da sala",
+    "buildingName": "Nome do edifício",
+    "roomPlaceholder": "Ex.: Sala Fundação Exemplo",
+    "buildingPlaceholder": "Ex.: Centro de Formação Exemplo",
+    "logo": "Logotipo (PNG ou SVG com fundo transparente fica melhor)",
+    "onWall": "Na parede",
+    "viewRoom": "Ver na sala",
+    "viewBuilding": "Ver o edifício",
+    "viewDoor": "Ver a porta",
+    "reset": "Repor",
+    "roomHint": "Aparece na placa à porta da sala e na parede da frente.",
+    "buildingHint": "Aparece na placa da fachada, virada para a travessa.",
+    "privacy": "A imagem fica só no teu browser; não é enviada."
+  }
+}
