@@ -43,8 +43,9 @@ export const SITE_GET_URLS = {
 
 /**
  * CMS pages (Pages collection) whose content code reads or links to.
- * `village` is content-only: /village redirects to /global-village (next.config.ts),
- * which renders that page's blocks. Link to SITE_GET_URLS.global_village, not here.
+ * `village` is retired: /village redirects to /global-village (next.config.ts), whose story
+ * now lives in Crowdfunding Settings → Village Story. Kept only so the sitemap skips the old
+ * page until it is deleted. Link to SITE_GET_URLS.global_village.
  */
 export const CMS_PAGE_URLS = {
   about: '/ong',

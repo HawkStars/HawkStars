@@ -3,17 +3,14 @@ import type {
   DataGridBlock,
   GlobalVillageBannerBlock,
   GrowthVisionBlock,
-  HeroWithBackgroundImageBlock,
   ImageComparisonSliderBlock,
   ImageShowcaseBlock,
-  Page,
   QuoteHighlightBlock,
   SectionTitleBlock,
   WhyHereWhyNowBlock,
 } from '@/payload-types';
 
 export type VillageBlock =
-  | HeroWithBackgroundImageBlock
   | GlobalVillageBannerBlock
   | ImageComparisonSliderBlock
   | WhyHereWhyNowBlock
@@ -24,18 +21,7 @@ export type VillageBlock =
   | SectionTitleBlock
   | QuoteHighlightBlock;
 
-type LexicalNode = { type?: string; text?: string; children?: LexicalNode[]; fields?: unknown };
-
-/**
- * Blocks of the old CMS `village` page, wherever the editor put them (rich-text layout or
- * blocks list). Only a fallback until Crowdfunding Settings → Village Story is filled in.
- */
-export const getPageVillageBlocks = (page: Page): VillageBlock[] => {
-  const fromLayout = (page.layout?.root.children ?? [])
-    .filter((node) => node.type === 'block')
-    .map((node) => (node as LexicalNode).fields as VillageBlock);
-  return [...fromLayout, ...((page.blocks ?? []) as VillageBlock[])];
-};
+type LexicalNode = { type?: string; text?: string; children?: LexicalNode[] };
 
 const first = <T extends VillageBlock['blockType']>(blocks: VillageBlock[], type: T) =>
   blocks.find((b) => b.blockType === type) as Extract<VillageBlock, { blockType: T }> | undefined;
