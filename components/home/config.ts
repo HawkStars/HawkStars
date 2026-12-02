@@ -60,7 +60,7 @@ export type Pillar = {
 
 export const pillars: Pillar[] = [
   { key: 'erasmus', icon: LuGlobe, image: project20, path: 'erasmus' },
-  { key: 'village', icon: LuGraduationCap, image: centreExterior, path: 'crowdfunding' },
+  { key: 'village', icon: LuGraduationCap, image: centreExterior, path: 'global_village' },
   { key: 'humanitarian', icon: LuHandHeart, image: humanitarian, path: 'history' },
   { key: 'culture', icon: LuUsers, image: project12, path: 'gallery' },
 ];

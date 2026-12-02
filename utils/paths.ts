@@ -41,7 +41,11 @@ export const SITE_GET_URLS = {
   press: '/press',
 } as const;
 
-/** CMS pages (Pages collection) that code links to; their content lives in Payload. */
+/**
+ * CMS pages (Pages collection) whose content code reads or links to.
+ * `village` is content-only: /village redirects to /global-village (next.config.ts),
+ * which renders that page's blocks. Link to SITE_GET_URLS.global_village, not here.
+ */
 export const CMS_PAGE_URLS = {
   about: '/ong',
   village: '/village',

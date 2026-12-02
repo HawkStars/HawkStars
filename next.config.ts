@@ -124,6 +124,18 @@ const nextConfig = {
   serverExternalPackages: [],
   staticPageGenerationTimeout: 120,
   productionBrowserSourceMaps: false,
+  async redirects() {
+    return [
+      // The CMS `village` page is no longer a public page: /global-village tells the same
+      // story alongside the campaign. The document stays in Payload because
+      // /global-village reads its sections from it (CMS_PAGE_URLS.village).
+      {
+        source: '/:lng(pt|en)/village',
+        destination: '/:lng/global-village',
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

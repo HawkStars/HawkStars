@@ -12,7 +12,7 @@ import { ImageMedia } from '@/payload/components/Media';
 import { StatsBlock } from '@/payload/blocks/StatsBlock/Component';
 import { Sede3DCtaBlock } from '@/payload/blocks/Sede3DCtaBlock/Component';
 import { getMetadataPageInfo } from '@/utils/metadata';
-import { CMS_PAGE_URLS, transformUrl } from '@/utils/paths';
+import { SITE_GET_URLS, transformUrl } from '@/utils/paths';
 import { LanguagePageProps } from '../types';
 
 import pinhelAerial from '@/public/images/pinhel/foto1.jpeg';
@@ -80,7 +80,9 @@ async function PinhelContent({ lng }: { lng: Language }) {
               </a>
             </Button>
             <Button asChild variant='outline-inverse' size='xl'>
-              <Link href={transformUrl(lng, CMS_PAGE_URLS.village)}>{t('hero.cta_village')}</Link>
+              <Link href={transformUrl(lng, SITE_GET_URLS.global_village)}>
+                {t('hero.cta_village')}
+              </Link>
             </Button>
           </>
         }
