@@ -104,6 +104,10 @@
   --animate-float: float 7s ease-in-out infinite;
   --animate-twinkle: twinkle 3.2s ease-in-out infinite;
   --animate-scroll-cue: scroll-cue 2.2s ease-in-out infinite;
+  /* Crowdfunding Wall of Stars (components/Crowdfunding/supporters) */
+  --animate-tile-in: tile-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  --animate-star-pop: star-pop 1.4s ease-out;
+  --animate-spotlight-bar: spotlight-bar linear forwards;
 
   --color-zinc-50: oklch(98.5% 0 0);
   --color-neutral-50: oklch(98.5% 0 0);
@@ -200,6 +204,41 @@
   50% {
     opacity: 0.45;
     transform: scale(0.8);
+  }
+}
+
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes star-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-45deg);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.4) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.8) rotate(30deg);
+  }
+}
+
+@keyframes spotlight-bar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }
 

@@ -2,12 +2,14 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ImageMedia } from '@/payload/components/Media';
 import { cn } from '@/lib/utils';
 import { globalVillageLogo } from '@/utils/models/images/logos';
 import { useTranslation } from '@/i18n/client';
 import LanguageSwitcher from '../utils/LanguageSwitcher';
 import { useLanguageCookie } from '@/utils/contexts/AppProvider';
+import { SITE_GET_URLS, transformUrl } from '@/utils/paths';
 
 const MOBILE_MENU_ID = 'crowdfunding-mobile-menu';
 
@@ -23,6 +25,14 @@ const CrowdfundingNavbar = () => {
   const lng = useLanguageCookie();
   const [mobileOpen, setMobileOpen] = useState(false);
   const { t } = useTranslation(lng, 'crowdfunding');
+  // Section anchors live on the campaign pages; from a sub-page (the supporters wall)
+  // they have to lead back to /global-village first.
+  const pathname = usePathname() ?? '';
+  const onCampaignPage = [SITE_GET_URLS.global_village, SITE_GET_URLS.crowdfunding].some((path) =>
+    pathname.endsWith(path)
+  );
+  const anchor = (hash: string) =>
+    onCampaignPage ? hash : `${transformUrl(lng, SITE_GET_URLS.global_village)}${hash}`;
 
   return (
     <nav className='bg-crowdfunding-bg/85 border-crowdfunding-line sticky top-0 z-50 border-b backdrop-blur-md'>
@@ -37,7 +47,7 @@ const CrowdfundingNavbar = () => {
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
-              href={link.href}
+              href={anchor(link.href)}
               className='rounded-lg px-4 py-2 text-sm font-medium text-white/70 transition-colors duration-200 hover:bg-white/10 hover:text-white'
             >
               {t(`nav.${link.key}`)}
@@ -57,7 +67,7 @@ const CrowdfundingNavbar = () => {
 
           {/* Support CTA */}
           <a
-            href='#rewards'
+            href={anchor('#rewards')}
             className='bg-crowdfunding-accent-strong rounded-full px-5 py-2 text-sm font-semibold text-white transition hover:brightness-110'
           >
             {t('nav.support')}
@@ -113,7 +123,7 @@ const CrowdfundingNavbar = () => {
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
-              href={link.href}
+              href={anchor(link.href)}
               onClick={() => setMobileOpen(false)}
               className='rounded-lg px-4 py-3 text-sm font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white'
             >

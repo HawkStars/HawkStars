@@ -58,7 +58,7 @@ const VillageCrowdfundingContent = ({ settings, village, t, lng }: Props) => {
       <CrowdfundingTransparency {...settings} t={t} lng={lng} />
       <CrowdfundingRewards {...settings} t={t} />
       <CrowdfundingUpdates {...settings} t={t} lng={lng} />
-      <CrowdfundingPartners {...settings} t={t} />
+      <CrowdfundingPartners {...settings} t={t} lng={lng} />
       <CrowdfundingBusiness {...settings} t={t} lng={lng} />
       <VillageQuote join={v?.join} quote={v?.quote} t={t} />
       <CrowdfundingFAQ t={t} />

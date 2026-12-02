@@ -209,7 +209,8 @@
     "title_highlight": "believe",
     "title_suffix": "in this project.",
     "description": "Our donors wall: a growing network of people, companies and institutions already making it happen. Thank you!",
-    "no_supporters": "Our supporters will appear here soon."
+    "no_supporters": "Our supporters will appear here soon.",
+    "see_all": "See the full Wall of Stars"
   },
   "faq": {
     "badge": "Frequently Asked Questions",
@@ -290,5 +291,38 @@
     "impact": "Expected impact",
     "location": "Pinhel, Portugal",
     "join": "Join us"
+  },
+  "wall": {
+    "eyebrow": "Wall of Stars",
+    "title_prefix": "Every star here is",
+    "title_highlight": "a brick",
+    "title_suffix": "of the Global Village.",
+    "description": "The people, companies and institutions who have backed the campaign. Each one lit a star — together they are turning an empty building in Pinhel into an international centre for training, culture and technology.",
+    "stats_total": "Supporters",
+    "stats_entities": "Organisations",
+    "stats_people": "People",
+    "cta": "Add your star",
+    "back": "Back to the campaign",
+    "spotlight_label": "In the spotlight",
+    "spotlight_position": "Star %current% of %total%",
+    "type_entity": "Organisation",
+    "type_person": "Person",
+    "filter_label": "Filter supporters",
+    "filter_all": "All",
+    "filter_entities": "Organisations",
+    "filter_people": "People",
+    "search_label": "Search supporters",
+    "search_placeholder": "Search by name…",
+    "shuffle": "Shuffle",
+    "pause": "Pause the spotlight",
+    "play": "Play the spotlight",
+    "previous": "Previous supporter",
+    "next": "Next supporter",
+    "ghost": "Your name here",
+    "ghost_cta": "Become a supporter",
+    "no_results": "No supporter matches “%query%”.",
+    "empty": "The wall is waiting for its first star. Will it be yours?",
+    "grid_label": "Wall of supporters",
+    "showing": "Stars on the wall: %count%"
   }
 }
