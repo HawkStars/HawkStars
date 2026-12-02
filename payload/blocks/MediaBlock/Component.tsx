@@ -6,7 +6,8 @@ import { ImageMedia } from '@/payload/components/Media';
 
 // Same figure treatment as a plain rich-text upload (payload/components/utils/upload.tsx):
 // the wide column with the site gutter, rounded corners and the prose rhythm, so an image
-// inserted as a block doesn't sit edge-to-edge while an uploaded one is inset.
+// inserted as a block matches an uploaded one — inset and rounded from `sm`, edge to edge
+// on phones (see richtext.scss).
 export const MediaBlock: React.FC<MediaBlockProps> = (props) => {
   const { media, sectionId } = props;
 
@@ -23,7 +24,7 @@ export const MediaBlock: React.FC<MediaBlockProps> = (props) => {
       <ImageMedia
         resource={media}
         alt={image.alt ?? ''}
-        className='h-auto w-full rounded-xl'
+        className='rt-figure-img h-auto w-full'
         sizes='(max-width: 896px) 100vw, 896px'
       />
     </figure>

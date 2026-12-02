@@ -2,6 +2,8 @@ import type { Block } from 'payload';
 import { PayloadImageField } from '@/payload/fields/ImageType';
 import SectionID from '@/payload/fields/SectionID';
 import { link } from '@/payload/fields/link';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const CrowdfundingImageBannerBlock: Block = {
   slug: 'crowdfundingImageBanner',
@@ -11,9 +13,13 @@ export const CrowdfundingImageBannerBlock: Block = {
     plural: { en: 'Crowdfunding Image Banners', pt: 'Banners de Imagem de Crowdfunding' },
   },
   admin: {
-    group: 'Global Village',
+    group: BLOCK_GROUPS.fundraising,
   },
   fields: [
+    blockPurpose({
+      en: 'a full-width campaign image that links to the crowdfunding page.',
+      pt: 'uma imagem de campanha em largura total com link para a página de crowdfunding.',
+    }),
     PayloadImageField({
       name: 'image',
       label: 'Banner Image',

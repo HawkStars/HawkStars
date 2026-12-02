@@ -1,14 +1,20 @@
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const FAQBlock: Block = {
   slug: 'faq',
   interfaceName: 'FAQBlock',
   imageAltText: 'FAQ Block',
   admin: {
-    group: 'Content',
+    group: BLOCK_GROUPS.text,
   },
   fields: [
+    blockPurpose({
+      en: 'questions and answers. Each question opens its answer.',
+      pt: 'perguntas e respostas. Cada pergunta abre a sua resposta.',
+    }),
     {
       name: 'title',
       type: 'text',
@@ -45,7 +51,7 @@ export const FAQBlock: Block = {
     SectionID,
   ],
   labels: {
-    plural: { en: 'FAQ Blocks', pt: 'Blocos de FAQ' },
-    singular: { en: 'FAQ Block', pt: 'Bloco de FAQ' },
+    plural: { en: 'FAQ', pt: 'Perguntas Frequentes' },
+    singular: { en: 'FAQ', pt: 'Perguntas Frequentes' },
   },
 };

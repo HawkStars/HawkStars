@@ -1,14 +1,20 @@
 import SectionID from '@/payload/fields/SectionID';
 import { geocodeButton } from '@/payload/fields/GeocodeButton';
 import type { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const MapLocationBlock: Block = {
   slug: 'mapLocation',
   interfaceName: 'MapLocationBlock',
   admin: {
-    group: 'Map & Events',
+    group: BLOCK_GROUPS.action,
   },
   fields: [
+    blockPurpose({
+      en: 'a place people visit: map, address, phone, email and opening hours.',
+      pt: 'um local que as pessoas visitam: mapa, morada, telefone, email e horário.',
+    }),
     {
       name: 'title',
       type: 'text',

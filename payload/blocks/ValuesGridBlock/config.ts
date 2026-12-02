@@ -1,6 +1,8 @@
 import SectionID from '@/payload/fields/SectionID';
 import PayloadLucideIcon from '@/payload/fields/ImageIcon/payload-lucide-icon';
 import type { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 /**
  * A titled grid of icon cards — for an organisation's values, pillars, principles
@@ -15,9 +17,13 @@ export const ValuesGridBlock: Block = {
     plural: { en: 'Values Grids', pt: 'Grelhas de Valores' },
   },
   admin: {
-    group: 'Content',
+    group: BLOCK_GROUPS.cards,
   },
   fields: [
+    blockPurpose({
+      en: 'values, pillars or principles: a grid of cards, each with an icon, a short name and one paragraph.',
+      pt: 'valores, pilares ou princípios: uma grelha de cartões, cada um com ícone, nome curto e um parágrafo.',
+    }),
     {
       name: 'eyebrow',
       type: 'text',

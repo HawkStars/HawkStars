@@ -2,14 +2,26 @@ import SectionID from '@/payload/fields/SectionID';
 import { linkGroup } from '@/payload/fields/linkGroup';
 import type { Block } from 'payload';
 import PayloadLucideIcon from '@/payload/fields/ImageIcon/payload-lucide-icon';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const StatsBlock: Block = {
   slug: 'statsBlock',
   interfaceName: 'StatsBlock',
   admin: {
-    group: 'Social Proof',
+    group: BLOCK_GROUPS.proof,
   },
   fields: [
+    blockPurpose(
+      {
+        en: 'showing impact with a few big numbers (members, events, countries), each with an icon and a short label.',
+        pt: 'mostrar impacto com alguns números grandes (membros, eventos, países), cada um com ícone e legenda curta.',
+      },
+      {
+        en: 'Just numbers on a band, no cards? Use “Social Proof”.',
+        pt: 'Só números numa faixa, sem cartões? Use “Prova Social”.',
+      }
+    ),
     {
       name: 'columns',
       type: 'select',
@@ -170,7 +182,7 @@ export const StatsBlock: Block = {
     SectionID,
   ],
   labels: {
-    plural: { en: 'Stats Blocks', pt: 'Blocos de Estatísticas' },
-    singular: { en: 'Stats Block', pt: 'Bloco de Estatísticas' },
+    plural: { en: 'Stats', pt: 'Estatísticas' },
+    singular: { en: 'Stats', pt: 'Estatísticas' },
   },
 };

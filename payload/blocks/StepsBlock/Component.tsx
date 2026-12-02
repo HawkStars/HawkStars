@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils';
 import { StepsBlock } from '@/payload-types';
+import { HawkStarsSection } from '@/components/layout';
 
 // Literal class names: Tailwind's scanner cannot see a class built by interpolation,
 // so `lg:grid-cols-${n}` only ever worked because the literal existed in another file.
@@ -53,7 +54,9 @@ const StepsBlockComponent: React.FC<StepsBlock> = ({
   sectionId,
   blockType = 'stepsBlock',
 }) => {
-  const tone = toneStyles[dotColor] ?? toneStyles.blue;
+  // Green is the org default; blue (Erasmus serif) only when asked for by name.
+  const tone = toneStyles[dotColor] ?? toneStyles.green;
+  const perRow = Number(numberOfColumnsPerRow ?? '3');
 
   return (
     <ol
@@ -69,8 +72,15 @@ const StepsBlockComponent: React.FC<StepsBlock> = ({
         <li
           key={step.id || i}
           className={cn(
-            'relative isolate px-4 py-10',
-            i > 0 && cn('border-t lg:border-t-0 lg:border-l', tone.divider)
+            'relative isolate px-4 py-8 sm:py-10',
+            tone.divider,
+            // Dividers follow the grid at each size: stacked → a rule above each step;
+            // two up → a rule between the pair and above each new row; one row → rules between.
+            i > 0 && 'border-t',
+            i === 1 && 'sm:border-t-0',
+            i % 2 === 1 && 'sm:border-l',
+            'lg:border-t-0 lg:border-l-0',
+            i % perRow !== 0 && 'lg:border-l'
           )}
         >
           {/* Step number watermark, painted behind the text (it used to sit on top of long titles
@@ -78,7 +88,7 @@ const StepsBlockComponent: React.FC<StepsBlock> = ({
           <span
             aria-hidden='true'
             className={cn(
-              'absolute top-6 right-6 -z-10 text-7xl leading-none font-black select-none',
+              'absolute top-5 right-4 -z-10 text-6xl leading-none font-black select-none sm:top-6 sm:right-6 sm:text-7xl',
               tone.number
             )}
           >
@@ -92,5 +102,16 @@ const StepsBlockComponent: React.FC<StepsBlock> = ({
     </ol>
   );
 };
+
+/**
+ * The block as placed from the CMS: the bare list sits on the site column inside a
+ * section, like every other block. Pages written in code (Erasmus, How to help us)
+ * import the bare component and place it in their own section.
+ */
+export const StepsBlockSection: React.FC<StepsBlock> = (props) => (
+  <HawkStarsSection spacing='default' data-blockid='stepsBlock'>
+    <StepsBlockComponent {...props} />
+  </HawkStarsSection>
+);
 
 export default StepsBlockComponent;

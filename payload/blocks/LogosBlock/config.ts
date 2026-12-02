@@ -1,14 +1,26 @@
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
 import { isHttpUrl } from '@/utils/paths';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const LogosBlock: Block = {
   slug: 'logosBlock',
   interfaceName: 'LogosBlock',
   admin: {
-    group: 'Social Proof',
+    group: BLOCK_GROUPS.proof,
   },
   fields: [
+    blockPurpose(
+      {
+        en: 'showing partner or funder logos that you upload directly in this block.',
+        pt: 'mostrar logótipos de parceiros ou financiadores carregados diretamente neste bloco.',
+      },
+      {
+        en: 'Sponsors already in the Sponsors collection? Use “Sponsors”, which stays up to date by itself.',
+        pt: 'Patrocinadores já na coleção Patrocinadores? Use “Patrocinadores”, que se atualiza sozinho.',
+      }
+    ),
     {
       name: 'badgeText',
       type: 'text',
@@ -101,7 +113,7 @@ export const LogosBlock: Block = {
     SectionID,
   ],
   labels: {
-    plural: { en: 'Logos Blocks', pt: 'Blocos de Logótipos' },
-    singular: { en: 'Logos Block', pt: 'Bloco de Logótipos' },
+    plural: { en: 'Logo Wall', pt: 'Parede de Logótipos' },
+    singular: { en: 'Logo Wall', pt: 'Parede de Logótipos' },
   },
 };

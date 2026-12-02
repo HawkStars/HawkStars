@@ -2,9 +2,11 @@ import { cn } from '@/lib/utils';
 import { SerializedListNode } from '@payloadcms/richtext-lexical';
 import { JSXConverter } from '@payloadcms/richtext-lexical/react';
 
+// Marker styles (disc → circle → square, decimal → alpha → roman) live in richtext.scss:
+// a `list-*` utility here would beat the nested-list rules there.
 const LIST_CLASSES: Record<string, string> = {
-  number: 'rt-list rt-list-number list-decimal',
-  bullet: 'rt-list list-disc',
+  number: 'rt-list rt-list-number',
+  bullet: 'rt-list rt-list-bullet',
   check: 'rt-list rt-list-check',
 };
 

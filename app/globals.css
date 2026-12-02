@@ -900,6 +900,11 @@
   font-family: var(--font-art-serif);
 }
 
+.art-richtext .rt-text code {
+  background-color: var(--color-art-wall);
+  color: var(--color-art-text);
+}
+
 .art-richtext .rt-check {
   border-color: var(--color-art-gold);
   color: var(--color-art-ebony);
@@ -909,8 +914,14 @@
   background-color: var(--color-art-gold);
 }
 
+/* :where() keeps this below `.art-article blockquote::before`, which owns the mark there */
+:where(.art-richtext) .rt-quote::before {
+  color: var(--color-art-brass);
+  opacity: 0.35;
+}
+
 .art-richtext .rt-rule {
-  border-color: var(--color-art-line);
+  background: linear-gradient(to right, transparent, var(--color-art-line), transparent);
 }
 
 /* Gallery article: blockquotes become the design's highlighted pull-quote box. */

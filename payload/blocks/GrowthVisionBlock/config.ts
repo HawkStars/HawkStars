@@ -2,14 +2,20 @@ import { PayloadImageField } from '@/payload/fields/ImageType';
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
 import { localizedDefault } from '@/payload/utilities/localizedDefault';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const GrowthVisionBlock: Block = {
   slug: 'growthVisionBlock',
   interfaceName: 'GrowthVisionBlock',
   admin: {
-    group: 'Content',
+    group: BLOCK_GROUPS.cards,
   },
   fields: [
+    blockPurpose({
+      en: 'future plans in phases (short, medium, long term), each with an image and a few bullet points.',
+      pt: 'planos futuros por fases (curto, médio, longo prazo), cada uma com imagem e alguns pontos.',
+    }),
     {
       name: 'title',
       type: 'text',
@@ -132,7 +138,7 @@ export const GrowthVisionBlock: Block = {
     SectionID,
   ],
   labels: {
-    plural: { en: 'Growth Vision Blocks', pt: 'Blocos de Visão de Crescimento' },
-    singular: { en: 'Growth Vision Block', pt: 'Bloco de Visão de Crescimento' },
+    plural: { en: 'Growth Vision', pt: 'Visão de Crescimento' },
+    singular: { en: 'Growth Vision', pt: 'Visão de Crescimento' },
   },
 };

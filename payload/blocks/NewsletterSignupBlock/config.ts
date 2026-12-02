@@ -1,14 +1,20 @@
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
 import { localizedDefault } from '@/payload/utilities/localizedDefault';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const NewsletterSignupBlock: Block = {
   slug: 'newsletterSignup',
   interfaceName: 'NewsletterSignupBlock',
   admin: {
-    group: 'CTA & Engagement',
+    group: BLOCK_GROUPS.action,
   },
   fields: [
+    blockPurpose({
+      en: 'inviting visitors to subscribe to the newsletter with their email.',
+      pt: 'convidar os visitantes a subscrever a newsletter com o email.',
+    }),
     {
       name: 'title',
       type: 'text',

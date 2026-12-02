@@ -3418,9 +3418,9 @@ export interface StepsBlock {
    */
   numberOfColumnsPerRow: '2' | '3' | '4' | '5';
   /**
-   * Select the color of the dots for the steps.
+   * Colour of the step dots and numbers. Blue switches to the Erasmus+ look (serif type); use it only on Erasmus+ content.
    */
-  dotColor: 'blue' | 'red' | 'green' | 'yellow';
+  dotColor: 'green' | 'red' | 'yellow' | 'blue';
   steps: StepsBlockItem;
   /**
    * Unique identifier for the section (used for anchor links)

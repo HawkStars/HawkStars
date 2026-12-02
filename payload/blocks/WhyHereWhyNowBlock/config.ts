@@ -2,14 +2,26 @@ import { PayloadImageField } from '@/payload/fields/ImageType';
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
 import { localizedDefault } from '@/payload/utilities/localizedDefault';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const WhyHereWhyNowBlock: Block = {
   slug: 'whyHereWhyNowBlock',
   interfaceName: 'WhyHereWhyNowBlock',
   admin: {
-    group: 'Content',
+    group: BLOCK_GROUPS.cards,
   },
   fields: [
+    blockPurpose(
+      {
+        en: 'making the case for a project with a few striking facts about the place, each with an illustration.',
+        pt: 'justificar um projeto com alguns factos marcantes sobre o território, cada um com uma ilustração.',
+      },
+      {
+        en: 'Plain numbers without illustrations read better in “Stats”.',
+        pt: 'Números simples, sem ilustração, leem-se melhor em “Estatísticas”.',
+      }
+    ),
     {
       name: 'title',
       type: 'text',
@@ -109,7 +121,7 @@ export const WhyHereWhyNowBlock: Block = {
     SectionID,
   ],
   labels: {
-    plural: { en: 'Why Here Why Now Blocks', pt: 'Blocos Porque Aqui Porque Agora' },
-    singular: { en: 'Why Here Why Now Block', pt: 'Bloco Porque Aqui Porque Agora' },
+    plural: { en: 'Why Here, Why Now', pt: 'Porquê Aqui, Porquê Agora' },
+    singular: { en: 'Why Here, Why Now', pt: 'Porquê Aqui, Porquê Agora' },
   },
 };

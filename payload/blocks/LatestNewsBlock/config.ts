@@ -1,14 +1,20 @@
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
 import { localizedDefault } from '@/payload/utilities/localizedDefault';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const LatestNewsBlock: Block = {
   slug: 'latestNews',
   interfaceName: 'LatestNewsBlock',
   admin: {
-    group: 'News & Events',
+    group: BLOCK_GROUPS.news,
   },
   fields: [
+    blockPurpose({
+      en: 'showing the most recent news article (or project) automatically.',
+      pt: 'mostrar automaticamente a notícia (ou projeto) mais recente.',
+    }),
     {
       name: 'title',
       type: 'text',
@@ -107,6 +113,6 @@ export const LatestNewsBlock: Block = {
   ],
   labels: {
     singular: { en: 'Latest News', pt: 'Últimas Notícias' },
-    plural: { en: 'Latest News Blocks', pt: 'Blocos de Últimas Notícias' },
+    plural: { en: 'Latest News', pt: 'Últimas Notícias' },
   },
 };

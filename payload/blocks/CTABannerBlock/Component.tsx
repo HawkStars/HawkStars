@@ -147,10 +147,15 @@ export const CTABannerBlock: React.FC<CTABannerBlockProps & { lng: Language }> =
                 sizes='(min-width: 1280px) 1200px, 100vw'
                 className='animate-ken-burns object-cover'
               />
-              <div aria-hidden='true' className='absolute inset-0 bg-black/55' />
+              {/* Flat 55% black left white copy unreadable over bright photos: a deeper
+                  scrim behind the text, tinted green so the band still reads as brand. */}
+              <div
+                aria-hidden='true'
+                className='from-green-dark/80 absolute inset-0 bg-linear-to-t via-black/60 to-black/50'
+              />
             </>
           )}
-          <div className='relative z-10'>
+          <div className='relative z-10 [text-shadow:0_1px_12px_rgb(0_0_0/0.35)]'>
             <SectionHeader reveal title={title} variant='inverse' align='center' />
             {description && (
               <p className='mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-white/90'>

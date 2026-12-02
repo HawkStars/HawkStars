@@ -205,7 +205,9 @@ const HeroSlideshowBlock: React.FC<HeroSlideshowBlockProps & { lng: Language }> 
                   })()}
 
                 {slide.subtitle && (
-                  <p className='text-h2_light max-w-2xl text-white/90'>{slide.subtitle}</p>
+                  <p className='max-w-2xl text-lg leading-snug font-light text-pretty text-white/90 sm:text-xl lg:text-2xl'>
+                    {slide.subtitle}
+                  </p>
                 )}
 
                 {slide.links && slide.links.length > 0 && (

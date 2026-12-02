@@ -1,6 +1,8 @@
 import { PayloadImageField } from '@/payload/fields/ImageType';
 import SectionID from '@/payload/fields/SectionID';
 import type { ArrayField, Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 /** The testimonials array, shared with globals that show testimonials (projects list). */
 export const testimonialsField: ArrayField = {
@@ -114,9 +116,19 @@ export const TestimonialBlock: Block = {
   slug: 'testimonialBlock',
   interfaceName: 'TestimonialBlock',
   admin: {
-    group: 'Social Proof',
+    group: BLOCK_GROUPS.proof,
   },
   fields: [
+    blockPurpose(
+      {
+        en: 'several short quotes from participants, partners or volunteers, as cards or a carousel.',
+        pt: 'várias citações curtas de participantes, parceiros ou voluntários, em cartões ou carrossel.',
+      },
+      {
+        en: 'One person telling the story of one project? Use “Project Testimonial”.',
+        pt: 'Uma pessoa a contar a história de um projeto? Use “Testemunho de Projeto”.',
+      }
+    ),
     {
       name: 'title',
       type: 'text',
@@ -236,7 +248,7 @@ export const TestimonialBlock: Block = {
     SectionID,
   ],
   labels: {
-    plural: { en: 'Testimonial Blocks', pt: 'Blocos de Testemunho' },
-    singular: { en: 'Testimonial Block', pt: 'Bloco de Testemunho' },
+    plural: { en: 'Testimonials', pt: 'Testemunhos' },
+    singular: { en: 'Testimonials', pt: 'Testemunhos' },
   },
 };

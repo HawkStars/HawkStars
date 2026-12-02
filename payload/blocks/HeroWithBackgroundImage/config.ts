@@ -2,14 +2,26 @@ import { PayloadImageField } from '@/payload/fields/ImageType';
 import { linkGroup } from '@/payload/fields/linkGroup';
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const HeroWithBackgroundImage: Block = {
   slug: 'heroWithBackgroundImage',
   interfaceName: 'HeroWithBackgroundImageBlock',
   admin: {
-    group: 'Hero',
+    group: BLOCK_GROUPS.header,
   },
   fields: [
+    blockPurpose(
+      {
+        en: 'opening a page with one strong photograph behind the title and up to two buttons.',
+        pt: 'abrir uma página com uma fotografia forte por trás do título e até dois botões.',
+      },
+      {
+        en: 'Several photos that rotate? Use “Hero Slideshow”.',
+        pt: 'Várias fotografias a alternar? Use “Cabeçalho em Slideshow”.',
+      }
+    ),
     PayloadImageField({
       name: 'backgroundImage',
       label: 'Background Image',
@@ -83,7 +95,7 @@ export const HeroWithBackgroundImage: Block = {
     SectionID,
   ],
   labels: {
-    plural: { en: 'Hero with Background Image Sections', pt: 'Secções Hero com Imagem de Fundo' },
-    singular: { en: 'Hero with Background Image Section', pt: 'Secção Hero com Imagem de Fundo' },
+    plural: { en: 'Hero with Background Image', pt: 'Cabeçalho com Imagem de Fundo' },
+    singular: { en: 'Hero with Background Image', pt: 'Cabeçalho com Imagem de Fundo' },
   },
 };

@@ -1,5 +1,7 @@
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 /**
  * Categorized price/reward catalog. Unlike `PricingTableBlock` (capped at 4
@@ -13,9 +15,13 @@ export const OfferCatalogBlock: Block = {
   slug: 'offerCatalog',
   interfaceName: 'OfferCatalogBlock',
   admin: {
-    group: 'CTA & Engagement',
+    group: BLOCK_GROUPS.fundraising,
   },
   fields: [
+    blockPurpose({
+      en: 'a long, grouped list of rewards or sponsorship options with free-text prices (“From 250 €”).',
+      pt: 'uma lista longa e agrupada de recompensas ou patrocínios com preços em texto livre (“Desde 250 €”).',
+    }),
     {
       name: 'title',
       type: 'text',
@@ -154,7 +160,7 @@ export const OfferCatalogBlock: Block = {
     SectionID,
   ],
   labels: {
-    plural: { en: 'Offer Catalogs', pt: 'Catálogos de Ofertas' },
+    plural: { en: 'Offer Catalog', pt: 'Catálogo de Ofertas' },
     singular: { en: 'Offer Catalog', pt: 'Catálogo de Ofertas' },
   },
 };

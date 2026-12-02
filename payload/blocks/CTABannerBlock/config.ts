@@ -2,14 +2,20 @@ import { PayloadImageField } from '@/payload/fields/ImageType';
 import { linkGroup } from '@/payload/fields/linkGroup';
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const CTABannerBlock: Block = {
   slug: 'ctaBanner',
   interfaceName: 'CTABannerBlock',
   admin: {
-    group: 'CTA & Engagement',
+    group: BLOCK_GROUPS.action,
   },
   fields: [
+    blockPurpose({
+      en: 'the main call to action of a page — a bold green (or photo) band with a title and up to two buttons. Usually the last block.',
+      pt: 'a principal chamada para ação da página — uma faixa verde (ou com fotografia) com título e até dois botões. Normalmente o último bloco.',
+    }),
     {
       name: 'title',
       type: 'text',

@@ -1,6 +1,8 @@
 import { linkGroup } from '@/payload/fields/linkGroup';
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 /**
  * The standard org-page header (`PageHero`, components/layout) as a CMS block, so pages
@@ -14,9 +16,13 @@ export const PageHeroBlock: Block = {
     plural: { en: 'Page Heroes', pt: 'Cabeçalhos de Página' },
   },
   admin: {
-    group: 'Hero & Layout',
+    group: BLOCK_GROUPS.header,
   },
   fields: [
+    blockPurpose({
+      en: 'the standard top of an information page (policies, about, legal): eyebrow, title, intro and optional key facts. Same look as pages built in code.',
+      pt: 'o topo normal de uma página informativa (políticas, sobre nós, legal): sobretítulo, título, introdução e factos opcionais. Igual às páginas feitas em código.',
+    }),
     {
       name: 'eyebrow',
       type: 'text',

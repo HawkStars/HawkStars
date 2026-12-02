@@ -17,7 +17,7 @@ export const HomeImpact = ({ t, lng }: HomeSectionProps) => (
     </div>
     <div className='from-ink via-ink/90 absolute inset-0 -z-10 bg-linear-to-r to-transparent' />
 
-    <div className='grid gap-14 lg:grid-cols-[1fr_1.3fr] lg:gap-20'>
+    <div className='lg:grid-cols-[1fr_1.2 fr] grid gap-14 lg:gap-20'>
       <Reveal>
         <SectionHeader
           variant='inverse'

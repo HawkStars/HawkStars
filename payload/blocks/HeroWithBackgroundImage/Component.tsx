@@ -93,7 +93,8 @@ const HeroWithBackgroundImageBlock: React.FC<HeroWithBackgroundImageBlock & { ln
           )}
 
           {subtitle && (
-            <p className='text-h2_light animate-rise max-w-2xl text-white/90 [animation-delay:200ms]'>
+            // A step smaller on phones: a long intro at 20px filled the whole hero there.
+            <p className='animate-rise max-w-2xl text-lg leading-snug font-light text-pretty text-white/90 [animation-delay:200ms] sm:text-xl lg:text-2xl'>
               {subtitle}
             </p>
           )}

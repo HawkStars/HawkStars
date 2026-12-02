@@ -1,13 +1,19 @@
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const SocialProofBlock: Block = {
   slug: 'socialProof',
   interfaceName: 'SocialProofBlock',
   admin: {
-    group: 'Social Proof',
+    group: BLOCK_GROUPS.proof,
   },
   fields: [
+    blockPurpose({
+      en: 'a compact band of two to four headline numbers with a title — lighter than “Stats”.',
+      pt: 'uma faixa compacta com dois a quatro números e um título — mais leve que “Estatísticas”.',
+    }),
     {
       name: 'title',
       type: 'text',
@@ -109,7 +115,7 @@ export const SocialProofBlock: Block = {
     SectionID,
   ],
   labels: {
-    plural: { en: 'Social Proof Blocks', pt: 'Blocos de Prova Social' },
-    singular: { en: 'Social Proof Block', pt: 'Bloco de Prova Social' },
+    plural: { en: 'Social Proof', pt: 'Prova Social' },
+    singular: { en: 'Social Proof', pt: 'Prova Social' },
   },
 };
