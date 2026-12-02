@@ -13,7 +13,8 @@ const backgroundStyles = {
 const badgeStyles = {
   white: 'bg-green/10 text-green',
   bege: 'bg-white text-green',
-  green: 'bg-white/15 text-white',
+  // Solid pill: white text on a white tint over green was 4.2:1, under AA.
+  green: 'bg-white text-green',
 } as const;
 
 // Rows sit on a white card on light backgrounds (it lifts off bege), and on a hairline

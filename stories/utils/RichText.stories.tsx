@@ -132,6 +132,9 @@ const kitchenSink = doc(
     )
   ),
   hr,
+  // Headings step down one level at a time (axe heading-order), still covering h3–h6.
+  h('h3', 'Notas finais'),
+  h('h4', 'Rodapé'),
   h('h5', 'Nota de rodapé (h5)'),
   p(text('Texto curto depois de um separador.')),
   h('h6', 'Detalhe menor (h6)')
