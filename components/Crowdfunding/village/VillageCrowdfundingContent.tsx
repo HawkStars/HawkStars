@@ -1,6 +1,6 @@
 import { TFunction } from 'i18next';
 import { Language } from '@/i18n/settings';
-import { CrowdfundingSetting, Page } from '@/payload-types';
+import { CrowdfundingSetting } from '@/payload-types';
 import CrowdfundingHero from '../CrowdfundingHero';
 import CrowdfundingVideo from '../CrowdfundingVideo';
 import CrowdfundingAbout from '../CrowdfundingAbout';
@@ -12,7 +12,7 @@ import CrowdfundingPartners from '../CrowdfundingPartners';
 import CrowdfundingBusiness from '../CrowdfundingBusiness';
 import CrowdfundingFAQ from '../CrowdfundingFAQ';
 import CrowdfundingCTA from '../CrowdfundingCTA';
-import { getVillageSections } from './utils';
+import { getVillageSections, type VillageBlock } from './utils';
 import {
   VillageChallenges,
   VillageComparisonSection,
@@ -27,19 +27,19 @@ import {
 
 type Props = {
   settings: CrowdfundingSetting;
-  village: Page | null;
+  /** The Village story blocks (Crowdfunding Settings → Village Story). */
+  story: VillageBlock[];
   t: TFunction<string, string>;
   lng: Language;
 };
 
 /**
- * TEST — the /village story and the crowdfunding campaign on one page, in the campaign
+ * The Global Village story and the crowdfunding campaign on one page, in the campaign
  * palette. Narrative first (why, what, when), then the ask (money, rewards, trust).
- * Village sections read their copy from the CMS `village` page and skip themselves
- * when a block is missing.
+ * Story sections skip themselves when their block is missing.
  */
-const VillageCrowdfundingContent = ({ settings, village, t, lng }: Props) => {
-  const v = village ? getVillageSections(village) : undefined;
+const VillageCrowdfundingContent = ({ settings, story, t, lng }: Props) => {
+  const v = getVillageSections(story);
 
   return (
     <div className='bg-crowdfunding-bg flex flex-col'>

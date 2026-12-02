@@ -6,9 +6,10 @@ import { getSinglePageSlug } from '@/lib/payload/queries/page';
 import { CMS_PAGE_URLS } from '@/utils/paths';
 import { getMetadataPageInfo } from '@/utils/metadata';
 import VillageCrowdfundingContent from '@/components/Crowdfunding/village/VillageCrowdfundingContent';
+import { getPageVillageBlocks, type VillageBlock } from '@/components/Crowdfunding/village/utils';
 
 /**
- * The Global Village story (CMS `village` page) and the crowdfunding campaign on one page,
+ * The Global Village story (Crowdfunding Settings → Village Story) and the campaign on one page,
  * in the campaign palette. Indexable and in the sitemap; /crowdfunding stays live but noindex
  * so the two don't compete for the same searches.
  */
@@ -31,7 +32,15 @@ const VillageCrowdfundingPage = async (props: { params: Promise<{ lng: Language 
 
   if (!settings) return null;
 
-  return <VillageCrowdfundingContent settings={settings} village={village} t={t} lng={lng} />;
+  // TEMPORARY fallback: read the old CMS `village` page until Crowdfunding Settings →
+  // Village Story has been filled in. Remove it (and the page fetch) once it has.
+  const story: VillageBlock[] = settings.villageStory?.length
+    ? settings.villageStory
+    : village
+      ? getPageVillageBlocks(village)
+      : [];
+
+  return <VillageCrowdfundingContent settings={settings} story={story} t={t} lng={lng} />;
 };
 
 export default VillageCrowdfundingPage;

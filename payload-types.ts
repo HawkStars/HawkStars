@@ -8113,6 +8113,22 @@ export interface CrowdfundingSetting {
   rewardTiers?: CrowdfundingRewardTier;
   updateCards?: CrowdfundingUpdateCard;
   phases?: CrowdfundingPhase;
+  /**
+   * One block per section: Banner (manifesto), Comparison slider (before/after), two "Why here?" blocks (challenges, then opportunities), Content with image (proposal), Growth vision, Image showcase (gallery), Data grid (impact), Section title (join us) and Quote.
+   */
+  villageStory?:
+    | (
+        | GlobalVillageBannerBlock
+        | ImageComparisonSliderBlock
+        | WhyHereWhyNowBlock
+        | ContentWithImageBlock
+        | GrowthVisionBlock
+        | ImageShowcaseBlock
+        | DataGridBlock
+        | SectionTitleBlock
+        | QuoteHighlightBlock
+      )[]
+    | null;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -8405,6 +8421,19 @@ export interface CrowdfundingSettingsSelect<T extends boolean = true> {
   rewardTiers?: T | CrowdfundingRewardTierSelect<T>;
   updateCards?: T | CrowdfundingUpdateCardSelect<T>;
   phases?: T | CrowdfundingPhaseSelect<T>;
+  villageStory?:
+    | T
+    | {
+        globalVillageBanner?: T | GlobalVillageBannerBlockSelect<T>;
+        imageComparisonSlider?: T | ImageComparisonSliderBlockSelect<T>;
+        whyHereWhyNowBlock?: T | WhyHereWhyNowBlockSelect<T>;
+        contentWithImage?: T | ContentWithImageBlockSelect<T>;
+        growthVisionBlock?: T | GrowthVisionBlockSelect<T>;
+        imageShowcase?: T | ImageShowcaseBlockSelect<T>;
+        dataGridBlock?: T | DataGridBlockSelect<T>;
+        sectionTitleBlock?: T | SectionTitleBlockSelect<T>;
+        quoteHighlight?: T | QuoteHighlightBlockSelect<T>;
+      };
   _status?: T;
   updatedAt?: T;
   createdAt?: T;
