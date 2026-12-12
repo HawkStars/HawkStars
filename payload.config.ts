@@ -30,6 +30,7 @@ import { ArtistProposal } from './payload/collections/ArtistProposal';
 import { ArtGallerySettings } from './payload/globals/ArtGallerySettings/config';
 import { ArtGalleryNews } from './payload/globals/ArtGalleryNews/config';
 import { Partner } from './payload/collections/Partner';
+import { Initiative } from './payload/collections/Initiative';
 import { NewsletterSubscriber } from './payload/collections/NewsletterSubscriber';
 import { Sponsor } from './payload/collections/Sponsor';
 import sumContributionsHandler from './payload/endpoints/sumContributions';
@@ -192,6 +193,7 @@ export default buildConfig({
     HawkEvent,
     MemberProject,
     Partner,
+    Initiative,
     NewsletterSubscriber,
     Sponsor,
     Pages,

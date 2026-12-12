@@ -66,6 +66,16 @@ export const hawkMCPPlugin = mcpPlugin({
     notifications: {
       enabled: false,
     },
+    initiatives: {
+      description:
+        'Other products and platforms launched by HawkStars, shown on the public initiatives page.',
+      enabled: {
+        create: true,
+        find: true,
+        update: true,
+        delete: false,
+      },
+    },
     partners: {
       description:
         'Partner organizations that support the HawkStars initiative or are doing projects together.',
