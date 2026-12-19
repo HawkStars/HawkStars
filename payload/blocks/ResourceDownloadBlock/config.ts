@@ -1,13 +1,19 @@
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const ResourceDownloadBlock: Block = {
   slug: 'resourceDownload',
   interfaceName: 'ResourceDownloadBlock',
   admin: {
-    group: 'Layout',
+    group: BLOCK_GROUPS.action,
   },
   fields: [
+    blockPurpose({
+      en: 'files people can download — reports, forms, guides — each with a title and description.',
+      pt: 'ficheiros para transferir — relatórios, formulários, guias — cada um com título e descrição.',
+    }),
     {
       name: 'title',
       type: 'text',
@@ -106,7 +112,7 @@ export const ResourceDownloadBlock: Block = {
     SectionID,
   ],
   labels: {
-    plural: { en: 'File Download Blocks', pt: 'Blocos de Download de Ficheiro' },
-    singular: { en: 'File Download Block', pt: 'Bloco de Download de Ficheiro' },
+    plural: { en: 'Downloads', pt: 'Transferências' },
+    singular: { en: 'Downloads', pt: 'Transferências' },
   },
 };

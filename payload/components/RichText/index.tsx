@@ -53,7 +53,7 @@ import { SectionTitleBlockComponent } from '@/payload/blocks/SectionTitleBlock/C
 import { SectionListBlockComponent } from '@/payload/blocks/SectionListBlock/Component';
 import Upload from '../utils/upload';
 import Quote from '../utils/quote';
-import StepsBlockComponent from '@/payload/blocks/StepsBlock/Component';
+import { StepsBlockSection } from '@/payload/blocks/StepsBlock/Component';
 import { ValuesGridBlock } from '@/payload/blocks/ValuesGridBlock/Component';
 import { Sede3DCtaBlock } from '@/payload/blocks/Sede3DCtaBlock/Component';
 import { PageHeroBlock } from '@/payload/blocks/PageHeroBlock/Component';
@@ -206,7 +206,7 @@ const getBlockComponents = (): Record<string, ComponentType<any>> => ({
   crowdfundingImageBanner: CrowdfundingImageBannerBlockComponent,
   sectionTitleBlock: SectionTitleBlockComponent,
   sectionListBlock: SectionListBlockComponent,
-  stepsBlock: StepsBlockComponent,
+  stepsBlock: StepsBlockSection,
   valuesGrid: ValuesGridBlock,
   sede3dCta: Sede3DCtaBlock,
   pageHero: PageHeroBlock,

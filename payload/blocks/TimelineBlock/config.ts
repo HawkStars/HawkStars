@@ -1,14 +1,26 @@
 import { PayloadImageField } from '@/payload/fields/ImageType';
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const TimelineBlock: Block = {
   slug: 'timeline',
   interfaceName: 'TimelineBlock',
   admin: {
-    group: 'Layout',
+    group: BLOCK_GROUPS.cards,
   },
   fields: [
+    blockPurpose(
+      {
+        en: 'history told by year or date — milestones, project phases that already happened.',
+        pt: 'uma história contada por ano ou data — marcos, fases de projeto que já aconteceram.',
+      },
+      {
+        en: 'Plans for the future? Use “Growth Vision”.',
+        pt: 'Planos para o futuro? Use “Visão de Crescimento”.',
+      }
+    ),
     {
       name: 'eyebrow',
       type: 'text',
@@ -94,7 +106,7 @@ export const TimelineBlock: Block = {
     SectionID,
   ],
   labels: {
-    plural: { en: 'Timelines', pt: 'Linhas do Tempo' },
-    singular: { en: 'Timeline', pt: 'Linha do Tempo' },
+    plural: { en: 'Timeline', pt: 'Cronologia' },
+    singular: { en: 'Timeline', pt: 'Cronologia' },
   },
 };

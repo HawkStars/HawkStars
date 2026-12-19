@@ -69,10 +69,12 @@ export const WhyHereWhyNowBlock: React.FC<WhyHereWhyNowBlockProps> = ({
       <div
         data-reveal-stagger='up'
         className={cn(
-          'mx-auto grid max-w-6xl gap-x-8 gap-y-10',
-          challenges.length <= 2 && 'grid-cols-1 sm:grid-cols-2',
-          challenges.length === 3 && 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
-          challenges.length >= 4 && 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+          // Two up from the smallest phone: one tall column of icon tiles turned four
+          // facts into three screens of scrolling.
+          'mx-auto grid max-w-6xl gap-x-4 gap-y-8 sm:gap-x-8 sm:gap-y-10',
+          challenges.length === 1 ? 'grid-cols-1' : 'grid-cols-2',
+          challenges.length === 3 && 'lg:grid-cols-3',
+          challenges.length >= 4 && 'lg:grid-cols-4'
         )}
       >
         {challenges.map((challenge, index) => {
@@ -81,17 +83,17 @@ export const WhyHereWhyNowBlock: React.FC<WhyHereWhyNowBlockProps> = ({
           return (
             <div
               key={challenge.id || index}
-              className='flex flex-col items-center gap-5 text-center'
+              className='flex flex-col items-center gap-3 text-center sm:gap-5'
             >
               {/* Icon image with optional highlight value overlay */}
-              <div className='relative h-32 w-39 rounded-xl'>
+              <div className='relative h-24 w-29 rounded-xl sm:h-32 sm:w-39'>
                 {img ? (
                   <ImageMedia
                     src={img.url}
                     alt={img.alt ?? ''}
                     fill
                     className='object-contain'
-                    sizes='(max-width: 768px) 100vw, 33vw'
+                    sizes='156px'
                   />
                 ) : (
                   <div className='bg-bege-dark mx-auto aspect-square h-full rounded-full' />
@@ -99,7 +101,7 @@ export const WhyHereWhyNowBlock: React.FC<WhyHereWhyNowBlockProps> = ({
               </div>
 
               {/* Label */}
-              <p className='text-body_semibold max-w-56 leading-snug text-balance'>
+              <p className='max-w-56 text-[0.9375rem] leading-snug font-semibold text-balance sm:text-base'>
                 {challenge.label}
               </p>
             </div>

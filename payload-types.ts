@@ -2244,6 +2244,18 @@ export type HawkEventObjectiveItem =
     }[]
   | null;
 /**
+ * Screenshots or extra photos of the product.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "InitiativeImages".
+ */
+export type InitiativeImages =
+  | {
+      image: ImageType;
+      id?: string | null;
+    }[]
+  | null;
+/**
  * The year in numbers, e.g. "40+" young people sent abroad.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2591,6 +2603,7 @@ export interface Config {
     hawk_events: HawkEvent;
     member_projects: MemberProject;
     partners: Partner;
+    initiatives: Initiative;
     newsletter_subscribers: NewsletterSubscriber;
     sponsors: Sponsor;
     pages: Page;
@@ -2628,6 +2641,7 @@ export interface Config {
     hawk_events: HawkEventsSelect<false> | HawkEventsSelect<true>;
     member_projects: MemberProjectsSelect<false> | MemberProjectsSelect<true>;
     partners: PartnersSelect<false> | PartnersSelect<true>;
+    initiatives: InitiativesSelect<false> | InitiativesSelect<true>;
     newsletter_subscribers: NewsletterSubscribersSelect<false> | NewsletterSubscribersSelect<true>;
     sponsors: SponsorsSelect<false> | SponsorsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
@@ -3418,9 +3432,9 @@ export interface StepsBlock {
    */
   numberOfColumnsPerRow: '2' | '3' | '4' | '5';
   /**
-   * Select the color of the dots for the steps.
+   * Colour of the step dots and numbers. Blue switches to the Erasmus+ look (serif type); use it only on Erasmus+ content.
    */
-  dotColor: 'blue' | 'red' | 'green' | 'yellow';
+  dotColor: 'green' | 'red' | 'yellow' | 'blue';
   steps: StepsBlockItem;
   /**
    * Unique identifier for the section (used for anchor links)
@@ -5049,6 +5063,40 @@ export interface MemberProject {
   createdAt: string;
 }
 /**
+ * Other products and platforms launched by HawkStars. They are listed on the public initiatives page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "initiatives".
+ */
+export interface Initiative {
+  id: string;
+  /**
+   * Name of the product or platform.
+   */
+  title: string;
+  /**
+   * What it is and who it is for. Shown on the initiatives page.
+   */
+  description: string;
+  /**
+   * Where the product or platform lives, e.g. https://example.org
+   */
+  url: string;
+  mainImage: ImageType;
+  images?: InitiativeImages;
+  /**
+   * Generated from the title when left empty. Reserved for a future page per initiative.
+   */
+  slug: string;
+  /**
+   * Lower numbers appear first on the page.
+   */
+  order?: number | null;
+  meta?: Meta;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Emails collected from the newsletter signup block on the public site.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5386,6 +5434,20 @@ export interface PayloadMcpApiKey {
     create?: boolean | null;
     /**
      * Allow clients to update news.
+     */
+    update?: boolean | null;
+  };
+  initiatives?: {
+    /**
+     * Allow clients to find initiatives.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create initiatives.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update initiatives.
      */
     update?: boolean | null;
   };
@@ -5746,6 +5808,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'partners';
         value: string | Partner;
+      } | null)
+    | ({
+        relationTo: 'initiatives';
+        value: string | Initiative;
       } | null)
     | ({
         relationTo: 'newsletter_subscribers';
@@ -6404,6 +6470,30 @@ export interface PartnersSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "initiatives_select".
+ */
+export interface InitiativesSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  url?: T;
+  mainImage?: T | ImageTypeSelect<T>;
+  images?: T | InitiativeImagesSelect<T>;
+  slug?: T;
+  order?: T;
+  meta?: T | MetaSelect<T>;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "InitiativeImages_select".
+ */
+export interface InitiativeImagesSelect<T extends boolean = true> {
+  image?: T | ImageTypeSelect<T>;
+  id?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -7639,6 +7729,13 @@ export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
         create?: T;
         update?: T;
       };
+  initiatives?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
   partners?:
     | T
     | {
@@ -8113,6 +8210,22 @@ export interface CrowdfundingSetting {
   rewardTiers?: CrowdfundingRewardTier;
   updateCards?: CrowdfundingUpdateCard;
   phases?: CrowdfundingPhase;
+  /**
+   * One block per section: Banner (manifesto), Comparison slider (before/after), two "Why here?" blocks (challenges, then opportunities), Content with image (proposal), Growth vision, Image showcase (gallery), Data grid (impact), Section title (join us) and Quote.
+   */
+  villageStory?:
+    | (
+        | GlobalVillageBannerBlock
+        | ImageComparisonSliderBlock
+        | WhyHereWhyNowBlock
+        | ContentWithImageBlock
+        | GrowthVisionBlock
+        | ImageShowcaseBlock
+        | DataGridBlock
+        | SectionTitleBlock
+        | QuoteHighlightBlock
+      )[]
+    | null;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -8405,6 +8518,19 @@ export interface CrowdfundingSettingsSelect<T extends boolean = true> {
   rewardTiers?: T | CrowdfundingRewardTierSelect<T>;
   updateCards?: T | CrowdfundingUpdateCardSelect<T>;
   phases?: T | CrowdfundingPhaseSelect<T>;
+  villageStory?:
+    | T
+    | {
+        globalVillageBanner?: T | GlobalVillageBannerBlockSelect<T>;
+        imageComparisonSlider?: T | ImageComparisonSliderBlockSelect<T>;
+        whyHereWhyNowBlock?: T | WhyHereWhyNowBlockSelect<T>;
+        contentWithImage?: T | ContentWithImageBlockSelect<T>;
+        growthVisionBlock?: T | GrowthVisionBlockSelect<T>;
+        imageShowcase?: T | ImageShowcaseBlockSelect<T>;
+        dataGridBlock?: T | DataGridBlockSelect<T>;
+        sectionTitleBlock?: T | SectionTitleBlockSelect<T>;
+        quoteHighlight?: T | QuoteHighlightBlockSelect<T>;
+      };
   _status?: T;
   updatedAt?: T;
   createdAt?: T;

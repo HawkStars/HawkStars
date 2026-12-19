@@ -1,14 +1,23 @@
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
 import { localizedDefault } from '@/payload/utilities/localizedDefault';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const UpcomingHawkEventBlock: Block = {
   slug: 'upcomingHawkEvent',
   interfaceName: 'UpcomingHawkEventBlock',
   admin: {
-    group: 'News & Events',
+    group: BLOCK_GROUPS.news,
   },
   fields: [
+    blockPurpose(
+      {
+        en: 'featuring the next upcoming event automatically.',
+        pt: 'destacar automaticamente o próximo evento.',
+      },
+      { en: 'Several events? Use “Agenda”.', pt: 'Vários eventos? Use “Agenda”.' }
+    ),
     {
       name: 'title',
       type: 'text',
@@ -67,7 +76,7 @@ export const UpcomingHawkEventBlock: Block = {
     SectionID,
   ],
   labels: {
-    singular: { en: 'Upcoming Hawk Event', pt: 'Próximo Evento Hawk' },
-    plural: { en: 'Upcoming Hawk Event Blocks', pt: 'Blocos de Próximo Evento Hawk' },
+    singular: { en: 'Next Event', pt: 'Próximo Evento' },
+    plural: { en: 'Next Event', pt: 'Próximo Evento' },
   },
 };

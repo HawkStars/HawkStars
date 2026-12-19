@@ -1,0 +1,11 @@
+{
+  "eyebrow": "Initiatives",
+  "title": "What else we are building",
+  "description": "Beyond our projects and events, Hawk Stars launches its own products and platforms. Here is everything we have put out into the world.",
+  "visit": "Visit",
+  "empty": "No initiatives yet. Check back soon.",
+  "a11y": {
+    "newTab": "(opens in a new tab)",
+    "imageAlt": "Screenshot of {{title}}"
+  }
+}

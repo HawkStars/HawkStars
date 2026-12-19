@@ -1,17 +1,23 @@
 import SectionID from '@/payload/fields/SectionID';
 import { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const DataGridBlock: Block = {
   slug: 'dataGridBlock',
   labels: {
-    singular: { en: 'Data Grid Block', pt: 'Bloco de Grelha de Dados' },
-    plural: { en: 'Data Grid Blocks', pt: 'Blocos de Grelha de Dados' },
+    singular: { en: 'Data Table', pt: 'Tabela de Dados' },
+    plural: { en: 'Data Table', pt: 'Tabela de Dados' },
   },
   interfaceName: 'DataGridBlock',
   admin: {
-    group: 'Content',
+    group: BLOCK_GROUPS.cards,
   },
   fields: [
+    blockPurpose({
+      en: 'a small table of up to three columns — budgets, figures, comparisons.',
+      pt: 'uma pequena tabela até três colunas — orçamentos, números, comparações.',
+    }),
     {
       name: 'title',
       type: 'text',

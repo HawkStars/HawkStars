@@ -28,7 +28,7 @@ const CrowdfundingPageContent = ({ settings, t, lng }: Props) => (
     <CrowdfundingTransparency {...settings} t={t} lng={lng} />
     <CrowdfundingRewards {...settings} t={t} />
     <CrowdfundingUpdates {...settings} t={t} lng={lng} />
-    <CrowdfundingPartners {...settings} t={t} />
+    <CrowdfundingPartners {...settings} t={t} lng={lng} />
     <CrowdfundingBusiness {...settings} t={t} lng={lng} />
     <CrowdfundingFAQ t={t} />
     <CrowdfundingCTA {...settings} t={t} />

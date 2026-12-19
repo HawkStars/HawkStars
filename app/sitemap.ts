@@ -1,7 +1,7 @@
 import * as Sentry from '@sentry/nextjs';
 import { MetadataRoute } from 'next';
 import { languages } from '@/i18n/settings';
-import { routes } from '@/utils/paths';
+import { CMS_PAGE_URLS, routes } from '@/utils/paths';
 import { getPayloadConfig } from '@/lib/payload/server';
 import { BASE_URL } from '@/lib/constants';
 import { cacheLife, cacheTag } from 'next/cache';
@@ -116,6 +116,8 @@ async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
     ]);
 
     for (const page of pages.docs) {
+      // Content-only page: /village redirects to /global-village (next.config.ts).
+      if (`/${page.slug}` === CMS_PAGE_URLS.village) continue;
       for (const language of languages) {
         sitemapRoutes.push({
           url: `${BASE_URL}/${language}/${page.slug}`,
