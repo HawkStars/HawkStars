@@ -2,14 +2,20 @@ import { linkGroup } from '@/payload/fields/linkGroup';
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
 import { localizedDefault } from '@/payload/utilities/localizedDefault';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const CampaignCountdownBlock: Block = {
   slug: 'campaignCountdown',
   interfaceName: 'CampaignCountdownBlock',
   admin: {
-    group: 'CTA & Engagement',
+    group: BLOCK_GROUPS.fundraising,
   },
   fields: [
+    blockPurpose({
+      en: 'urgency before a deadline — a live countdown to a campaign’s end or an event’s start.',
+      pt: 'urgência antes de um prazo — contagem decrescente até ao fim de uma campanha ou início de um evento.',
+    }),
     {
       name: 'title',
       type: 'text',
@@ -100,7 +106,7 @@ export const CampaignCountdownBlock: Block = {
     SectionID,
   ],
   labels: {
-    plural: { en: 'Campaign Countdowns', pt: 'Contagens Decrescentes de Campanha' },
-    singular: { en: 'Campaign Countdown', pt: 'Contagem Decrescente de Campanha' },
+    plural: { en: 'Countdown', pt: 'Contagem Decrescente' },
+    singular: { en: 'Countdown', pt: 'Contagem Decrescente' },
   },
 };

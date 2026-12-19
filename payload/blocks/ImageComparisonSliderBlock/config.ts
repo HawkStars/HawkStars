@@ -1,14 +1,20 @@
 import { PayloadImageField } from '@/payload/fields/ImageType';
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const ImageComparisonSliderBlock: Block = {
   slug: 'imageComparisonSlider',
   interfaceName: 'ImageComparisonSliderBlock',
   admin: {
-    group: 'Media',
+    group: BLOCK_GROUPS.media,
   },
   fields: [
+    blockPurpose({
+      en: 'showing a transformation: drag between a “before” and an “after” photo of the same place.',
+      pt: 'mostrar uma transformação: arrastar entre a fotografia “antes” e “depois” do mesmo lugar.',
+    }),
     {
       name: 'title',
       type: 'text',
@@ -50,7 +56,7 @@ export const ImageComparisonSliderBlock: Block = {
     SectionID,
   ],
   labels: {
-    plural: { en: 'Image Comparison Sliders', pt: 'Comparadores de Imagem' },
-    singular: { en: 'Image Comparison Slider', pt: 'Comparador de Imagem' },
+    plural: { en: 'Before / After Slider', pt: 'Comparador Antes / Depois' },
+    singular: { en: 'Before / After Slider', pt: 'Comparador Antes / Depois' },
   },
 };

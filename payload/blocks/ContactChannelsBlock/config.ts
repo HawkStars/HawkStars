@@ -2,6 +2,8 @@ import type { Block } from 'payload';
 import SectionID from '@/payload/fields/SectionID';
 import PayloadLucideIcon from '@/payload/fields/ImageIcon/payload-lucide-icon';
 import { isLinkUrl } from '@/utils/paths';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 /**
  * A band with a header on one side and clickable contact cards (phone, email, link) on
@@ -15,9 +17,19 @@ export const ContactChannelsBlock: Block = {
     plural: { en: 'Contact Channels', pt: 'Canais de Contacto' },
   },
   admin: {
-    group: 'CTA & Engagement',
+    group: BLOCK_GROUPS.action,
   },
   fields: [
+    blockPurpose(
+      {
+        en: 'telling people how to reach you or report something: phone, email and link cards they can tap.',
+        pt: 'dizer como contactar ou reportar algo: cartões de telefone, email e link em que se pode tocar.',
+      },
+      {
+        en: 'A physical address with a map? Use “Map Location”.',
+        pt: 'Uma morada com mapa? Use “Localização no Mapa”.',
+      }
+    ),
     {
       name: 'eyebrow',
       type: 'text',

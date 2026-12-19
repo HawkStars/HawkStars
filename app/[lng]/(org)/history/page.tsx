@@ -11,7 +11,7 @@ import { Reveal } from '@/components/ui/motion';
 import { ImageMedia } from '@/payload/components/Media';
 import { TimelineBlock } from '@/payload/blocks/TimelineBlock/Component';
 import { getMetadataPageInfo } from '@/utils/metadata';
-import { CMS_PAGE_URLS, transformUrl } from '@/utils/paths';
+import { CMS_PAGE_URLS, SITE_GET_URLS, transformUrl } from '@/utils/paths';
 import { euroHawkLogo, hawkLogo } from '@/utils/models/images/logos';
 import { LanguagePageProps } from '../types';
 import { historyReferenceUrl } from './config';
@@ -72,7 +72,9 @@ const HeroSection = ({ t, lng }: { t: T; lng: Language }) => (
           <Link href={transformUrl(lng, CMS_PAGE_URLS.about)}>{t('hero.cta_about')}</Link>
         </Button>
         <Button asChild variant='outline-inverse' size='xl'>
-          <Link href={transformUrl(lng, CMS_PAGE_URLS.village)}>{t('hero.cta_village')}</Link>
+          <Link href={transformUrl(lng, SITE_GET_URLS.global_village)}>
+            {t('hero.cta_village')}
+          </Link>
         </Button>
       </>
     }
@@ -282,7 +284,9 @@ const TodaySection = ({ t, lng }: { t: T; lng: Language }) => (
             <Link href={transformUrl(lng, CMS_PAGE_URLS.about)}>{t('hero.cta_about')}</Link>
           </Button>
           <Button asChild size='xl' variant='outline'>
-            <Link href={transformUrl(lng, CMS_PAGE_URLS.village)}>{t('hero.cta_village')}</Link>
+            <Link href={transformUrl(lng, SITE_GET_URLS.global_village)}>
+              {t('hero.cta_village')}
+            </Link>
           </Button>
         </div>
       </div>

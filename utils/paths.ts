@@ -20,6 +20,7 @@ export const SITE_GET_URLS = {
   news: '/news',
   agenda: '/agenda',
   partners: '/partners',
+  initiatives: '/initiatives',
   projects: '/projects',
   projects_archive: '/projects/archive',
   erasmus: '/erasmus',
@@ -30,6 +31,7 @@ export const SITE_GET_URLS = {
   transparency: '/transparency',
   crowdfunding: '/crowdfunding',
   global_village: '/global-village',
+  supporters_wall: '/global-village/supporters',
   sede3d: '/sede-3d',
   gaming: '/gaming',
   team: '/team',
@@ -40,7 +42,12 @@ export const SITE_GET_URLS = {
   press: '/press',
 } as const;
 
-/** CMS pages (Pages collection) that code links to; their content lives in Payload. */
+/**
+ * CMS pages (Pages collection) whose content code reads or links to.
+ * `village` is retired: /village redirects to /global-village (next.config.ts), whose story
+ * now lives in Crowdfunding Settings → Village Story. Kept only so the sitemap skips the old
+ * page until it is deleted. Link to SITE_GET_URLS.global_village.
+ */
 export const CMS_PAGE_URLS = {
   about: '/ong',
   village: '/village',
@@ -115,9 +122,11 @@ export const routes = [
   { url: SITE_GET_URLS.home, priority: 1 },
   { url: SITE_GET_URLS.team, priority: 0.3 },
   { url: SITE_GET_URLS.global_village, priority: 1 },
+  { url: SITE_GET_URLS.supporters_wall, priority: 0.5 },
   { url: SITE_GET_URLS.sede3d, priority: 0.6 },
   { url: SITE_GET_URLS.gaming, priority: 0.3 },
   { url: SITE_GET_URLS.partners, priority: 0.3 },
+  { url: SITE_GET_URLS.initiatives, priority: 0.5 },
   { url: SITE_GET_URLS.contribute, priority: 1 },
   { url: SITE_GET_URLS.transparency, priority: 1 },
   { url: SITE_GET_URLS.history, priority: 0.5 },

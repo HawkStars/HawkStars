@@ -1,14 +1,26 @@
 import { PayloadImageField } from '@/payload/fields/ImageType';
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const QuoteHighlightBlock: Block = {
   slug: 'quoteHighlight',
   interfaceName: 'QuoteHighlightBlock',
   admin: {
-    group: 'Content',
+    group: BLOCK_GROUPS.text,
   },
   fields: [
+    blockPurpose(
+      {
+        en: 'one memorable sentence from a person, set large, with their name and photo.',
+        pt: 'uma frase marcante de uma pessoa, em destaque, com nome e fotografia.',
+      },
+      {
+        en: 'Several quotes from participants? Use “Testimonials”.',
+        pt: 'Várias citações de participantes? Use “Testemunhos”.',
+      }
+    ),
     {
       name: 'quote',
       type: 'textarea',

@@ -1,14 +1,20 @@
 import { PayloadImageField } from '@/payload/fields/ImageType';
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const ProjectTestimonialBlock: Block = {
   slug: 'projectTestimonialBlock',
   interfaceName: 'ProjectTestimonialBlock',
   admin: {
-    group: 'Social Proof',
+    group: BLOCK_GROUPS.proof,
   },
   fields: [
+    blockPurpose({
+      en: 'one person’s longer story about a project, beside photos or a slideshow from it.',
+      pt: 'a história mais longa de uma pessoa sobre um projeto, ao lado de fotografias ou de um slideshow.',
+    }),
     {
       name: 'title',
       type: 'text',
@@ -199,7 +205,7 @@ export const ProjectTestimonialBlock: Block = {
     SectionID,
   ],
   labels: {
-    plural: { en: 'Project Testimonial Blocks', pt: 'Blocos de Testemunho de Projeto' },
-    singular: { en: 'Project Testimonial Block', pt: 'Bloco de Testemunho de Projeto' },
+    plural: { en: 'Project Testimonial', pt: 'Testemunho de Projeto' },
+    singular: { en: 'Project Testimonial', pt: 'Testemunho de Projeto' },
   },
 };

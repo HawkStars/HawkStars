@@ -1,14 +1,20 @@
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
 import { localizedDefault } from '@/payload/utilities/localizedDefault';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const SponsorsBlock: Block = {
   slug: 'sponsorsBlock',
   interfaceName: 'SponsorsBlock',
   admin: {
-    group: 'Organization',
+    group: BLOCK_GROUPS.proof,
   },
   fields: [
+    blockPurpose({
+      en: 'listing sponsors from the Sponsors collection, grouped by tier. Nothing to retype here.',
+      pt: 'listar patrocinadores da coleção Patrocinadores, agrupados por nível. Não é preciso repetir dados.',
+    }),
     {
       name: 'title',
       type: 'text',
@@ -65,7 +71,7 @@ export const SponsorsBlock: Block = {
     SectionID,
   ],
   labels: {
-    singular: { en: 'Sponsors Block', pt: 'Bloco de Patrocinadores' },
-    plural: { en: 'Sponsors Blocks', pt: 'Blocos de Patrocinadores' },
+    singular: { en: 'Sponsors', pt: 'Patrocinadores' },
+    plural: { en: 'Sponsors', pt: 'Patrocinadores' },
   },
 };

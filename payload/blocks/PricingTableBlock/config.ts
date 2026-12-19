@@ -1,13 +1,25 @@
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const PricingTableBlock: Block = {
   slug: 'pricingTable',
   interfaceName: 'PricingTableBlock',
   admin: {
-    group: 'CTA & Engagement',
+    group: BLOCK_GROUPS.fundraising,
   },
   fields: [
+    blockPurpose(
+      {
+        en: 'up to four membership or support tiers side by side, each with a price, benefits and a button.',
+        pt: 'até quatro níveis de membro ou apoio lado a lado, cada um com preço, benefícios e botão.',
+      },
+      {
+        en: 'More than four options, or grouped rewards? Use “Offer Catalog”.',
+        pt: 'Mais de quatro opções, ou recompensas agrupadas? Use “Catálogo de Ofertas”.',
+      }
+    ),
     {
       name: 'title',
       type: 'text',
@@ -168,7 +180,7 @@ export const PricingTableBlock: Block = {
     SectionID,
   ],
   labels: {
-    plural: { en: 'Pricing Tables', pt: 'Tabelas de Preços' },
-    singular: { en: 'Pricing Table', pt: 'Tabela de Preços' },
+    plural: { en: 'Membership Tiers', pt: 'Níveis de Membro' },
+    singular: { en: 'Membership Tiers', pt: 'Níveis de Membro' },
   },
 };

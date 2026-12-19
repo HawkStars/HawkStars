@@ -23,22 +23,27 @@ const SectionList = ({
   const Tag = ordered ? 'ol' : 'ul';
 
   return (
-    <Tag id={sectionId} className={cn('flex flex-col gap-2', className)}>
+    <Tag id={sectionId} className={cn('flex flex-col gap-4 lg:gap-5', className)}>
       {items.map((item, index) => (
+        // A green rule anchors each item (the old 30% beige rule vanished on white), and the
+        // copy uses the warm ink tones of the palette instead of cold greys.
         <li
           key={index}
           className={cn(
-            'border-bege-dark/30 flex flex-col gap-0.5 border-l-2 py-1 pl-4',
-            'hover:border-bege-dark/60 transition-colors',
+            'border-green/25 hover:border-green flex flex-col gap-1 border-l-2 py-0.5 pl-4 transition-colors lg:pl-5',
             itemClassName
           )}
         >
-          <span className='text-base font-bold text-black'>
-            {ordered && <span className='mr-1.5 text-gray-700/80'>{index + 1}.</span>}
+          <span className='text-[1.0625rem] leading-snug font-semibold text-black lg:text-lg'>
+            {ordered && (
+              <span className='font-display text-green mr-2 font-semibold'>{index + 1}.</span>
+            )}
             {item.label}
           </span>
           {item.description && (
-            <span className='text-sm leading-relaxed text-gray-500'>{item.description}</span>
+            <span className='text-[0.9375rem] leading-relaxed text-pretty text-black/65 lg:text-base'>
+              {item.description}
+            </span>
           )}
         </li>
       ))}

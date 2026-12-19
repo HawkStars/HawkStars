@@ -1,9 +1,17 @@
+import Link from 'next/link';
 import { TFunction } from 'i18next';
+import { LuArrowRight } from 'react-icons/lu';
+import { Language } from '@/i18n/settings';
+import { SITE_GET_URLS, transformUrl } from '@/utils/paths';
 import { CrowdfundingSetting } from '@/payload-types';
 import { ImageMedia } from '@/payload/components/Media';
 import { CfSection, Container, Highlight, SectionEyebrow } from './ui';
 
-type Props = { t: TFunction<string, string> } & Pick<CrowdfundingSetting, 'supporters'>;
+type Props = {
+  t: TFunction<string, string>;
+  /** When set, links to the full Wall of Stars page. */
+  lng?: Language;
+} & Pick<CrowdfundingSetting, 'supporters'>;
 
 const getInitials = (name: string) =>
   name
@@ -15,7 +23,7 @@ const getInitials = (name: string) =>
     .toUpperCase();
 
 /** Online donors wall. The contributed `value` is internal and intentionally not rendered. */
-const CrowdfundingPartners = ({ t, supporters }: Props) => {
+const CrowdfundingPartners = ({ t, supporters, lng }: Props) => {
   const list = supporters ?? [];
   // Entities first: logos read better at the top of the wall.
   const sorted = [...list].sort(
@@ -69,6 +77,19 @@ const CrowdfundingPartners = ({ t, supporters }: Props) => {
           </ul>
         ) : (
           <p className='text-crowdfunding-muted text-sm'>{t('partners.no_supporters')}</p>
+        )}
+
+        {lng && sorted.length > 0 && (
+          <Link
+            href={transformUrl(lng, SITE_GET_URLS.supporters_wall)}
+            className='text-crowdfunding-accent group mt-8 inline-flex items-center gap-2 text-sm font-semibold hover:underline'
+          >
+            {t('partners.see_all')}
+            <LuArrowRight
+              aria-hidden='true'
+              className='transition-transform group-hover:translate-x-1'
+            />
+          </Link>
         )}
       </Container>
     </CfSection>

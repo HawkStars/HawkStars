@@ -2,14 +2,26 @@ import { PayloadImageField } from '@/payload/fields/ImageType';
 import { linkGroup } from '@/payload/fields/linkGroup';
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const HeroSlideshowBlock: Block = {
   slug: 'heroSlideshowBlock',
   interfaceName: 'HeroSlideshowBlock',
   admin: {
-    group: 'Hero',
+    group: BLOCK_GROUPS.header,
   },
   fields: [
+    blockPurpose(
+      {
+        en: 'opening a page with several full-width photos that rotate, each with its own title.',
+        pt: 'abrir uma página com várias fotografias em largura total que alternam, cada uma com o seu título.',
+      },
+      {
+        en: 'One photo is usually stronger: “Hero with Background Image”.',
+        pt: 'Uma só fotografia costuma ser mais forte: “Cabeçalho com Imagem de Fundo”.',
+      }
+    ),
     {
       name: 'headingLevel',
       type: 'select',
@@ -166,7 +178,7 @@ export const HeroSlideshowBlock: Block = {
     SectionID,
   ],
   labels: {
-    plural: { en: 'Hero Slideshow Blocks', pt: 'Blocos de Slideshow Hero' },
-    singular: { en: 'Hero Slideshow Block', pt: 'Bloco de Slideshow Hero' },
+    plural: { en: 'Hero Slideshow', pt: 'Cabeçalho em Slideshow' },
+    singular: { en: 'Hero Slideshow', pt: 'Cabeçalho em Slideshow' },
   },
 };

@@ -2,18 +2,24 @@ import { PayloadImageField } from '@/payload/fields/ImageType';
 import SectionID from '@/payload/fields/SectionID';
 import { link } from '@/payload/fields/link';
 import { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const BentoGridBlock: Block = {
   slug: 'bentoGrid',
   labels: {
-    singular: { en: 'Bento Grid', pt: 'Bento Grid' },
-    plural: { en: 'Bento Grids', pt: 'Bento Grids' },
+    singular: { en: 'Image Tile Grid', pt: 'Grelha de Mosaicos com Imagem' },
+    plural: { en: 'Image Tile Grid', pt: 'Grelha de Mosaicos com Imagem' },
   },
   interfaceName: 'BentoGridBlock',
   admin: {
-    group: 'Layout',
+    group: BLOCK_GROUPS.cards,
   },
   fields: [
+    blockPurpose({
+      en: 'linking to other parts of the site with photo tiles of different sizes, each with a title and button.',
+      pt: 'ligar a outras partes do site com mosaicos fotográficos de tamanhos diferentes, cada um com título e botão.',
+    }),
     {
       name: 'sectionTitle',
       type: 'text',

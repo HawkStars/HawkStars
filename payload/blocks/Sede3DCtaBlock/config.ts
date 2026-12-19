@@ -1,6 +1,8 @@
 import { PayloadImageField } from '@/payload/fields/ImageType';
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 /**
  * Call to action that sends visitors to the interactive 3D model of the future
@@ -14,9 +16,13 @@ export const Sede3DCtaBlock: Block = {
     plural: { en: '3D Headquarters CTAs', pt: 'CTAs Sede em 3D' },
   },
   admin: {
-    group: 'CTA & Engagement',
+    group: BLOCK_GROUPS.action,
   },
   fields: [
+    blockPurpose({
+      en: 'inviting visitors to explore the interactive 3D model of the future headquarters. The link is set automatically.',
+      pt: 'convidar os visitantes a explorar o modelo 3D interativo da futura sede. O link é automático.',
+    }),
     {
       name: 'eyebrow',
       type: 'text',

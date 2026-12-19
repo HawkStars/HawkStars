@@ -3,17 +3,14 @@ import type {
   DataGridBlock,
   GlobalVillageBannerBlock,
   GrowthVisionBlock,
-  HeroWithBackgroundImageBlock,
   ImageComparisonSliderBlock,
   ImageShowcaseBlock,
-  Page,
   QuoteHighlightBlock,
   SectionTitleBlock,
   WhyHereWhyNowBlock,
 } from '@/payload-types';
 
-type VillageBlock =
-  | HeroWithBackgroundImageBlock
+export type VillageBlock =
   | GlobalVillageBannerBlock
   | ImageComparisonSliderBlock
   | WhyHereWhyNowBlock
@@ -24,25 +21,13 @@ type VillageBlock =
   | SectionTitleBlock
   | QuoteHighlightBlock;
 
-type LexicalNode = { type?: string; text?: string; children?: LexicalNode[]; fields?: unknown };
-
-/** Blocks of the /village page, wherever the editor put them (rich-text layout or blocks list). */
-const collectBlocks = (page: Page): VillageBlock[] => {
-  const fromLayout = (page.layout?.root.children ?? [])
-    .filter((node) => node.type === 'block')
-    .map((node) => (node as LexicalNode).fields as VillageBlock);
-  return [...fromLayout, ...((page.blocks ?? []) as VillageBlock[])];
-};
+type LexicalNode = { type?: string; text?: string; children?: LexicalNode[] };
 
 const first = <T extends VillageBlock['blockType']>(blocks: VillageBlock[], type: T) =>
   blocks.find((b) => b.blockType === type) as Extract<VillageBlock, { blockType: T }> | undefined;
 
-/**
- * Pulls the Village content out of the CMS page so this test page can restyle it in the
- * crowdfunding palette while the copy keeps living in Payload.
- */
-export const getVillageSections = (page: Page) => {
-  const blocks = collectBlocks(page);
+/** Picks each /global-village story section out of a list of Village blocks. */
+export const getVillageSections = (blocks: VillageBlock[]) => {
   const whyBlocks = blocks.filter(
     (b): b is WhyHereWhyNowBlock => b.blockType === 'whyHereWhyNowBlock'
   );

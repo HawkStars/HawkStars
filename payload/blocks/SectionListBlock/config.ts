@@ -1,5 +1,7 @@
 import SectionID from '@/payload/fields/SectionID';
 import { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const SectionListBlock: Block = {
   slug: 'sectionListBlock',
@@ -9,9 +11,19 @@ export const SectionListBlock: Block = {
     plural: { en: 'Section Lists', pt: 'Listas de Secção' },
   },
   admin: {
-    group: 'Content',
+    group: BLOCK_GROUPS.text,
   },
   fields: [
+    blockPurpose(
+      {
+        en: 'a list of short named items with a line of explanation each (objectives, services, statutes).',
+        pt: 'uma lista de itens curtos, cada um com uma linha de explicação (objetivos, serviços, estatutos).',
+      },
+      {
+        en: 'If each item deserves an icon and a card, use “Values Grid”.',
+        pt: 'Se cada item merece um ícone e um cartão, use “Grelha de Valores”.',
+      }
+    ),
     {
       name: 'ordered',
       type: 'checkbox',

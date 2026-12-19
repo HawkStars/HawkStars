@@ -206,7 +206,8 @@
     "title_highlight": "acreditam",
     "title_suffix": "neste projeto.",
     "description": "O nosso mural de doadores: uma rede crescente de pessoas, empresas e instituições que já estão a fazer acontecer. Obrigado!",
-    "no_supporters": "Em breve, os nossos apoiantes aparecerão aqui."
+    "no_supporters": "Em breve, os nossos apoiantes aparecerão aqui.",
+    "see_all": "Ver o Mural de Estrelas completo"
   },
   "faq": {
     "badge": "Perguntas Frequentes",
@@ -287,5 +288,38 @@
     "impact": "Impacto esperado",
     "location": "Pinhel, Portugal",
     "join": "Junta-te"
+  },
+  "wall": {
+    "eyebrow": "Mural de Estrelas",
+    "title_prefix": "Cada estrela aqui é",
+    "title_highlight": "um tijolo",
+    "title_suffix": "da Global Village.",
+    "description": "As pessoas, empresas e instituições que apoiam a campanha. Cada uma acendeu uma estrela — juntas estão a transformar um edifício vazio em Pinhel num centro internacional de formação, cultura e tecnologia.",
+    "stats_total": "Apoiantes",
+    "stats_entities": "Entidades",
+    "stats_people": "Pessoas",
+    "cta": "Acende a tua estrela",
+    "back": "Voltar à campanha",
+    "spotlight_label": "Em destaque",
+    "spotlight_position": "Estrela %current% de %total%",
+    "type_entity": "Entidade",
+    "type_person": "Pessoa",
+    "filter_label": "Filtrar apoiantes",
+    "filter_all": "Todos",
+    "filter_entities": "Entidades",
+    "filter_people": "Pessoas",
+    "search_label": "Pesquisar apoiantes",
+    "search_placeholder": "Pesquisar por nome…",
+    "shuffle": "Baralhar",
+    "pause": "Pausar o destaque",
+    "play": "Retomar o destaque",
+    "previous": "Apoiante anterior",
+    "next": "Apoiante seguinte",
+    "ghost": "O teu nome aqui",
+    "ghost_cta": "Torna-te apoiante",
+    "no_results": "Nenhum apoiante corresponde a “%query%”.",
+    "empty": "O mural está à espera da primeira estrela. Será a tua?",
+    "grid_label": "Mural de apoiantes",
+    "showing": "Estrelas no mural: %count%"
   }
 }
