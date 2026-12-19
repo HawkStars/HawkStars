@@ -73,11 +73,6 @@ Sentry.init({
 
   enabled: process.env.NODE_ENV === 'production',
 
-  // See sentry.server.config.ts — off, no scrubbing existed and no consent/
-  // disclosure basis is documented for shipping visitor IPs to Sentry.
-  // https://docs.sentry.io/platforms/javascript/guides/nextjs/configuration/options/#sendDefaultPii
-  sendDefaultPii: false,
-
   // Add this to prevent issues with prerendering
   beforeSend(event) {
     // Don't send events during build/prerender
