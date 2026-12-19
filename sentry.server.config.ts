@@ -11,8 +11,6 @@ Sentry.init({
   tracesSampleRate: 0.1,
 
   enabled: process.env.NODE_ENV === 'production',
-  // Enable logs to be sent to Sentry
-  enableLogs: true,
 
   // Was `true` with no beforeSend scrubbing — that ships visitor IPs, cookies,
   // and request headers to Sentry's third-party ingest on every event, with

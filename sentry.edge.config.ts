@@ -72,8 +72,6 @@ Sentry.init({
   tracesSampleRate: 0.1,
 
   enabled: process.env.NODE_ENV === 'production',
-  // Enable logs to be sent to Sentry
-  enableLogs: true,
 
   // See sentry.server.config.ts — off, no scrubbing existed and no consent/
   // disclosure basis is documented for shipping visitor IPs to Sentry.
