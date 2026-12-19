@@ -1,19 +1,25 @@
 import { PayloadImageField } from '@/payload/fields/ImageType';
 import SectionID from '@/payload/fields/SectionID';
 import { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 const MultiRowImage: Block = {
   slug: 'multiRowImage',
   admin: {
-    group: 'Media',
+    group: BLOCK_GROUPS.media,
   },
 
   labels: {
-    singular: { en: 'Multi Row Image', pt: 'Imagem em Múltiplas Linhas' },
-    plural: { en: 'Multi Row Images', pt: 'Imagens em Múltiplas Linhas' },
+    singular: { en: 'Image Grid', pt: 'Grelha de Imagens' },
+    plural: { en: 'Image Grid', pt: 'Grelha de Imagens' },
   },
   interfaceName: 'MultiRowImageBlock',
   fields: [
+    blockPurpose({
+      en: 'a static grid of photos, all visible at once, in rows you arrange.',
+      pt: 'uma grelha fixa de fotografias, todas visíveis, em linhas que organiza.',
+    }),
     {
       name: 'rows',
       type: 'array',

@@ -1,14 +1,20 @@
 import { linkGroup } from '@/payload/fields/linkGroup';
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const DonationProgressBlock: Block = {
   slug: 'donationProgress',
   interfaceName: 'DonationProgressBlock',
   admin: {
-    group: 'CTA & Engagement',
+    group: BLOCK_GROUPS.fundraising,
   },
   fields: [
+    blockPurpose({
+      en: 'showing how close a campaign is to its goal, with a progress bar and a donate button.',
+      pt: 'mostrar quão perto uma campanha está do objetivo, com barra de progresso e botão de doar.',
+    }),
     {
       name: 'title',
       type: 'text',
@@ -102,7 +108,7 @@ export const DonationProgressBlock: Block = {
     SectionID,
   ],
   labels: {
-    plural: { en: 'Donation Progress Blocks', pt: 'Blocos de Progresso de Doação' },
-    singular: { en: 'Donation Progress Block', pt: 'Bloco de Progresso de Doação' },
+    plural: { en: 'Donation Progress', pt: 'Progresso da Angariação' },
+    singular: { en: 'Donation Progress', pt: 'Progresso da Angariação' },
   },
 };

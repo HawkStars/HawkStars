@@ -1,13 +1,19 @@
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const VideoBlock: Block = {
   slug: 'videoBlock',
   interfaceName: 'VideoBlock',
   admin: {
-    group: 'Media',
+    group: BLOCK_GROUPS.media,
   },
   fields: [
+    blockPurpose({
+      en: 'a YouTube, Vimeo or uploaded video with an optional title and caption.',
+      pt: 'um vídeo do YouTube, Vimeo ou carregado, com título e legenda opcionais.',
+    }),
     {
       name: 'videoUrl',
       type: 'text',
@@ -83,7 +89,7 @@ export const VideoBlock: Block = {
     SectionID,
   ],
   labels: {
-    plural: { en: 'Video Blocks', pt: 'Blocos de Vídeo' },
-    singular: { en: 'Video Block', pt: 'Bloco de Vídeo' },
+    plural: { en: 'Video', pt: 'Vídeo' },
+    singular: { en: 'Video', pt: 'Vídeo' },
   },
 };

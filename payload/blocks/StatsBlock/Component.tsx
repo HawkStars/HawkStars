@@ -7,11 +7,13 @@ import { HawkStarsSection } from '@/components/layout';
 import { Language } from '@/i18n/settings';
 import { AnimatedValue, Reveal } from '@/components/ui/motion';
 
+// Two up from the smallest phone — a stat is a number and a few words, and one card per
+// row spent a whole screen on three numbers. An odd last card spans the row below `lg`.
 const columnsClass = {
-  '2': 'grid-cols-1 sm:grid-cols-2',
-  '3': 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
-  '4': 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',
-  '5': 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-5',
+  '2': 'grid-cols-2',
+  '3': 'grid-cols-2 lg:grid-cols-3',
+  '4': 'grid-cols-2 lg:grid-cols-4',
+  '5': 'grid-cols-2 lg:grid-cols-5',
 } as const;
 
 const backgroundStyles = {
@@ -83,14 +85,18 @@ export const StatsBlock = ({
       <Reveal
         stagger
         from='scale'
-        className={cn('grid gap-6 lg:gap-8', columnsClass[columns as keyof typeof columnsClass])}
+        className={cn(
+          'grid gap-3 sm:gap-6 lg:gap-8',
+          'max-lg:[&>:last-child:nth-child(odd)]:col-span-2',
+          columnsClass[columns as keyof typeof columnsClass]
+        )}
       >
         {stats.map((stat, index) => (
           <div
             key={stat.id || index}
             className={cn(
-              'card card-hover flex w-full flex-col border border-transparent p-6 transition-[box-shadow,border-color,translate] duration-300 hover:-translate-y-1',
-              columns === '5' ? 'lg:p-6' : 'lg:p-8',
+              'card card-hover flex w-full flex-col border border-transparent p-4 transition-[box-shadow,border-color,translate] duration-300 hover:-translate-y-1',
+              columns === '5' ? 'sm:p-6' : 'sm:p-6 lg:p-8',
               cardBackgroundStyles[background as keyof typeof cardBackgroundStyles],
               hoverBorderStyles[hoverBorderColor as keyof typeof hoverBorderStyles]
             )}
@@ -98,7 +104,7 @@ export const StatsBlock = ({
             {stat.icon && (
               <div
                 className={cn(
-                  'mb-4',
+                  'mb-3 sm:mb-4',
                   iconStyles[background as keyof typeof iconStyles],
                   alignmentStyles[(stat.iconAlign || 'center') as keyof typeof alignmentStyles]
                 )}
@@ -121,7 +127,7 @@ export const StatsBlock = ({
             {stat.description && (
               <p
                 className={cn(
-                  'mt-3 text-sm leading-relaxed lg:text-base',
+                  'mt-2 text-sm leading-relaxed sm:mt-3 lg:text-base',
                   descriptionStyles[background as keyof typeof descriptionStyles],
                   alignmentStyles[
                     (stat.descriptionAlign || 'center') as keyof typeof alignmentStyles

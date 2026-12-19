@@ -55,6 +55,10 @@
   .rt-text {
     @apply text-[1.0625rem] lg:text-lg;
     line-height: 1.7;
+    /* No lone word on the last line; long URLs and words wrap instead of
+       pushing the page sideways on a phone. */
+    text-wrap: pretty;
+    overflow-wrap: break-word;
 
     strong {
       @apply font-semibold;
@@ -102,7 +106,7 @@
   }
 
   .rt-list {
-    @apply mb-5 space-y-2;
+    @apply mb-6 space-y-2.5;
     padding-left: calc(var(--rt-start, 0px) + 1.5rem);
 
     & > li::marker {
@@ -111,21 +115,48 @@
 
     /* Nested lists sit inside their item, not on the column */
     .rt-list {
-      @apply mt-2 mb-0 pl-6;
+      @apply mt-2.5 mb-0 pl-6;
     }
   }
 
-  .rt-list-number > li::marker {
-    font-family: var(--font-display);
-    font-weight: 600;
+  /* Each nesting level gets its own marker, so the hierarchy reads at a glance */
+  .rt-list-bullet {
+    list-style-type: disc;
+
+    & > li::marker {
+      font-size: 1.15em;
+    }
+
+    .rt-list-bullet {
+      list-style-type: circle;
+
+      .rt-list-bullet {
+        list-style-type: square;
+      }
+    }
   }
 
-  .rt-list:not(.rt-list-number, .rt-list-check) .rt-list:not(.rt-list-number, .rt-list-check) {
-    list-style-type: circle;
+  .rt-list-number {
+    list-style-type: decimal;
+
+    & > li::marker {
+      font-family: var(--font-display);
+      font-weight: 600;
+    }
+
+    .rt-list-number {
+      list-style-type: lower-alpha;
+
+      .rt-list-number {
+        list-style-type: lower-roman;
+      }
+    }
   }
 
+  /* The check circle is the marker, so it starts on the text edge like a paragraph */
   .rt-list-check {
     @apply list-none;
+    padding-left: var(--rt-start, 0px);
 
     & > li {
       @apply flex items-start gap-3;
@@ -140,17 +171,46 @@
     }
   }
 
-  /* Pull quote */
+  /* Pull quote: a large, faint opening mark sits behind the top-right corner */
   .rt-quote {
-    @apply bg-bege-light border-green text-green-dark font-display my-10 rounded-r-xl border-l-4 py-6 pr-6 pl-7 text-2xl leading-snug font-medium lg:text-3xl;
+    @apply bg-bege-light border-green text-green-dark font-display relative my-8 overflow-hidden rounded-r-xl border-l-4 py-5 pr-10 pl-6 text-xl leading-snug font-medium text-balance md:text-2xl lg:my-12 lg:py-8 lg:pr-16 lg:pl-9 lg:text-3xl;
+
+    &::before {
+      content: '\201C' / '';
+      @apply text-green/15 pointer-events-none absolute -top-3 right-3 text-[5.5rem] leading-none lg:-top-4 lg:right-5 lg:text-[8rem];
+    }
   }
 
   .rt-figure {
-    @apply my-10;
+    @apply my-8 lg:my-12;
   }
 
+  .rt-figure-img {
+    @apply rounded-xl;
+  }
+
+  /* A soft rule that fades at both ends, so it separates without boxing the text in */
   .rt-rule {
-    @apply border-bege-dark my-12 border-t-2;
+    @apply my-10 h-px border-0 lg:my-14;
+    background: linear-gradient(
+      to right,
+      transparent,
+      color-mix(in oklab, var(--color-green) 35%, transparent),
+      transparent
+    );
+  }
+}
+
+/* On phones a page-level image runs edge to edge: a 16px frame around a photo reads
+ * as a mistake at that width. Only for the page's own rich text — embedded rich text
+ * sits in a card or panel that sets its own edges. */
+.payload-richtext:not(.rt-embedded) > .rt-figure {
+  @variant max-sm {
+    padding-inline: 0;
+
+    .rt-figure-img {
+      border-radius: 0;
+    }
   }
 }
 

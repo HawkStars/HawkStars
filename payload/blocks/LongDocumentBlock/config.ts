@@ -1,6 +1,8 @@
 import type { Block } from 'payload';
 import { FixedToolbarFeature, lexicalEditor } from '@payloadcms/richtext-lexical';
 import SectionID from '@/payload/fields/SectionID';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 /**
  * A long text — a policy, regulation, statute or terms — set in a reading card, with a
@@ -14,9 +16,13 @@ export const LongDocumentBlock: Block = {
     plural: { en: 'Long Documents', pt: 'Documentos Longos' },
   },
   admin: {
-    group: 'Content',
+    group: BLOCK_GROUPS.text,
   },
   fields: [
+    blockPurpose({
+      en: 'publishing a full policy, regulation or statute in a reading card with an automatic table of contents built from its H2 headings.',
+      pt: 'publicar uma política, regulamento ou estatuto completo num cartão de leitura, com índice automático criado a partir dos títulos H2.',
+    }),
     {
       name: 'eyebrow',
       type: 'text',

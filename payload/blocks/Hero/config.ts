@@ -2,14 +2,26 @@ import { PayloadImageField } from '@/payload/fields/ImageType';
 import { link } from '@/payload/fields/link';
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const Hero: Block = {
   slug: 'hero',
   interfaceName: 'HeroBlock',
   admin: {
-    group: 'Hero',
+    group: BLOCK_GROUPS.header,
   },
   fields: [
+    blockPurpose(
+      {
+        en: 'the top of a landing page that needs a headline, one button and three or four short feature cards underneath.',
+        pt: 'o topo de uma página de entrada com título, um botão e três ou quatro cartões curtos por baixo.',
+      },
+      {
+        en: 'For a plain page title use “Page Hero”; for a big photo use “Hero with Background Image”.',
+        pt: 'Para um título simples use “Cabeçalho de Página”; para uma fotografia grande use “Cabeçalho com Imagem de Fundo”.',
+      }
+    ),
     {
       name: 'badge',
       type: 'text',
@@ -121,7 +133,7 @@ export const Hero: Block = {
     SectionID,
   ],
   labels: {
-    plural: { en: 'Hero Sections', pt: 'Secções Hero' },
-    singular: { en: 'Hero Section', pt: 'Secção Hero' },
+    plural: { en: 'Hero with Feature Cards', pt: 'Cabeçalho com Cartões' },
+    singular: { en: 'Hero with Feature Cards', pt: 'Cabeçalho com Cartões' },
   },
 };

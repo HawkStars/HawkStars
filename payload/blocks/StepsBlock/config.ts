@@ -1,13 +1,22 @@
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const StepsConfigBlock: Block = {
   slug: 'stepsBlock',
   interfaceName: 'StepsBlock',
   admin: {
-    group: 'Content Cards',
+    group: BLOCK_GROUPS.cards,
   },
   fields: [
+    blockPurpose(
+      {
+        en: 'a numbered process the visitor follows in order (how to apply, how to volunteer).',
+        pt: 'um processo numerado que o visitante segue por ordem (como candidatar-se, como ser voluntário).',
+      },
+      { en: 'Dates or years? Use “Timeline”.', pt: 'Datas ou anos? Use “Cronologia”.' }
+    ),
     {
       type: 'select',
       name: 'numberOfColumnsPerRow',
@@ -30,18 +39,18 @@ export const StepsConfigBlock: Block = {
       type: 'select',
       name: 'dotColor',
       required: true,
-      defaultValue: 'blue',
-      label: { en: 'Dot Color', pt: 'Cor do Ponto' },
+      defaultValue: 'green',
+      label: { en: 'Colour', pt: 'Cor' },
       options: [
-        { label: { en: 'Blue', pt: 'Azul' }, value: 'blue' },
-        { label: { en: 'Red', pt: 'Vermelho' }, value: 'red' },
-        { label: { en: 'Green', pt: 'Verde' }, value: 'green' },
-        { label: { en: 'Yellow', pt: 'Amarelo' }, value: 'yellow' },
+        { label: { en: 'Green (default)', pt: 'Verde (predefinido)' }, value: 'green' },
+        { label: { en: 'Terracotta', pt: 'Terracota' }, value: 'red' },
+        { label: { en: 'Gold', pt: 'Dourado' }, value: 'yellow' },
+        { label: { en: 'Blue — Erasmus+ style', pt: 'Azul — estilo Erasmus+' }, value: 'blue' },
       ],
       admin: {
         description: {
-          en: 'Select the color of the dots for the steps.',
-          pt: 'Selecione a cor dos pontos para os passos.',
+          en: 'Colour of the step dots and numbers. Blue switches to the Erasmus+ look (serif type); use it only on Erasmus+ content.',
+          pt: 'Cor dos pontos e números dos passos. O azul muda para o visual Erasmus+ (letra serifada); use-o só em conteúdo Erasmus+.',
         },
       },
     },
@@ -74,7 +83,7 @@ export const StepsConfigBlock: Block = {
     SectionID,
   ],
   labels: {
-    plural: { en: 'Steps Blocks', pt: 'Blocos de Passos' },
-    singular: { en: 'Step Block', pt: 'Bloco de Passos' },
+    plural: { en: 'Steps', pt: 'Passos' },
+    singular: { en: 'Steps', pt: 'Passos' },
   },
 };

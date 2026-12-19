@@ -1,14 +1,20 @@
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
 import { localizedDefault } from '@/payload/utilities/localizedDefault';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const AgendaBlock: Block = {
   slug: 'agenda',
   interfaceName: 'AgendaBlock',
   admin: {
-    group: 'News & Events',
+    group: BLOCK_GROUPS.news,
   },
   fields: [
+    blockPurpose({
+      en: 'listing the next events automatically, as a list or cards, optionally filtered by type.',
+      pt: 'listar automaticamente os próximos eventos, em lista ou cartões, com filtro opcional por tipo.',
+    }),
     {
       name: 'title',
       type: 'text',
@@ -105,7 +111,7 @@ export const AgendaBlock: Block = {
     SectionID,
   ],
   labels: {
-    plural: { en: 'Agenda Blocks', pt: 'Blocos de Agenda' },
-    singular: { en: 'Agenda Block', pt: 'Bloco de Agenda' },
+    plural: { en: 'Agenda', pt: 'Agenda' },
+    singular: { en: 'Agenda', pt: 'Agenda' },
   },
 };

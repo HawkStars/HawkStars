@@ -19,6 +19,10 @@
     "title": "Partners & Collaborations — Erasmus+ Network - Hawk Stars NGO",
     "description": "Explore Hawk Stars NGO's partner network across Europe. Erasmus+ alliances, local collaborations, and international organisations working together for positive change."
   },
+  "initiatives": {
+    "title": "Initiatives — Products & Platforms - Hawk Stars NGO",
+    "description": "The products and platforms launched by Hawk Stars NGO: digital tools and initiatives created in Pinhel, Portugal, to extend our social and cultural impact."
+  },
   "transparency": {
     "title": "Transparency — Financial Reports & Accountability - Hawk Stars NGO",
     "description": "Full financial transparency from Hawk Stars NGO. View financial statements, donor contributions, and annual reports. Accountability is at the heart of everything we do."
@@ -90,6 +94,10 @@
   "global_village": {
     "title": "Global Village — International Training Center in Pinhel - Hawk Stars NGO",
     "description": "The Global Village will turn a vacant building in Pinhel into an international centre for training, incubation, culture and technology. Discover the project, its expected impact and back the campaign."
+  },
+  "supporters_wall": {
+    "title": "Wall of Stars — Global Village Supporters - Hawk Stars NGO",
+    "description": "Meet the people, companies and institutions backing the Global Village crowdfunding campaign in Pinhel, and add your own star to the wall."
   },
   "crowdfunding": {
     "title": "Crowdfunding — Build the International Training Center - Hawk Stars NGO",

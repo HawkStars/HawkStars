@@ -8,6 +8,7 @@ import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8c
 import { FixedToolbarFeatureClient as FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { TextStateFeatureClient as TextStateFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { default as default_75509717a3ba1baec398a29634b0c77f } from '@/payload/components/admin/BlockPurpose'
 import { default as default_1d7832d54154df3998b4e5488dcf373f } from '@/payload/fields/ImageType/components/PayloadImageLabel'
 import { default as default_77db040dc5d61566d592349295ff2dfc } from '@/payload/components/admin/GenericArrayRowLabel'
 import { default as default_22a3a91ed5e3e88046b9af2d5e5e08f0 } from '@/payload/fields/LinkGroupLabel'
@@ -80,6 +81,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#FixedToolbarFeatureClient": FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#TextStateFeatureClient": TextStateFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@/payload/components/admin/BlockPurpose#default": default_75509717a3ba1baec398a29634b0c77f,
   "@/payload/fields/ImageType/components/PayloadImageLabel#default": default_1d7832d54154df3998b4e5488dcf373f,
   "@/payload/components/admin/GenericArrayRowLabel#default": default_77db040dc5d61566d592349295ff2dfc,
   "@/payload/fields/LinkGroupLabel#default": default_22a3a91ed5e3e88046b9af2d5e5e08f0,

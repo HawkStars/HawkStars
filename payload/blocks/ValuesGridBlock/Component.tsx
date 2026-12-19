@@ -83,37 +83,48 @@ export const ValuesGridBlock: React.FC<ValuesGridBlockProps> = ({
         />
       )}
 
-      <Reveal stagger className={cn('grid grid-cols-1 gap-5 lg:gap-6', grid)}>
+      <Reveal stagger className={cn('grid grid-cols-1 gap-4 sm:gap-5 lg:gap-6', grid)}>
         {items.map((item, index) => {
           const icon = getIcon(item.icon);
           return (
             <article
               key={item.id || index}
               className={cn(
-                'card card-hover group flex h-full flex-col gap-4 border border-transparent p-6 transition-[box-shadow,border-color,translate] duration-300 hover:-translate-y-1 lg:p-8',
+                'card card-hover group flex h-full flex-col gap-3 border border-transparent p-5 transition-[box-shadow,border-color,translate] duration-300 hover:-translate-y-1 sm:gap-4 sm:p-6 lg:p-8',
                 tone.card
               )}
             >
-              {icon ? (
-                <span
-                  aria-hidden='true'
+              {/* On phones the icon sits beside the title: stacked, five pillars took two and
+                  a half screens. From `sm` the cards are narrower and the icon goes back on top. */}
+              <div className='flex items-center gap-4 sm:flex-col sm:items-start'>
+                {icon ? (
+                  <span
+                    aria-hidden='true'
+                    className={cn(
+                      'flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors duration-300 sm:size-12',
+                      tone.tile
+                    )}
+                  >
+                    {icon}
+                  </span>
+                ) : (
+                  numbered && (
+                    <span aria-hidden='true' className={cn('text-h2_bold shrink-0', tone.number)}>
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                  )
+                )}
+                <h3 className='text-lg leading-snug font-semibold text-balance sm:text-xl'>
+                  {item.title}
+                </h3>
+              </div>
+              {item.description && (
+                <p
                   className={cn(
-                    'flex size-12 items-center justify-center rounded-xl transition-colors duration-300',
-                    tone.tile
+                    'text-[0.9375rem] leading-relaxed text-pretty sm:text-base',
+                    tone.description
                   )}
                 >
-                  {icon}
-                </span>
-              ) : (
-                numbered && (
-                  <span aria-hidden='true' className={cn('text-h2_bold', tone.number)}>
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                )
-              )}
-              <h3 className='text-xl leading-snug font-semibold'>{item.title}</h3>
-              {item.description && (
-                <p className={cn('text-base leading-relaxed', tone.description)}>
                   {item.description}
                 </p>
               )}

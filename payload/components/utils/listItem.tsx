@@ -25,11 +25,15 @@ const ListItem: JSXConverter<SerializedListItemNode> = ({
     const checked = Boolean(node.checked);
     return (
       <li style={proseStyle(node)}>
-        <input type='checkbox' className='sr-only' checked={checked} readOnly />
-        <span className='rt-check' data-checked={checked} aria-hidden='true'>
-          {checked ? '✓' : null}
-        </span>
-        <span>{children}</span>
+        {/* The label names the checkbox for screen readers; `contents` keeps the li's flex
+            layout. `disabled`, not `readOnly`: readOnly doesn't stop a checkbox toggling. */}
+        <label className='contents'>
+          <input type='checkbox' className='sr-only' checked={checked} disabled />
+          <span className='rt-check' data-checked={checked} aria-hidden='true'>
+            {checked ? '✓' : null}
+          </span>
+          <span>{children}</span>
+        </label>
       </li>
     );
   }

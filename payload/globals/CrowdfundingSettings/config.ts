@@ -8,6 +8,7 @@ import CrowdfundingSettingsFundsTab from './tabs/funds';
 import CrowdfundingSettingsUpdatesTab from './tabs/updates';
 import CrowdfundingSettingsRewardsTab from './tabs/rewards';
 import { CrowdfundingSettingsSupportersTab } from './tabs/supporters';
+import CrowdfundingSettingsVillageTab from './tabs/village';
 import { authenticated } from '@/payload/access/authenticated';
 import { createRevalidateGlobalHook } from '@/payload/utilities/revalidateGlobal';
 
@@ -57,6 +58,7 @@ export const CrowdfundingSettings: GlobalConfig = {
         CrowdfundingSettingsRewardsTab,
         CrowdfundingSettingsUpdatesTab,
         CrowdfundingSettingsPhasesTab,
+        CrowdfundingSettingsVillageTab,
       ],
     },
   ],

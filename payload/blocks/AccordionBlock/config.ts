@@ -1,14 +1,26 @@
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const AccordionBlock: Block = {
   slug: 'accordion',
   interfaceName: 'AccordionBlock',
   imageAltText: 'Accordion Block',
   admin: {
-    group: 'Content',
+    group: BLOCK_GROUPS.text,
   },
   fields: [
+    blockPurpose(
+      {
+        en: 'long content split into titled panels the visitor opens one at a time (rules, programme details).',
+        pt: 'conteúdo longo dividido em painéis com título que o visitante abre um de cada vez (regras, detalhes de programas).',
+      },
+      {
+        en: 'For questions and answers, “FAQ” is simpler.',
+        pt: 'Para perguntas e respostas, o “FAQ” é mais simples.',
+      }
+    ),
     {
       name: 'title',
       type: 'text',
@@ -94,7 +106,7 @@ export const AccordionBlock: Block = {
     SectionID,
   ],
   labels: {
-    plural: { en: 'Accordion Blocks', pt: 'Blocos de Acordeão' },
-    singular: { en: 'Accordion Block', pt: 'Bloco de Acordeão' },
+    plural: { en: 'Accordion', pt: 'Acordeão' },
+    singular: { en: 'Accordion', pt: 'Acordeão' },
   },
 };

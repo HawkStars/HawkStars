@@ -4,14 +4,20 @@ import { BlocksFeature, lexicalEditor } from '@payloadcms/richtext-lexical';
 import SectionID from '@/payload/fields/SectionID';
 import { PayloadImageField } from '@/payload/fields/ImageType';
 import { SectionListBlock } from '../SectionListBlock/config';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const ContentWithImage: Block = {
   slug: 'contentWithImage',
   interfaceName: 'ContentWithImageBlock',
   admin: {
-    group: 'Content',
+    group: BLOCK_GROUPS.text,
   },
   fields: [
+    blockPurpose({
+      en: 'a title and formatted text beside one image — the workhorse for “who we are”, “our mission” and similar sections.',
+      pt: 'um título e texto formatado ao lado de uma imagem — o bloco base para “quem somos”, “missão” e afins.',
+    }),
     {
       name: 'title',
       type: 'text',
@@ -61,7 +67,7 @@ export const ContentWithImage: Block = {
     SectionID,
   ],
   labels: {
-    plural: { en: 'Content with Image Blocks', pt: 'Blocos de Conteúdo com Imagem' },
-    singular: { en: 'Content with Image Block', pt: 'Bloco de Conteúdo com Imagem' },
+    plural: { en: 'Content with Image', pt: 'Conteúdo com Imagem' },
+    singular: { en: 'Content with Image', pt: 'Conteúdo com Imagem' },
   },
 };

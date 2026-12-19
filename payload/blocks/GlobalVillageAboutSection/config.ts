@@ -10,6 +10,8 @@ import {
   UnorderedListFeature,
 } from '@payloadcms/richtext-lexical';
 import SectionID from '@/payload/fields/SectionID';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const GlobalVillageAboutSectionBlock: Block = {
   slug: 'globalVillageAboutSection',
@@ -19,9 +21,13 @@ export const GlobalVillageAboutSectionBlock: Block = {
     plural: { en: 'Global Village About Sections', pt: 'Secções Sobre a Aldeia Global' },
   },
   admin: {
-    group: 'Global Village',
+    group: BLOCK_GROUPS.globalVillage,
   },
   fields: [
+    blockPurpose({
+      en: 'Global Village pages only: the “about” section with titled sub-sections and images.',
+      pt: 'só para páginas Global Village: a secção “sobre” com subsecções e imagens.',
+    }),
     {
       name: 'heading',
       type: 'text',

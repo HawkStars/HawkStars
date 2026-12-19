@@ -1,18 +1,24 @@
 import { PayloadImageField } from '@/payload/fields/ImageType';
 import SectionID from '@/payload/fields/SectionID';
 import type { Block } from 'payload';
+import { BLOCK_GROUPS } from '../groups';
+import { blockPurpose } from '@/payload/fields/BlockPurpose';
 
 export const ImageShowcaseBlock: Block = {
   slug: 'imageShowcase',
   interfaceName: 'ImageShowcaseBlock',
   labels: {
-    singular: { en: 'Image Showcase', pt: 'Montra de Imagem' },
-    plural: { en: 'Image Showcases', pt: 'Montras de Imagem' },
+    singular: { en: 'Image Showcase', pt: 'Montra de Imagens' },
+    plural: { en: 'Image Showcase', pt: 'Montra de Imagens' },
   },
   admin: {
-    group: 'Media',
+    group: BLOCK_GROUPS.media,
   },
   fields: [
+    blockPurpose({
+      en: 'one large photo at a time with a caption and thumbnails — a guided photo story.',
+      pt: 'uma fotografia grande de cada vez, com legenda e miniaturas — uma história em fotografias.',
+    }),
     {
       name: 'title',
       type: 'text',

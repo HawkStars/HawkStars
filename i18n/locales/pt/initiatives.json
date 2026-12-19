@@ -1,0 +1,11 @@
+{
+  "eyebrow": "Iniciativas",
+  "title": "O que mais estamos a construir",
+  "description": "Para além dos nossos projetos e eventos, a Hawk Stars lança os seus próprios produtos e plataformas. Aqui está tudo o que já pusemos no mundo.",
+  "visit": "Visitar",
+  "empty": "Ainda não há iniciativas. Volte em breve.",
+  "a11y": {
+    "newTab": "(abre num novo separador)",
+    "imageAlt": "Imagem de {{title}}"
+  }
+}
