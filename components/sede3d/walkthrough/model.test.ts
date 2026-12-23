@@ -339,18 +339,18 @@ describe('walking', () => {
     expect(walker.feet.y - at(0, 0).y).toBeCloseTo(level, 1);
   });
 
-  it('does not climb the skylights or the railing out of the terrace', () => {
-    for (const [x, y] of [
-      [-23, 1],
-      [-23, 5.5],
-      [-19, -4],
-      [-14.7, -4],
-      [-6, -4],
-      [-17, 9],
-    ]) {
-      walk(at(-14.5, 3, 7.08), [x, y]);
-      expect(roomAt(walker.feet)).toBe('Terraço');
-    }
+  // One test per target: none can be reached, so each walk uses up all its steps, and together
+  // they ran into the time limit of a single test on the CI runners.
+  it.each([
+    [-23, 1],
+    [-23, 5.5],
+    [-19, -4],
+    [-14.7, -4],
+    [-6, -4],
+    [-17, 9],
+  ])('does not climb the skylights or the railing out of the terrace towards %d, %d', (x, y) => {
+    walk(at(-14.5, 3, 7.08), [x, y]);
+    expect(roomAt(walker.feet)).toBe('Terraço');
   });
 });
 
