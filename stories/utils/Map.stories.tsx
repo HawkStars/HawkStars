@@ -75,7 +75,7 @@ export const WithControls: Story = {
       <MapTileLayer />
       <MapZoomControl />
       <MapLocateControl />
-      <MapMarker position={PINHEL} />
+      <MapMarker position={PINHEL} title='HawkStars HQ' />
     </Map>
   ),
 };
