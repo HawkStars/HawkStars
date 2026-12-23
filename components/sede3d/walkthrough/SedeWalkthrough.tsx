@@ -84,30 +84,35 @@ const SedeWalkthrough = ({ signs, building }: Props) => {
   useEffect(() => {
     let disposed = false;
     let scene: WalkthroughScene | null = null;
-    import('./walkthroughScene').then(({ createWalkthroughScene }) => {
-      const container = containerRef.current;
-      if (disposed || !container) return;
-      scene = createWalkthroughScene({
-        container,
-        url: MODEL_URL,
-        signs,
-        building,
-        onProgress: setProgress,
-        onLoad: (m, r) => {
-          setMap(m);
-          setRooms(r);
-          setStatus('ready');
-        },
-        onError: () => setStatus('error'),
-        onRoom: setRoom,
-        onLockChange: setLocked,
-        onAim: setAim,
-        onInteract: () => setExpanded(true),
-        onPose: setPose,
+    import('./walkthroughScene')
+      .then(({ createWalkthroughScene }) => {
+        const container = containerRef.current;
+        if (disposed || !container) return;
+        scene = createWalkthroughScene({
+          container,
+          url: MODEL_URL,
+          signs,
+          building,
+          onProgress: setProgress,
+          onLoad: (m, r) => {
+            setMap(m);
+            setRooms(r);
+            setStatus('ready');
+          },
+          onError: () => setStatus('error'),
+          onRoom: setRoom,
+          onLockChange: setLocked,
+          onAim: setAim,
+          onInteract: () => setExpanded(true),
+          onPose: setPose,
+        });
+        scene.setDoorsVisible(false);
+        sceneRef.current = scene;
+      })
+      .catch(() => {
+        // no WebGL on this device, or the 3D code did not download
+        if (!disposed) setStatus('error');
       });
-      scene.setDoorsVisible(false);
-      sceneRef.current = scene;
-    });
     return () => {
       disposed = true;
       scene?.dispose();

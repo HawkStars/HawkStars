@@ -9,6 +9,7 @@ import { NEWS_CACHE_TAG } from '@/payload/collections/News';
 import { HAWK_PROJECT_CACHE_TAG } from '@/payload/collections/HawkProject';
 import { HAWK_EVENT_CACHE_TAG } from '@/payload/collections/HawkEvent';
 import { ART_COLLECTION_CACHE_TAG } from '@/payload/collections/ArtCollection';
+import { ARTIST_CACHE_TAG } from '@/payload/collections/Artist';
 import { CURATOR_CACHE_TAG } from '@/payload/collections/Curator';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -26,6 +27,7 @@ async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
     HAWK_PROJECT_CACHE_TAG,
     HAWK_EVENT_CACHE_TAG,
     ART_COLLECTION_CACHE_TAG,
+    ARTIST_CACHE_TAG,
     CURATOR_CACHE_TAG
   );
 
@@ -79,7 +81,6 @@ async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
       payload.find({
         collection: 'artists',
         limit: 1000,
-        where: publishedWhere,
         depth: 0,
         select: slugSelect,
       }),
@@ -147,7 +148,7 @@ async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
         sitemapRoutes.push({
           url: `${BASE_URL}/${language}/artist/${artist.slug}`,
           priority: 0.6,
-          lastModified: artist.updatedAt ? new Date(artist.updatedAt) : new Date(),
+          ...(artist.updatedAt ? { lastModified: new Date(artist.updatedAt) } : {}),
           changeFrequency: 'monthly',
         });
       }

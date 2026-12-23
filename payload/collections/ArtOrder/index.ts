@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload';
-import { authenticated } from '@/payload/access/authenticated';
+import { authenticatedAdmin } from '@/payload/access/authenticatedAdmin';
 import { GROUP_LABELS } from '@/payload/constants';
 
 export const ART_ORDER_COLLECTION = 'art_orders' as const;
@@ -36,11 +36,13 @@ const ART_DELIVERY_METHODS = [
 export const ArtOrder: CollectionConfig = {
   slug: ART_ORDER_COLLECTION,
   access: {
-    admin: authenticated,
-    read: authenticated,
-    create: authenticated,
-    update: authenticated,
-    delete: authenticated,
+    // Orders hold the buyer's name, tax number, address and phone: personal data is
+    // admin-only (see .claude/access-control.md).
+    admin: authenticatedAdmin,
+    read: authenticatedAdmin,
+    create: authenticatedAdmin,
+    update: authenticatedAdmin,
+    delete: authenticatedAdmin,
   },
   labels: {
     singular: { en: 'Artwork Order', pt: 'Encomenda de Obra' },

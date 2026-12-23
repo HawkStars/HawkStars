@@ -33,7 +33,7 @@
     "piso0": "Floor 0 · Restaurant",
     "piso1": "Floor 1 · Atrium",
     "formacao": "Training room A",
-    "piso2": "Floor 2 · Training room B"
+    "piso2": "Floor 2 · Multipurpose room"
   },
   "speeds": {
     "slow": "Slow",
@@ -53,13 +53,15 @@
   "rooms": {
     "Cobertura acessível": "Accessible rooftop",
     "Cowork": "Cowork",
-    "Escritório": "Office",
     "Estúdio de gravação": "Recording studio",
     "Restaurante": "Restaurant",
     "Sala de formação A": "Training room A",
     "Sala de formação B": "Training room B",
     "Sala de gaming e criação": "Gaming and creation room",
-    "Zona de convívio": "Lounge",
+    "Sala de reuniões": "Meeting room",
+    "Sala polivalente": "Multipurpose room",
+    "Sótão e copa": "Attic and kitchenette",
+    "Terraço": "Terrace",
     "Átrio de entrada": "Entrance hall"
   },
   "room": {

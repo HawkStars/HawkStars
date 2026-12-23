@@ -4,10 +4,12 @@ import * as Sentry from '@sentry/nextjs';
 import {
   EasyPayGenericNotification,
   EasyPayAuthorisationNotification,
+  EasyPayPaymentNotification,
   EasyPayTransactionNotification,
 } from '@/types/payment/easypay';
 import { captureSentryMessage } from '@/lib/sentry/logs';
 import { handleArtOrderNotification } from '@/lib/art-gallery/orders';
+import { recordSubscriptionCharges } from '@/lib/donations/subscriptions';
 
 const CONTRIBUTION_COLLECTION = 'contributions';
 
@@ -17,10 +19,12 @@ const CONTRIBUTION_COLLECTION = 'contributions';
  * EasyPay v2 does not HMAC-sign notification payloads, so the recommended
  * defense is a shared secret on the notification URL plus (ideally) an
  * out-of-band status re-check against the EasyPay API. We require a secret
- * token — configured in EASYPAY_WEBHOOK_SECRET and sent as an
- * `x-webhook-token` header (NOT a query parameter — nginx logs the full
+ * token, configured in EASYPAY_WEBHOOK_SECRET. EasyPay sends it as the
+ * `x-easypay-code` header (the "code" next to each notification URL in its
+ * backoffice, the only header name it supports); `x-webhook-token` is accepted
+ * too, for a proxy that sets it. It is a header, NOT a query parameter: nginx logs the full
  * request URL including query strings to `access.log` verbatim, which would
- * otherwise leak the secret).
+ * otherwise leak the secret.
  *
  * If the secret is not configured we fail closed — better to drop a payment
  * confirmation (recoverable, EasyPay retries / can be reconciled from their
@@ -39,9 +43,9 @@ function isAuthorisedWebhook(request: Request): boolean {
     return false;
   }
 
-  const provided = request.headers.get('x-webhook-token');
+  const provided = request.headers.get('x-easypay-code') ?? request.headers.get('x-webhook-token');
   if (!provided) {
-    captureSentryMessage('EasyPay webhook rejected: no x-webhook-token header', 'warning');
+    captureSentryMessage('EasyPay webhook rejected: no x-easypay-code header', 'warning');
     return false;
   }
 
@@ -73,7 +77,7 @@ function isAuthorisedWebhook(request: Request): boolean {
  * Notification types:
  * - Generic: { id, key, type, status, messages, date }
  * - Authorisation: { id, value, currency, key, customer, method, account, authorisation }
- * - Transaction: { id, key, type, status, messages, date, value, currency, method }
+ * - Transaction: { id, key, value, currency, method, customer, account, transaction }
  *
  * Must respond with HTTP 200 within 20 seconds.
  */
@@ -88,7 +92,8 @@ export async function POST(request: Request) {
     //    shared secret — which EasyPay may not be able to send.
     if (typeof body?.key === 'string') {
       const payload = await getPayloadConfig();
-      if (await handleArtOrderNotification(payload, body.key)) {
+      const notifiedId = typeof body.id === 'string' ? body.id : undefined;
+      if (await handleArtOrderNotification(payload, body.key, notifiedId)) {
         return Response.json({ success: true }, { status: 200 });
       }
     }
@@ -104,7 +109,15 @@ export async function POST(request: Request) {
     }
 
     // Determine notification type based on payload structure
-    if (isAuthorisationNotification(body)) {
+    if (body.type === 'subscription_capture' && typeof body.key === 'string') {
+      // Successful or not, the charges recorded are the ones EasyPay's API lists as paid.
+      await recordSubscriptionCharges(await getPayloadConfig(), body.id, body.key);
+    } else if (isPaymentNotification(body)) {
+      await updateContributionStatus(body.transaction.key || body.key, true, {
+        value: Number(body.value),
+        currency: body.currency,
+      });
+    } else if (isAuthorisationNotification(body)) {
       await handleAuthorisationNotification(body);
     } else if (isTransactionNotification(body)) {
       await handleTransactionNotification(body);
@@ -115,12 +128,15 @@ export async function POST(request: Request) {
     // Always respond with 200 to acknowledge receipt
     return Response.json({ success: true }, { status: 200 });
   } catch (e: unknown) {
-    // Surface the failure — without this, a broken webhook (DB down, malformed
-    // payload) is completely silent while we keep telling EasyPay "success".
+    // A payment we could not check or record. Say so: EasyPay sends the notification
+    // again (up to ten times over about 90 minutes), and every handler can be repeated.
     Sentry.captureException(e);
-    // Still return 200 to prevent EasyPay from retrying endlessly
-    return Response.json({ success: true }, { status: 200 });
+    return Response.json({ success: false }, { status: 500 });
   }
+}
+
+function isPaymentNotification(body: Record<string, unknown>): body is EasyPayPaymentNotification {
+  return typeof body.transaction === 'object' && body.transaction !== null && 'value' in body;
 }
 
 function isAuthorisationNotification(

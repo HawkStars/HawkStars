@@ -93,7 +93,7 @@ export type SubscriptionPaymentQuery = {
 export type EasyPayGenericNotification = {
   id: string;
   key: string;
-  type: 'capture' | 'single' | 'subscription' | 'authorisation';
+  type: 'capture' | 'single' | 'subscription' | 'authorisation' | 'subscription_capture';
   status: 'success' | 'failed' | 'pending';
   messages: string[];
   date: string;
@@ -130,6 +130,27 @@ export type EasyPayTransactionNotification = {
   value?: number;
   currency?: string;
   method?: string;
+};
+
+/**
+ * The transaction notification as EasyPay documents it: the payment's details at the
+ * top and what happened inside `transaction`. It is only sent when money has moved.
+ * Every value arrives as a string.
+ */
+export type EasyPayPaymentNotification = {
+  id: string;
+  key: string;
+  value: string;
+  currency: string;
+  transaction: { id: string; key: string; type: 'capture' | 'sale' };
+};
+
+/** Response of `GET /subscription/{id}` (fields the site uses). */
+export type EasyPaySubscription = {
+  id: string;
+  key?: string;
+  customer?: EasyPayCustomerInfo;
+  transactions?: { id: string; date: string; values: { requested?: number; paid?: number } }[];
 };
 
 /**

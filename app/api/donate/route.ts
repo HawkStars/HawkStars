@@ -1,5 +1,5 @@
 import { SinglePaymentQuery } from '@/types/payment/easypay';
-import { checkEasyPaySetup } from '@/utils/payment/easypay';
+import { checkEasyPaySetup, easyPayFetch } from '@/utils/payment/easypay';
 import * as z from 'zod';
 import { v4 as uuidv4 } from 'uuid';
 import { getPayloadConfig } from '@/lib/payload/server';
@@ -27,13 +27,8 @@ export async function POST(request: Request) {
 
     const requestBody = prepareEasyPayRequestBody(body);
 
-    const response = await fetch(`${process.env.EASYPAY_API_URL}/single`, {
+    const response = await easyPayFetch('/single', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        AccountId: process.env.EASYPAY_ACCOUNT_ID!,
-        ApiKey: process.env.EASYPAY_API_KEY!,
-      },
       body: JSON.stringify(requestBody),
     });
 

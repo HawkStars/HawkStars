@@ -121,7 +121,9 @@ const nextConfig = {
     turbopackFileSystemCacheForDev: true,
     inlineCss: process.env.NODE_ENV !== 'production', // wait to be out of beta before enabling this in production
   },
-  serverExternalPackages: [],
+  // Its unzipper dependency requires the AWS SDK for an S3 feature nobody uses here, which
+  // the bundler can't resolve. Loaded from node_modules at runtime instead.
+  serverExternalPackages: ['exceljs'],
   staticPageGenerationTimeout: 120,
   productionBrowserSourceMaps: false,
   async redirects() {

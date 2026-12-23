@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { ROOMS, type FloorView } from './data';
+import { createStage, markSeeThrough, texturesOf } from './stage';
 
 /**
  * Viewer for the Blender model of the headquarters (public/models/sede-blender.glb, exported by
@@ -12,7 +12,7 @@ import { ROOMS, type FloorView } from './data';
  * floors and layers can be toggled; room anchors carry `sala` (the id in ./data).
  *
  * Performance: frames are drawn only when something changes (camera, tween, toggles), and the
- * shadow map is rendered once and refreshed only when the visible geometry or the sun moves.
+ * shadow map is refreshed only when the visible geometry or the sun moves (see ./stage).
  *
  * Import dynamically: three.js must never run on the server.
  */
@@ -21,6 +21,8 @@ export type SedeBlenderScene = {
   focusRoom: (id: string | null) => void;
   setFurniture: (on: boolean) => void;
   setLabels: (on: boolean) => void;
+  /** Text of each room's label, by room id. */
+  setRoomNames: (names: Record<string, string>) => void;
   setContext: (on: boolean) => void;
   setSun: (hour: number) => void;
   /** Space covered by the UI panel, in CSS px; the building is framed in the rest. */
@@ -62,7 +64,6 @@ const DIRECTION: Record<FloorView, THREE.Vector3> = {
 };
 
 const ROOM_FLOOR = new Map(ROOMS.map((r) => [r.id, r.floor]));
-const ROOM_NAME = new Map(ROOMS.map((r) => [r.id, r.name]));
 
 const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
@@ -76,33 +77,20 @@ export function createSedeBlenderScene({
   onError,
   onSelectRoom,
 }: Options): SedeBlenderScene {
-  const coarse = window.matchMedia('(pointer: coarse)').matches;
-  const renderer = new THREE.WebGLRenderer({
-    antialias: true,
-    powerPreference: 'high-performance',
-  });
-  // phones have 3× screens and weak GPUs: 1.5 is sharp enough and far cheaper
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, coarse ? 1.5 : 2));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.75;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.shadowMap.autoUpdate = false;
-  const anisotropy = Math.min(coarse ? 4 : 8, renderer.capabilities.getMaxAnisotropy());
-  renderer.domElement.style.display = 'block';
-  renderer.domElement.style.touchAction = 'none';
-  container.appendChild(renderer.domElement);
-
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(SKY);
   scene.fog = new THREE.Fog(SKY, 110, 240);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envTarget = pmrem.fromScene(new RoomEnvironment(), 0.04);
-  scene.environment = envTarget.texture;
-  scene.environmentIntensity = 0.45;
-
   const camera = new THREE.PerspectiveCamera(36, 1, 0.5, 500);
-  const controls = new OrbitControls(camera, renderer.domElement);
+  const stage = createStage({
+    container,
+    scene,
+    camera,
+    environmentIntensity: 0.4,
+    aoRadius: 0.9,
+  });
+  const { renderer, invalidate } = stage;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const controls = new OrbitControls(camera, stage.canvas);
   controls.enableDamping = true;
   controls.dampingFactor = 0.1;
   controls.maxPolarAngle = Math.PI * 0.49;
@@ -135,13 +123,8 @@ export function createSedeBlenderScene({
   let hour = 15;
   let insets = { left: 0, bottom: 0 };
   let size = { w: 1, h: 1 };
-  let needsRender = true;
   let loaded = false;
-
-  const invalidate = (shadows = false) => {
-    needsRender = true;
-    if (shadows) renderer.shadowMap.needsUpdate = true;
-  };
+  let roomNames: Record<string, string> = {};
 
   // ---------- camera tween ----------
   let tween: {
@@ -152,6 +135,14 @@ export function createSedeBlenderScene({
     toTarget: THREE.Vector3;
   } | null = null;
   const flyTo = (toTarget: THREE.Vector3, toPos: THREE.Vector3) => {
+    if (calm.matches) {
+      tween = null;
+      controls.target.copy(toTarget);
+      camera.position.copy(toPos);
+      controls.update();
+      invalidate();
+      return;
+    }
     tween = {
       t0: performance.now(),
       fromPos: camera.position.clone(),
@@ -273,11 +264,12 @@ export function createSedeBlenderScene({
           const mats = ([] as THREE.Material[]).concat(mesh.material);
           const transparent = mats.some((m) => m.transparent);
           // roofs and paving are seen at grazing angles: anisotropic filtering keeps them sharp
-          for (const m of mats as THREE.MeshStandardMaterial[]) {
-            for (const tex of [m.map, m.normalMap]) if (tex) tex.anisotropy = anisotropy;
+          for (const m of mats) {
+            for (const tex of texturesOf(m)) tex.anisotropy = stage.maxAnisotropy;
           }
-          // only the building casts shadows; furniture and trees are too small to matter here
+          // furniture is too small for the sun's shadow map; ambient occlusion grounds it
           const grupo = (o.parent?.userData.grupo ?? o.userData.grupo) as string | undefined;
+          if (transparent) markSeeThrough(mesh);
           mesh.castShadow = !transparent && grupo !== 'mobiliario';
           mesh.receiveShadow = true;
           mesh.matrixAutoUpdate = false;
@@ -298,7 +290,7 @@ export function createSedeBlenderScene({
         el.type = 'button';
         el.tabIndex = -1;
         el.setAttribute('aria-hidden', 'true');
-        el.textContent = ROOM_NAME.get(id) ?? id;
+        el.textContent = roomNames[id] ?? id;
         el.className =
           'border-bege-dark data-[active=true]:border-green data-[active=true]:bg-green pointer-events-auto absolute top-0 left-0 rounded-full border bg-white/95 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-black shadow-sm data-[active=true]:text-white';
         el.addEventListener('click', () => onSelectRoom(id));
@@ -331,7 +323,7 @@ export function createSedeBlenderScene({
     const { clientWidth: w, clientHeight: h } = container;
     if (!w || !h) return;
     size = { w, h };
-    renderer.setSize(w, h);
+    stage.setSize(w, h);
     camera.aspect = w / h;
     applyViewOffset();
     invalidate();
@@ -340,14 +332,14 @@ export function createSedeBlenderScene({
   observer.observe(container);
   resize();
 
-  renderer.setAnimationLoop(() => {
+  renderer.setAnimationLoop((now) => {
     if (tween) {
       const k = Math.min(1, (performance.now() - tween.t0) / 750);
       const e = easeInOut(k);
       controls.target.lerpVectors(tween.fromTarget, tween.toTarget, e);
       camera.position.lerpVectors(tween.fromPos, tween.toPos, e);
       if (k === 1) tween = null;
-      needsRender = true;
+      invalidate();
     }
     // keep the orbit centre near the building, so panning cannot lose it
     const off = controls.target.clone().sub(center).setY(0);
@@ -356,11 +348,8 @@ export function createSedeBlenderScene({
       controls.target.sub(off);
       camera.position.sub(off);
     }
-    if (controls.update()) needsRender = true;
-    if (!needsRender) return;
-    needsRender = false;
-    renderer.render(scene, camera);
-    if (loaded) placeLabels();
+    if (controls.update()) invalidate();
+    if (stage.draw(now) && loaded) placeLabels();
   });
 
   return {
@@ -383,6 +372,10 @@ export function createSedeBlenderScene({
     setLabels: (on) => {
       showLabels = on;
       syncLabels();
+    },
+    setRoomNames: (names) => {
+      roomNames = names;
+      for (const [id, el] of labelEls) el.textContent = names[id] ?? id;
     },
     setContext: (on) => {
       context = on;
@@ -407,20 +400,10 @@ export function createSedeBlenderScene({
     dispose: () => {
       disposed = true;
       observer.disconnect();
-      renderer.setAnimationLoop(null);
       controls.dispose();
       labelEls.forEach((el) => el.remove());
-      scene.traverse((o) => {
-        const mesh = o as THREE.Mesh;
-        if (!mesh.isMesh) return;
-        mesh.geometry.dispose();
-        ([] as THREE.Material[]).concat(mesh.material).forEach((m) => m.dispose());
-      });
+      stage.dispose();
       draco.dispose();
-      envTarget.dispose();
-      pmrem.dispose();
-      renderer.dispose();
-      renderer.domElement.remove();
     },
   };
 }

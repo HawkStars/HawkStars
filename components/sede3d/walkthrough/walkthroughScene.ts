@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { BuildingSign, TrainingRoomSign } from './trainingRoomSigns';
+import { createStage, markSeeThrough, texturesOf } from '../stage';
 import { makeFacadeSign, makePlaque, type Board, type BoardContent } from './namingSigns';
+import { buildMap, type WalkMap } from './floorPlan';
+import { applyRoomLayout } from './roomLayout';
 import { buildCollision, createWalker, extraOf, EYE, groupOf } from './walker';
 
 /**
@@ -19,6 +21,10 @@ import { buildCollision, createWalker, extraOf, EYE, groupOf } from './walker';
  *     `facade:edificio` (`visita: 'facade'`, `normal`, `width`, `height`) for the building's sign,
  *     `info:<roomId>` (`visita: 'info'`, `sala`, `area`, `piso`) for the room info points, and
  *     `mapa` (`visita: 'mapa'`, `x`, `y`) with the plan axes used by the minimap.
+ * The rooms themselves follow /sede-3d: ./roomLayout redraws them on the loaded model.
+ *
+ * Performance: like the model viewer, a frame is drawn only when the visitor moves or something
+ * changes, and the shadow map only when what casts shadows does (see ../stage).
  *
  * The walker itself (collision, stairs, gravity) lives in walker.ts. Import this module
  * dynamically: three.js must never run on the server.
@@ -38,14 +44,7 @@ export type RoomInfo = {
 /** What the visitor opened: a training-room sign, and the room it is in. */
 export type Interaction = { room: RoomInfo; sign: TrainingRoomSign | null };
 
-/** Plan of one floor for the minimap, in SVG units (metres, y down). */
-export type FloorPlan = {
-  floor: string;
-  rooms: { id: string | null; name: string; d: string }[];
-  /** Walls and glass cut 1.2 m above the floor, as one stroked path. */
-  walls: string;
-};
-export type WalkMap = { floors: FloorPlan[]; viewBox: [number, number, number, number] };
+export type { FloorPlan, WalkMap } from './floorPlan';
 /** Where the visitor is on the plan, facing `heading` (radians, clockwise from plan up). */
 export type Pose = { x: number; y: number; heading: number; floor: string | null };
 
@@ -107,19 +106,12 @@ const LOOK = 0.0022;
 const TURN = 1.6;
 const DRAG_LOOK = 0.005;
 const AIM_RANGE = 9;
-const MAP_CUT = 1.2;
 const BRAND_GREEN = '#0a7558';
 
 const yawFor = (dir: THREE.Vector3) => Math.atan2(-dir.x, -dir.z);
 const salaOf = (o: THREE.Object3D) => extraOf(o, 'sala') as string | undefined;
 const pisoOf = (o: THREE.Object3D) => extraOf(o, 'piso') as string | undefined;
-/** Every texture a material uses (colour, normal, roughness…). */
-const texturesOf = (m: THREE.Material) =>
-  Object.values(m).filter(
-    (v): v is THREE.Texture => (v as THREE.Texture | null)?.isTexture === true
-  );
-const materialName = (mesh: THREE.Mesh) =>
-  ([] as THREE.Material[]).concat(mesh.material)[0]?.name ?? '';
+const r2 = (n: number) => Math.round(n * 100) / 100;
 
 // ---------- Training room signs ----------
 
@@ -171,10 +163,10 @@ const loadImage = (url: string | null | undefined) =>
     img.src = url;
   });
 
-const makeSign = (sign: TrainingRoomSign, renderer: THREE.WebGLRenderer) => {
+const makeSign = (sign: TrainingRoomSign, anisotropy: number, onDrawn: () => void) => {
   const texture = new THREE.CanvasTexture(drawSign(sign, []));
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  texture.anisotropy = anisotropy;
   const panel = new THREE.Mesh(
     new THREE.PlaneGeometry(PANEL_W, PANEL_H),
     new THREE.MeshStandardMaterial({ map: texture, roughness: 0.6 })
@@ -189,107 +181,9 @@ const makeSign = (sign: TrainingRoomSign, renderer: THREE.WebGLRenderer) => {
   Promise.all(sign.logos.map((l) => loadImage(l.logo.url))).then((images) => {
     texture.image = drawSign(sign, images);
     texture.needsUpdate = true;
+    onDrawn();
   });
   return group;
-};
-
-// ---------- Minimap ----------
-
-const r2 = (n: number) => Math.round(n * 100) / 100;
-
-/** Plans of every floor: room floors (their upward faces) and a horizontal cut of the walls. */
-const buildMap = (
-  root: THREE.Object3D,
-  axisX: THREE.Vector3,
-  axisY: THREE.Vector3,
-  rooms: Map<string, RoomInfo>
-): WalkMap => {
-  const plan = (p: THREE.Vector3): [number, number] => [r2(p.dot(axisX)), r2(-p.dot(axisY))];
-  const bounds = new THREE.Box2();
-  const floorMeshes: THREE.Mesh[] = [];
-  const wallMeshes: THREE.Mesh[] = [];
-  root.traverse((o) => {
-    const mesh = o as THREE.Mesh;
-    if (!mesh.isMesh) return;
-    if (salaOf(mesh)) floorMeshes.push(mesh);
-    else if (
-      groupOf(mesh) === 'edificio' &&
-      ['parede', 'madeira', 'vidro'].includes(materialName(mesh))
-    )
-      wallMeshes.push(mesh);
-  });
-
-  const a = new THREE.Vector3();
-  const b = new THREE.Vector3();
-  const c = new THREE.Vector3();
-  const n = new THREE.Vector3();
-  const edge = new THREE.Vector3();
-  const triangles = (
-    mesh: THREE.Mesh,
-    each: (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => void
-  ) => {
-    const pos = mesh.geometry.attributes.position;
-    const index = mesh.geometry.index;
-    const count = index ? index.count : pos.count;
-    const at = (v: THREE.Vector3, i: number) =>
-      v.fromBufferAttribute(pos, index ? index.getX(i) : i).applyMatrix4(mesh.matrixWorld);
-    for (let i = 0; i < count; i += 3) each(at(a, i), at(b, i + 1), at(c, i + 2));
-  };
-
-  // room floors, grouped by floor; each floor's cut height is 1.2 m above its highest room
-  const byFloor = new Map<string, { rooms: FloorPlan['rooms']; top: number }>();
-  for (const mesh of floorMeshes) {
-    const floor = pisoOf(mesh) ?? '?';
-    const name = salaOf(mesh) ?? '';
-    const box = new THREE.Box3().setFromObject(mesh);
-    let d = '';
-    triangles(mesh, (p, q, r) => {
-      n.subVectors(q, p).cross(edge.subVectors(r, p));
-      if (n.y <= 0 || n.y < 0.9 * n.length() || p.y < box.max.y - 0.05) return;
-      const pts = [p, q, r].map(plan);
-      pts.forEach(([x, y]) => bounds.expandByPoint(new THREE.Vector2(x, y)));
-      d += `M${pts[0]}L${pts[1]}L${pts[2]}Z`;
-    });
-    const entry = byFloor.get(floor) ?? { rooms: [], top: -Infinity };
-    const id = [...rooms.values()].find((r) => r.name === name)?.id ?? null;
-    // a slab's second material (its sides) has no top face: nothing to draw
-    if (d) entry.rooms.push({ id, name, d });
-    entry.top = Math.max(entry.top, box.max.y);
-    byFloor.set(floor, entry);
-  }
-
-  const floors: FloorPlan[] = [...byFloor.entries()]
-    .sort(([x], [y]) => x.localeCompare(y))
-    .map(([floor, { rooms: floorRooms, top }]) => {
-      const h = top + MAP_CUT;
-      let walls = '';
-      const cut: [number, number][] = [];
-      for (const mesh of wallMeshes) {
-        triangles(mesh, (p, q, r) => {
-          cut.length = 0;
-          for (const [u, v] of [
-            [p, q],
-            [q, r],
-            [r, p],
-          ] as const) {
-            if (u.y < h !== v.y < h) cut.push(plan(u.clone().lerp(v, (h - u.y) / (v.y - u.y))));
-          }
-          if (cut.length === 2) walls += `M${cut[0]}L${cut[1]}`;
-        });
-      }
-      return { floor, rooms: floorRooms, walls };
-    });
-
-  const pad = 1.5;
-  return {
-    floors,
-    viewBox: [
-      r2(bounds.min.x - pad),
-      r2(bounds.min.y - pad),
-      r2(bounds.max.x - bounds.min.x + 2 * pad),
-      r2(bounds.max.y - bounds.min.y + 2 * pad),
-    ],
-  };
 };
 
 export function createWalkthroughScene({
@@ -306,31 +200,24 @@ export function createWalkthroughScene({
   onInteract,
   onPose,
 }: Options): WalkthroughScene {
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.8;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.domElement.style.display = 'block';
-  renderer.domElement.style.touchAction = 'none';
-  container.appendChild(renderer.domElement);
-  const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(SKY);
   scene.fog = new THREE.Fog(SKY, 60, 160);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envTarget = pmrem.fromScene(new RoomEnvironment(), 0.04);
-  scene.environment = envTarget.texture;
-  // Interiors get no direct sun, so the environment is what lights them.
-  scene.environmentIntensity = 0.75;
-
   const camera = new THREE.PerspectiveCamera(70, 1, 0.05, 400);
   camera.rotation.order = 'YXZ';
+  // Interiors get no direct sun, so the environment is what lights them.
+  const stage = createStage({
+    container,
+    scene,
+    camera,
+    environmentIntensity: 0.65,
+    aoRadius: 0.6,
+  });
+  const { renderer, canvas, invalidate, maxAnisotropy } = stage;
 
-  scene.add(new THREE.HemisphereLight(0xf2f4f8, 0x8a8478, 0.7));
-  const sun = new THREE.DirectionalLight(0xfff3e0, 2.2);
+  // the warm ground colour stands in for light bounced off the floors: it is what ceilings get
+  scene.add(new THREE.HemisphereLight(0xf4f6fa, 0xcfc4b2, 1.3));
+  const sun = new THREE.DirectionalLight(0xfff3e0, 2.6);
   sun.castShadow = true;
   sun.shadow.mapSize.set(4096, 4096);
   sun.shadow.bias = -0.0005;
@@ -371,16 +258,19 @@ export function createWalkthroughScene({
   );
   marker.rotation.x = -Math.PI / 2;
   marker.visible = false;
+  markSeeThrough(marker);
   scene.add(marker);
   const stopWalking = () => {
+    if (!target) return;
     target = null;
     marker.visible = false;
+    invalidate();
   };
   const spots = new Map<string, { feet: THREE.Vector3; yaw: number }>();
-  const rooms = new Map<string, RoomInfo & { at: THREE.Vector3 }>();
+  const rooms = new Map<string, RoomInfo & { at: THREE.Vector3; yaw: number | null }>();
   const roomFloors: THREE.Object3D[] = [];
   const doors: THREE.Object3D[] = [];
-  let doorsVisible = true;
+  let doorsVisible = false;
   /** Things the crosshair can open. */
   const targets: { object: THREE.Object3D; label: string; open: () => Interaction }[] = [];
   const mapAxes = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 0, -1) };
@@ -392,6 +282,26 @@ export function createWalkthroughScene({
     const { feet } = walker;
     floorRay.ray.origin.set(feet.x, feet.y + 0.5, feet.z);
     return floorRay.intersectObjects(roomFloors, false)[0]?.object ?? null;
+  };
+
+  /**
+   * The floor to show on the map where there is no room underfoot (stairs, the street): that of
+   * the room whose level is closest, nearby rooms first.
+   */
+  const floorBoxes: { box: THREE.Box3; floor: string }[] = [];
+  const nearestFloor = (p: THREE.Vector3) => {
+    let best: string | null = null;
+    let least = Infinity;
+    for (const { box, floor } of floorBoxes) {
+      const dx = Math.max(box.min.x - p.x, 0, p.x - box.max.x);
+      const dz = Math.max(box.min.z - p.z, 0, p.z - box.max.z);
+      const cost = Math.abs(box.max.y - p.y) + 0.3 * Math.hypot(dx, dz);
+      if (cost < least) {
+        least = cost;
+        best = floor;
+      }
+    }
+    return best;
   };
 
   // signs by room id, with what the logo preview needs
@@ -407,6 +317,7 @@ export function createWalkthroughScene({
   });
   const logoDecal = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), logoMaterial);
   logoDecal.visible = false;
+  markSeeThrough(logoDecal);
   scene.add(logoDecal);
   let logoRequest = 0;
   let modelRoot: THREE.Object3D | null = null;
@@ -450,11 +361,30 @@ export function createWalkthroughScene({
     pitch = 0;
   };
 
+  /** The direction with the longest clear view from p, so nobody arrives facing a wall. */
+  const openYaw = (p: THREE.Vector3) => {
+    const DIRECTIONS = 16;
+    const eye = new THREE.Vector3(p.x, p.y + EYE, p.z);
+    const views = Array.from({ length: DIRECTIONS }, (_, i) => {
+      const a = (i / DIRECTIONS) * 2 * Math.PI;
+      const hit = octree?.rayIntersect(
+        new THREE.Ray(eye, new THREE.Vector3(-Math.sin(a), 0, -Math.cos(a)))
+      );
+      return Math.min(hit ? hit.distance : 15, 15);
+    });
+    // judge each direction with its neighbours: a view through a doorway is not an open one
+    const open = views.map(
+      (d, i) => d + views[(i + 1) % DIRECTIONS] + views[(i + DIRECTIONS - 1) % DIRECTIONS]
+    );
+    return (open.indexOf(Math.max(...open)) / DIRECTIONS) * 2 * Math.PI;
+  };
+
   const goToRoom = (id: string) => {
     const room = rooms.get(id);
     if (!room || !walker) return;
     stopWalking();
     walker.place(room.at);
+    yaw = room.yaw ?? openYaw(walker.feet);
     pitch = 0;
   };
 
@@ -466,6 +396,7 @@ export function createWalkthroughScene({
       if (disposed) return;
       const root = gltf.scene;
       modelRoot = root;
+      applyRoomLayout(root);
       scene.add(root);
       root.updateMatrixWorld(true);
       const building = new THREE.Box3();
@@ -514,6 +445,7 @@ export function createWalkthroughScene({
             floor: extras.piso,
             signId: null,
             at: o.getWorldPosition(new THREE.Vector3()),
+            yaw: extras.dir ? yawFor(new THREE.Vector3(...(extras.dir as Vec3))) : null,
           });
         }
         if (extras.visita === 'mapa') {
@@ -522,7 +454,11 @@ export function createWalkthroughScene({
         }
         const mesh = o as THREE.Mesh;
         if (!mesh.isMesh) return;
-        if (salaOf(mesh)) roomFloors.push(mesh);
+        if (salaOf(mesh)) {
+          roomFloors.push(mesh);
+          const floor = pisoOf(mesh);
+          if (floor) floorBoxes.push({ box: new THREE.Box3().setFromObject(mesh), floor });
+        }
         if (groupOf(mesh) === 'porta') {
           doors.push(mesh);
           mesh.visible = doorsVisible;
@@ -531,6 +467,7 @@ export function createWalkthroughScene({
         const transparent = materials.some((m) => m.transparent);
         // floors are seen at grazing angles: keep their textures sharp
         materials.forEach((m) => texturesOf(m).forEach((t) => (t.anisotropy = maxAnisotropy)));
+        if (transparent) markSeeThrough(mesh);
         mesh.castShadow = !transparent;
         mesh.receiveShadow = true;
         if (groupOf(mesh) === 'edificio') building.expandByObject(mesh);
@@ -549,7 +486,7 @@ export function createWalkthroughScene({
       for (const anchor of anchors) {
         const sign = signs.find((s) => s.roomId === anchor.id);
         if (!sign) continue;
-        const panel = makeSign(sign, renderer);
+        const panel = makeSign(sign, maxAnisotropy, invalidate);
         signWalls.set(anchor.id, {
           panel,
           center: anchor.center.clone(),
@@ -578,7 +515,7 @@ export function createWalkthroughScene({
             text: '',
             logo: sign?.logos[0]?.logo.url ?? null,
           };
-          const board = makePlaque(a.sala, renderer, a.standing);
+          const board = makePlaque(a.sala, a.standing, maxAnisotropy, invalidate);
           board.object.position.copy(a.at);
           board.object.lookAt(a.at.clone().add(a.normal.clone().setY(0)));
           scene.add(board.object);
@@ -590,7 +527,7 @@ export function createWalkthroughScene({
             text: buildingSign.text,
             logo: buildingSign.logo?.logo.url ?? null,
           };
-          const board = makeFacadeSign(a.width, a.height, renderer);
+          const board = makeFacadeSign(a.width, a.height, maxAnisotropy, invalidate);
           board.object.position.copy(a.at);
           board.object.lookAt(a.at.clone().add(a.normal));
           scene.add(board.object);
@@ -600,7 +537,18 @@ export function createWalkthroughScene({
       }
 
       goTo('entrada');
-      onLoad(buildMap(root, mapAxes.x, mapAxes.y, rooms), [...rooms.values()].map(publicRoom));
+      invalidate(true);
+      const entrance = spots.get('entrada');
+      onLoad(
+        buildMap(
+          root,
+          mapAxes.x,
+          mapAxes.y,
+          (name) => roomByName(name)?.id ?? null,
+          entrance ? [entrance.feet] : []
+        ),
+        [...rooms.values()].map(publicRoom)
+      );
     },
     (e) => {
       if (e.total) onProgress(e.loaded / e.total);
@@ -631,8 +579,15 @@ export function createWalkthroughScene({
     if (target) onInteract(target.open());
   };
 
+  /** Distance to the first thing in the way (glass counts, hidden doors do not). */
+  const clearAhead = (ray: THREE.Raycaster) => {
+    ray.layers.enableAll();
+    return modelRoot
+      ? ray.intersectObject(modelRoot, true).find((h) => h.object.visible)?.distance
+      : undefined;
+  };
+
   // ---------- input ----------
-  const canvas = renderer.domElement;
   const onKey = (down: boolean) => (e: KeyboardEvent) => {
     const tag = (e.target as HTMLElement | null)?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
@@ -712,6 +667,7 @@ export function createWalkthroughScene({
     targetStuck = 0;
     marker.position.set(p.x, floor + 0.03, p.z);
     marker.visible = true;
+    invalidate();
   };
   const onLock = () => {
     keys.clear();
@@ -730,11 +686,14 @@ export function createWalkthroughScene({
   canvas.addEventListener('pointercancel', onPointerUp);
 
   // ---------- loop ----------
-  const clock = new THREE.Clock();
+  let last = performance.now();
   let slow = 0;
+  let lastPose: Pose | null = null;
   let lastAimLabel: string | null = null;
-  renderer.setAnimationLoop(() => {
-    const dt = Math.min(0.25, clock.getDelta());
+  const view = { position: new THREE.Vector3(), pitch: 0, yaw: 0 };
+  renderer.setAnimationLoop((now) => {
+    const dt = Math.min(0.25, Math.max(0, now - last) / 1000);
+    last = now;
     if (walker) {
       // arrows: up and down walk, left and right turn (no mouse needed); A and D step sideways
       const turn =
@@ -778,6 +737,16 @@ export function createWalkthroughScene({
       camera.position.set(walker.feet.x, walker.feet.y + EYE, walker.feet.z);
     }
     camera.rotation.set(pitch, yaw, 0);
+    if (
+      view.pitch !== pitch ||
+      view.yaw !== yaw ||
+      view.position.distanceToSquared(camera.position) > 1e-8
+    ) {
+      view.pitch = pitch;
+      view.yaw = yaw;
+      view.position.copy(camera.position);
+      invalidate();
+    }
 
     slow += dt;
     if (walker && slow > 0.1) {
@@ -794,24 +763,35 @@ export function createWalkthroughScene({
         currentRoom = room;
         onRoom(room);
       }
-      if (floorMesh) currentFloor = pisoOf(floorMesh) ?? currentFloor;
+      currentFloor =
+        (floorMesh ? pisoOf(floorMesh) : undefined) ?? nearestFloor(walker.feet) ?? currentFloor;
       const { feet } = walker;
       // heading on the plan: 0 is plan up (+y), clockwise positive
       const look = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-      onPose({
+      const pose: Pose = {
         x: r2(feet.dot(mapAxes.x)),
         y: r2(-feet.dot(mapAxes.y)),
         heading: Math.atan2(look.dot(mapAxes.x), look.dot(mapAxes.y)),
         floor: currentFloor,
-      });
+      };
+      // the page re-renders on every pose: only report a new one
+      if (
+        pose.x !== lastPose?.x ||
+        pose.y !== lastPose.y ||
+        pose.heading !== lastPose.heading ||
+        pose.floor !== lastPose.floor
+      ) {
+        lastPose = pose;
+        onPose(pose);
+      }
     }
-    renderer.render(scene, camera);
+    stage.draw(now);
   });
 
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = container;
     if (!w || !h) return;
-    renderer.setSize(w, h);
+    stage.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
   };
@@ -842,6 +822,7 @@ export function createWalkthroughScene({
       // back to the defaults first
       signWalls.forEach((w) => (w.panel.visible = true));
       logoDecal.visible = false;
+      invalidate();
       plaques.forEach((p) => p.board.show(p.content));
       facade?.board.show(facade.content);
       if (!trial) return;
@@ -872,7 +853,7 @@ export function createWalkthroughScene({
         logoMaterial.map?.dispose();
         const texture = new THREE.Texture(img);
         texture.colorSpace = THREE.SRGBColorSpace;
-        texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        texture.anisotropy = maxAnisotropy;
         texture.needsUpdate = true;
         logoMaterial.map = texture;
         logoMaterial.needsUpdate = true;
@@ -881,6 +862,7 @@ export function createWalkthroughScene({
         logoDecal.lookAt(wall.center.clone().add(wall.normal));
         logoDecal.visible = true;
         wall.panel.visible = false;
+        invalidate();
       });
     },
     viewSign: (target, where = 'sala') => {
@@ -893,7 +875,7 @@ export function createWalkthroughScene({
         // back from the plaque as far as the corridor allows (up to 2.2 m)
         const eyeAt = plaque.at.clone().setY(plaque.at.y + 0.05);
         const ahead = new THREE.Raycaster(eyeAt.clone().addScaledVector(flat, 0.05), flat, 0, 2.6);
-        const free = modelRoot ? ahead.intersectObject(modelRoot, true)[0]?.distance : undefined;
+        const free = clearAhead(ahead);
         const back = Math.max(0.9, Math.min(2.2, (free ?? 2.6) - 0.4));
         walker.place(
           plaque.at
@@ -916,7 +898,7 @@ export function createWalkthroughScene({
           0,
           14
         );
-        const across = modelRoot ? ahead.intersectObject(modelRoot, true)[0]?.distance : undefined;
+        const across = clearAhead(ahead);
         const back = Math.max(3, Math.min(12, (across ?? 14) - 1.0));
         const p = facade.center.clone().addScaledVector(flat, back);
         const street = walker.floorBelow(p, 30);
@@ -929,37 +911,33 @@ export function createWalkthroughScene({
       const wall = signWalls.get(target);
       if (!wall) return;
       const flat = wall.normal.clone().setY(0).normalize();
-      walker.place(wall.center.clone().addScaledVector(flat, 4.5));
+      // 4.5 m back from the sign, less in a shorter room
+      const ahead = new THREE.Raycaster(
+        wall.center.clone().addScaledVector(flat, 0.05),
+        flat,
+        0,
+        5
+      );
+      const back = Math.max(1.5, Math.min(4.5, (clearAhead(ahead) ?? 5) - 0.4));
+      walker.place(wall.center.clone().addScaledVector(flat, back));
       yaw = yawFor(flat.clone().negate());
       pitch = 0;
     },
     setDoorsVisible: (visible) => {
       doorsVisible = visible;
       doors.forEach((d) => (d.visible = visible));
+      invalidate(true);
     },
     dispose: () => {
       disposed = true;
       observer.disconnect();
-      renderer.setAnimationLoop(null);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
       document.removeEventListener('mousemove', onMouseMove);
       document.removeEventListener('pointerlockchange', onLock);
       if (document.pointerLockElement === canvas) document.exitPointerLock();
-      scene.traverse((o) => {
-        const mesh = o as THREE.Mesh;
-        if (!mesh.isMesh) return;
-        mesh.geometry?.dispose();
-        ([] as THREE.Material[]).concat(mesh.material).forEach((m) => {
-          texturesOf(m).forEach((t) => t.dispose());
-          m.dispose();
-        });
-      });
-      envTarget.dispose();
-      pmrem.dispose();
-      renderer.dispose();
-      canvas.remove();
+      stage.dispose();
     },
   };
 }

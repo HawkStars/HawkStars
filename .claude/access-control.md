@@ -75,7 +75,7 @@ Variations:
 - **Public-read content with drafts** (`pages`, `news`, `hawk_projects`) — `read` must
   not be a bare `anyone`, because `versions.drafts` is enabled and `draft: false` does
   **not** filter out documents whose `_status` is `'draft'`. Use `authenticatedOrPublished`.
-- **Personal data** (`contributions`, `notifications`) — `read` is `authenticatedAdmin`,
+- **Personal data** (`contributions`, `notifications`, `art_orders`) — `read` is `authenticatedAdmin`,
   not `authenticated`. Donor names and amounts are not general-staff information.
   `newsletter_subscribers` is readable by both tiers but deletable only by admins.
 - **Globals** — same rules. A global with only `read: anyone` declared silently falls

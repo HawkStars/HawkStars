@@ -1,0 +1,106 @@
+{
+  "sceneLabel": "Modelo 3D interativo da sede",
+  "loadError": "Não foi possível carregar o modelo.",
+  "loading": "A carregar o modelo 3D… {{percent}}%",
+  "recenter": "Recentrar",
+  "controls": "Controlos do modelo",
+  "title": "Sede HawkStars",
+  "less": "Menos",
+  "more": "Camadas e sol",
+  "eyebrow": "Associação HawkStars · Pinhel",
+  "intro": "Dois edifícios ligados por um átrio coberto, na Travessa do Portão Norte. Escolhe um piso para ver o interior.",
+  "floor": "Piso",
+  "floors": {
+    "ext": "Exterior",
+    "0": "Piso 0",
+    "1": "Piso 1",
+    "2": "Piso 2"
+  },
+  "volumes": "Volumes",
+  "floorRooms": "Espaços do piso {{floor}}",
+  "hint": {
+    "ext": "A travessa sobe ao longo do edifício: a entrada do átrio fica ao nível do piso 1 do edifício antigo e o edifício novo assenta cerca de 2,2 m acima. Escolhe um piso para cortar as paredes e ver o interior.",
+    "floor": "Toca num espaço para aproximar a câmara."
+  },
+  "layers": {
+    "furniture": "Mobiliário",
+    "labels": "Nomes",
+    "context": "Vizinhança"
+  },
+  "sun": "Sol",
+  "about": "Modelo feito em Blender a partir das plantas do projeto e calibrado com o levantamento topográfico: o conjunto tem cerca de 33 m e o edifício antigo ≈ 10,3 × 10,2 m. As áreas são estimadas. Os edifícios vizinhos estão simplificados e mais baixos do que na realidade, para não taparem a sede. Arrasta para rodar, pinça ou usa a roda para aproximar.",
+  "rooms": {
+    "restaurante": {
+      "name": "Restaurante e cafetaria",
+      "desc": "Sala de refeições no rés-do-chão do edifício antigo, com mesas corridas junto à parede e mesas redondas. A porta principal dá para o largo."
+    },
+    "cozinha": {
+      "name": "Cozinha",
+      "desc": "Cozinha aberta com balcão de serviço virado para a sala."
+    },
+    "wc": {
+      "name": "Instalações sanitárias",
+      "desc": "Três cabines e lavatórios. O corredor ao lado liga à escada que sobe para o átrio."
+    },
+    "gaming": {
+      "name": "Sala de gaming e criação",
+      "desc": "Mesa comprida para doze pessoas, canto verde de chroma key, dois simuladores, pufes e ecrãs. Fica meio enterrada do lado da rua; uma escada curta sobe para o átrio."
+    },
+    "gravacao": {
+      "name": "Estúdio de gravação",
+      "desc": "Estúdio com bateria, cabine de voz em vidro no canto e régie. Paredes em ziguezague para a acústica; abaixo do nível da rua."
+    },
+    "cowork": {
+      "name": "Cowork",
+      "desc": "Open space com quatro ilhas de secretárias, mesa redonda e duas cabines telefónicas amarelas. Duas portas dão diretamente para o átrio."
+    },
+    "reunioes1": {
+      "name": "Zona de reuniões",
+      "desc": "Mesa oval para oito pessoas, no topo do cowork."
+    },
+    "gabinete": {
+      "name": "Gabinete",
+      "desc": "Gabinete fechado, ao lado da escada que sobe para o sótão."
+    },
+    "atrio": {
+      "name": "Átrio de entrada",
+      "desc": "Pátio coberto com vidro colorido, ao nível do cowork. Entrada pela Travessa do Portão Norte, receção, casas de banho e três escadas: para o restaurante, para a sala de gaming e para as salas de formação."
+    },
+    "formacao-a": {
+      "name": "Sala de formação A",
+      "desc": "Sala para cerca de 30 pessoas, com janela para a rua. Entra-se pela plataforma do átrio."
+    },
+    "formacao-b": {
+      "name": "Sala de formação B",
+      "desc": "Segunda sala de formação, para cerca de 35 pessoas. As duas salas servem formações e eventos Erasmus+."
+    },
+    "sotao": {
+      "name": "Sótão e copa",
+      "desc": "Copa sob o telhado, com balcão em L, servida pela escada do cowork. Na água nascente do telhado ficam os painéis solares."
+    },
+    "auditorio": {
+      "name": "Sala polivalente",
+      "desc": "Sala no último piso com cerca de 30 lugares e grandes envidraçados de canto para o terraço. A escada das salas de formação chega aqui."
+    },
+    "reunioes2": {
+      "name": "Sala de reuniões",
+      "desc": "Sala de reuniões com mesa oval para oito pessoas."
+    },
+    "terraco": {
+      "name": "Terraço",
+      "desc": "Terraço do último piso, virado para a Travessa do Portão Norte."
+    },
+    "edificio-antigo": {
+      "name": "Edifício antigo",
+      "desc": "Casa tradicional recuperada: paredes grossas rebocadas a branco, telhado de telha e chaminé. Restaurante, cowork e sótão."
+    },
+    "atrio-ext": {
+      "name": "Átrio coberto",
+      "desc": "Pátio entre os dois edifícios, coberto por uma estrutura de vidro com painéis coloridos. A entrada fica a meio da subida da travessa."
+    },
+    "edificio-novo": {
+      "name": "Edifício novo",
+      "desc": "Volume contemporâneo: piso semienterrado com gaming e estúdio, piso de formação e último piso recuado com terraço."
+    }
+  }
+}

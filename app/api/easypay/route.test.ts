@@ -1,13 +1,19 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // vi.mock is hoisted to the top of the file - use vi.hoisted for variables referenced inside the factory
-const { mockPayloadCreate, mockPayloadFind, mockPayloadUpdate, mockHandleArtOrderNotification } =
-  vi.hoisted(() => ({
-    mockPayloadCreate: vi.fn(),
-    mockPayloadFind: vi.fn(),
-    mockPayloadUpdate: vi.fn(),
-    mockHandleArtOrderNotification: vi.fn(),
-  }));
+const {
+  mockPayloadCreate,
+  mockPayloadFind,
+  mockPayloadUpdate,
+  mockHandleArtOrderNotification,
+  mockRecordSubscriptionCharges,
+} = vi.hoisted(() => ({
+  mockRecordSubscriptionCharges: vi.fn(),
+  mockPayloadCreate: vi.fn(),
+  mockPayloadFind: vi.fn(),
+  mockPayloadUpdate: vi.fn(),
+  mockHandleArtOrderNotification: vi.fn(),
+}));
 
 vi.mock('@/lib/payload/server', () => ({
   getPayloadConfig: vi.fn().mockResolvedValue({
@@ -21,6 +27,10 @@ vi.mock('@/lib/payload/server', () => ({
 
 vi.mock('@/lib/art-gallery/orders', () => ({
   handleArtOrderNotification: mockHandleArtOrderNotification,
+}));
+
+vi.mock('@/lib/donations/subscriptions', () => ({
+  recordSubscriptionCharges: mockRecordSubscriptionCharges,
 }));
 
 import { POST } from './route';
@@ -420,6 +430,60 @@ describe('POST /api/easypay (webhook)', () => {
     });
   });
 
+  describe('notifications as EasyPay documents them', () => {
+    const subscriptionCapture = {
+      id: 'sub-1',
+      key: 'sub-key',
+      type: 'subscription_capture',
+      status: 'success',
+      messages: null,
+      date: '2026-09-23 10:00:00',
+    };
+    const payment = {
+      id: 'single-1',
+      key: 'txn-key',
+      value: '50',
+      currency: 'EUR',
+      method: 'MBW',
+      customer: { name: 'Ana' },
+      transaction: { id: 'cap-1', key: 'txn-key', type: 'capture' },
+    };
+
+    it("accepts the secret in EasyPay's own x-easypay-code header", async () => {
+      const request = makeUnauthenticatedRequest({ id: 'x' });
+      request.headers.set('x-easypay-code', WEBHOOK_SECRET);
+      expect((await POST(request)).status).toBe(200);
+    });
+
+    it('records the charges of a recurring donation', async () => {
+      const response = await POST(makeRequest(subscriptionCapture));
+
+      expect(response.status).toBe(200);
+      expect(mockRecordSubscriptionCharges).toHaveBeenCalledWith(
+        expect.anything(),
+        'sub-1',
+        'sub-key'
+      );
+    });
+
+    it('asks EasyPay to retry when a charge could not be recorded', async () => {
+      mockRecordSubscriptionCharges.mockRejectedValueOnce(new Error('timeout'));
+      expect((await POST(makeRequest(subscriptionCapture))).status).toBe(500);
+    });
+
+    it('confirms a donation from a payment notification with string amounts', async () => {
+      mockPayloadFind.mockResolvedValueOnce({ docs: [{ id: 'c1', value: 50 }] });
+      await POST(makeRequest(payment));
+      expect(mockPayloadUpdate.mock.calls[0]?.[0].data.is_confirmed).toBe(true);
+    });
+
+    it('does not confirm a payment notification for another amount', async () => {
+      mockPayloadFind.mockResolvedValueOnce({ docs: [{ id: 'c1', value: 50 }] });
+      await POST(makeRequest({ ...payment, value: '5' }));
+      expect(mockPayloadUpdate).not.toHaveBeenCalled();
+    });
+  });
+
   describe('response format', () => {
     it('always returns 200 with success: true even on internal errors (once authenticated)', async () => {
       // Force Payload to throw an error
@@ -463,7 +527,8 @@ describe('POST /api/easypay (webhook)', () => {
       expect(response.status).toBe(200);
       expect(mockHandleArtOrderNotification).toHaveBeenCalledWith(
         expect.anything(),
-        'art-order-key'
+        'art-order-key',
+        'notif-art'
       );
       expect(mockPayloadFind).not.toHaveBeenCalled();
       expect(mockPayloadUpdate).not.toHaveBeenCalled();
@@ -478,7 +543,8 @@ describe('POST /api/easypay (webhook)', () => {
       expect(response.status).toBe(200);
       expect(mockHandleArtOrderNotification).toHaveBeenCalledWith(
         expect.anything(),
-        'art-order-key'
+        'art-order-key',
+        'notif-art'
       );
     });
 

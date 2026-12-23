@@ -1,22 +1,17 @@
 'use client';
 
 import { FiChevronDown, FiMaximize } from 'react-icons/fi';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/i18n/client';
 import { cn } from '@/lib/utils';
+import { useMainAppContext } from '@/utils/contexts/AppProvider';
 import type { SedeBlenderScene } from './blenderScene';
 
 import { FLOORS, ROOMS, type FloorView } from './data';
 
 const MODEL_URL = '/models/sede-blender.glb';
 const DECODER_PATH = '/models/draco/';
-
-const DEFAULT_HINT: Record<FloorView, string> = {
-  ext: 'A travessa sobe ao longo do edifício: a entrada do átrio fica ao nível do piso 1 do edifício antigo e o edifício novo assenta cerca de 2,2 m acima. Escolhe um piso para cortar as paredes e ver o interior.',
-  '0': 'Toca num espaço para aproximar a câmara.',
-  '1': 'Toca num espaço para aproximar a câmara.',
-  '2': 'Toca num espaço para aproximar a câmara.',
-};
 
 const formatHour = (h: number) =>
   `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
@@ -47,6 +42,12 @@ const Toggle = ({ label, pressed, onChange }: ToggleProps) => (
  * never runs on the server and stays out of every other page's bundle.
  */
 const SedeBlender = () => {
+  const { lng } = useMainAppContext();
+  const { t } = useTranslation(lng, 'sede-3d');
+  const roomNames = useMemo(
+    () => Object.fromEntries(ROOMS.map((r) => [r.id, t(`rooms.${r.id}.name`)])),
+    [t]
+  );
   const containerRef = useRef<HTMLDivElement>(null);
   const labelsRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLElement>(null);
@@ -95,23 +96,28 @@ const SedeBlender = () => {
   useEffect(() => {
     let disposed = false;
     let scene: SedeBlenderScene | null = null;
-    import('./blenderScene').then(({ createSedeBlenderScene }) => {
-      const container = containerRef.current;
-      const labelLayer = labelsRef.current;
-      if (disposed || !container || !labelLayer) return;
-      scene = createSedeBlenderScene({
-        container,
-        labels: labelLayer,
-        url: MODEL_URL,
-        decoderPath: DECODER_PATH,
-        onProgress: setProgress,
-        onLoad: () => setStatus('ready'),
-        onError: () => setStatus('error'),
-        onSelectRoom: selectRoom,
+    import('./blenderScene')
+      .then(({ createSedeBlenderScene }) => {
+        const container = containerRef.current;
+        const labelLayer = labelsRef.current;
+        if (disposed || !container || !labelLayer) return;
+        scene = createSedeBlenderScene({
+          container,
+          labels: labelLayer,
+          url: MODEL_URL,
+          decoderPath: DECODER_PATH,
+          onProgress: setProgress,
+          onLoad: () => setStatus('ready'),
+          onError: () => setStatus('error'),
+          onSelectRoom: selectRoom,
+        });
+        sceneRef.current = scene;
+        measurePanel();
+      })
+      .catch(() => {
+        // no WebGL on this device, or the 3D code did not download
+        if (!disposed) setStatus('error');
       });
-      sceneRef.current = scene;
-      measurePanel();
-    });
     return () => {
       disposed = true;
       scene?.dispose();
@@ -131,6 +137,10 @@ const SedeBlender = () => {
     };
   }, [measurePanel]);
 
+  useEffect(() => {
+    if (status === 'ready') sceneRef.current?.setRoomNames(roomNames);
+  }, [roomNames, status]);
+
   const changeView = (v: FloorView) => {
     viewRef.current = v;
     setView(v);
@@ -145,11 +155,7 @@ const SedeBlender = () => {
 
   return (
     <div className='bg-bege-light relative h-[calc(100svh-5rem)] min-h-120 w-full overflow-hidden'>
-      <div
-        ref={containerRef}
-        className='absolute inset-0'
-        aria-label='Modelo 3D interativo da sede'
-      />
+      <div ref={containerRef} className='absolute inset-0' aria-label={t('sceneLabel')} />
       <div ref={labelsRef} className='pointer-events-none absolute inset-0 z-5 overflow-hidden' />
 
       {!ready && (
@@ -158,8 +164,8 @@ const SedeBlender = () => {
           className='text-body_regular absolute inset-x-0 top-1/3 text-center text-black/60'
         >
           {status === 'error'
-            ? 'Não foi possível carregar o modelo.'
-            : `A carregar o modelo 3D… ${Math.round(progress * 100)}%`}
+            ? t('loadError')
+            : t('loading', { percent: Math.round(progress * 100) })}
         </p>
       )}
 
@@ -174,14 +180,14 @@ const SedeBlender = () => {
         }}
       >
         <FiMaximize aria-hidden='true' />
-        Recentrar
+        {t('recenter')}
       </Button>
 
       {/* Bottom sheet on phones, side panel from md up (same column as the home page hero). */}
       <div className='pointer-events-none absolute inset-x-0 bottom-0 z-10 md:inset-y-0 md:right-auto md:left-[max(0px,calc((100vw-72rem)/2))] md:px-6 md:py-6 lg:px-8 lg:py-8'>
         <aside
           ref={panelRef}
-          aria-label='Controlos do modelo'
+          aria-label={t('controls')}
           className={cn(
             'border-bege-dark bg-bege-light/95 pointer-events-auto flex w-full flex-col gap-3 overflow-y-auto border-t px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-md backdrop-blur',
             'md:card md:max-h-full md:w-90 md:gap-5 md:border md:p-6',
@@ -201,10 +207,10 @@ const SedeBlender = () => {
                 aria-hidden='true'
                 className='bg-bege-dark mx-auto mb-2 block h-1 w-10 rounded-full'
               />
-              <span className='text-h2_bold block'>Sede HawkStars</span>
+              <span className='text-h2_bold block'>{t('title')}</span>
             </span>
             <span className='text-green flex shrink-0 items-center gap-1 text-xs font-semibold'>
-              {expanded ? 'Menos' : 'Camadas e sol'}
+              {expanded ? t('less') : t('more')}
               <FiChevronDown
                 aria-hidden='true'
                 className={cn('transition-transform', expanded && 'rotate-180')}
@@ -213,37 +219,34 @@ const SedeBlender = () => {
           </button>
 
           <div className='hidden md:block'>
-            <p className='text-eyebrow text-green'>Associação HawkStars · Pinhel</p>
-            <h1 className='text-h2_bold mt-1'>Sede HawkStars</h1>
-            <p className='mt-2 text-sm text-black/60'>
-              Dois edifícios ligados por um átrio coberto, na Travessa do Portão Norte. Escolhe um
-              piso para ver o interior.
-            </p>
+            <p className='text-eyebrow text-green'>{t('eyebrow')}</p>
+            <h1 className='text-h2_bold mt-1'>{t('title')}</h1>
+            <p className='mt-2 text-sm text-black/60'>{t('intro')}</p>
           </div>
 
           <div
             role='group'
-            aria-label='Piso'
+            aria-label={t('floor')}
             className='border-bege-dark grid grid-cols-4 gap-1 rounded-lg border bg-white p-1'
           >
             {FLOORS.map((f) => (
               <Button
-                key={f.id}
+                key={f}
                 size='sm'
-                variant={view === f.id ? 'default' : 'ghost'}
-                aria-pressed={view === f.id}
+                variant={view === f ? 'default' : 'ghost'}
+                aria-pressed={view === f}
                 disabled={!ready}
-                onClick={() => changeView(f.id)}
+                onClick={() => changeView(f)}
                 className='px-1'
               >
-                {f.label}
+                {t(`floors.${f}`)}
               </Button>
             ))}
           </div>
 
           <div className='flex min-w-0 flex-col gap-2'>
             <div className='text-eyebrow flex items-baseline justify-between text-black/60'>
-              <span>{view === 'ext' ? 'Volumes' : `Espaços do piso ${view}`}</span>
+              <span>{view === 'ext' ? t('volumes') : t('floorRooms', { floor: view })}</span>
               {view !== 'ext' && <span className='normal-case tabular-nums'>≈ {total} m²</span>}
             </div>
             <ul className='-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 md:mx-0 md:flex-col md:overflow-visible md:px-0'>
@@ -266,7 +269,7 @@ const SedeBlender = () => {
                       className='size-2.5 shrink-0 rounded-xs'
                       style={{ background: r.color }}
                     />
-                    <span className='flex-1'>{r.name}</span>
+                    <span className='flex-1'>{roomNames[r.id]}</span>
                     {r.floor !== 'ext' && (
                       <span className='hidden text-xs text-black/60 tabular-nums md:inline'>
                         ≈ {r.area} m²
@@ -286,13 +289,13 @@ const SedeBlender = () => {
               {activeRoom ? (
                 <>
                   <strong className='font-semibold text-black'>
-                    {activeRoom.name}
+                    {roomNames[activeRoom.id]}
                     {activeRoom.floor !== 'ext' && ` · ≈ ${activeRoom.area} m²`}.
                   </strong>{' '}
-                  {activeRoom.desc}
+                  {t(`rooms.${activeRoom.id}.desc`)}
                 </>
               ) : (
-                DEFAULT_HINT[view]
+                t(view === 'ext' ? 'hint.ext' : 'hint.floor')
               )}
             </p>
           </div>
@@ -306,7 +309,7 @@ const SedeBlender = () => {
           >
             <div className='flex flex-wrap gap-2'>
               <Toggle
-                label='Mobiliário'
+                label={t('layers.furniture')}
                 pressed={furniture}
                 onChange={(on) => {
                   setFurniture(on);
@@ -314,7 +317,7 @@ const SedeBlender = () => {
                 }}
               />
               <Toggle
-                label='Nomes'
+                label={t('layers.labels')}
                 pressed={labels}
                 onChange={(on) => {
                   setLabels(on);
@@ -322,7 +325,7 @@ const SedeBlender = () => {
                 }}
               />
               <Toggle
-                label='Vizinhança'
+                label={t('layers.context')}
                 pressed={context}
                 onChange={(on) => {
                   setContext(on);
@@ -331,7 +334,7 @@ const SedeBlender = () => {
               />
             </div>
             <label className='grid grid-cols-[auto_1fr_auto] items-center gap-3 text-xs text-black/60'>
-              <span>Sol</span>
+              <span>{t('sun')}</span>
               <input
                 type='range'
                 min={7}
@@ -349,13 +352,7 @@ const SedeBlender = () => {
                 {formatHour(hour)}
               </output>
             </label>
-            <p className='text-xs leading-relaxed text-black/60'>
-              Modelo feito em Blender a partir das plantas do projeto e calibrado com o levantamento
-              topográfico: o conjunto tem cerca de 33 m e o edifício antigo ≈ 10,3 × 10,2 m. As
-              áreas são estimadas. Os edifícios vizinhos estão simplificados e mais baixos do que na
-              realidade, para não taparem a sede. Arrasta para rodar, pinça ou usa a roda para
-              aproximar.
-            </p>
+            <p className='text-xs leading-relaxed text-black/60'>{t('about')}</p>
           </div>
         </aside>
       </div>

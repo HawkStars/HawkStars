@@ -1,5 +1,5 @@
 import { SubscriptionPaymentQuery } from '@/types/payment/easypay';
-import { checkEasyPaySetup } from '@/utils/payment/easypay';
+import { checkEasyPaySetup, easyPayFetch } from '@/utils/payment/easypay';
 import * as z from 'zod';
 import * as Sentry from '@sentry/nextjs';
 import { v4 as uuidv4 } from 'uuid';
@@ -46,13 +46,8 @@ export async function POST(request: Request) {
 
     const requestBody = prepareSubscriptionRequestBody(body);
 
-    const response = await fetch(`${process.env.EASYPAY_API_URL}/subscription`, {
+    const response = await easyPayFetch('/subscription', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        AccountId: process.env.EASYPAY_ACCOUNT_ID!,
-        ApiKey: process.env.EASYPAY_API_KEY!,
-      },
       body: JSON.stringify(requestBody),
     });
 

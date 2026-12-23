@@ -158,8 +158,9 @@ const boardMesh = (
   w: number,
   h: number,
   draw: (content: BoardContent, logo: HTMLImageElement | null) => HTMLCanvasElement,
-  renderer: THREE.WebGLRenderer,
-  frame: string
+  frame: string,
+  anisotropy: number,
+  onDrawn: () => void
 ) => {
   const material = new THREE.MeshStandardMaterial({ roughness: 0.55 });
   const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material);
@@ -179,9 +180,10 @@ const boardMesh = (
       material.map?.dispose();
       const texture = new THREE.CanvasTexture(draw(content, logo));
       texture.colorSpace = THREE.SRGBColorSpace;
-      texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      texture.anisotropy = anisotropy;
       material.map = texture;
       material.needsUpdate = true;
+      onDrawn();
     });
   };
   return { group, show };
@@ -190,15 +192,17 @@ const boardMesh = (
 /** A door plaque: on the wall beside the door, or on a stand when there is no wall there. */
 export const makePlaque = (
   room: string,
-  renderer: THREE.WebGLRenderer,
-  standing: boolean
+  standing: boolean,
+  anisotropy: number,
+  onDrawn: () => void
 ): Board => {
   const { group, show } = boardMesh(
     PLAQUE_W,
     PLAQUE_H,
     (c, logo) => drawPlaque(room, c, logo),
-    renderer,
-    GREEN
+    GREEN,
+    anisotropy,
+    onDrawn
   );
   if (!standing) return { object: group, show };
   // a post and a base, the plaque at eye level on top (the anchor is on the floor)
@@ -221,14 +225,16 @@ export const makePlaque = (
 export const makeFacadeSign = (
   width: number,
   height: number,
-  renderer: THREE.WebGLRenderer
+  anisotropy: number,
+  onDrawn: () => void
 ): Board => {
   const { group, show } = boardMesh(
     width,
     height,
     (c, logo) => drawFacade(width, height, c, logo),
-    renderer,
-    INK
+    INK,
+    anisotropy,
+    onDrawn
   );
   return { object: group, show };
 };

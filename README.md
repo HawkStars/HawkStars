@@ -36,7 +36,7 @@ are already set.
 
 | Secret | Status | What happens without it |
 | --- | --- | --- |
-| `EASYPAY_WEBHOOK_SECRET` | **Check this first** | The webhook fails **closed**: every EasyPay callback is rejected with 401 and **no donation is ever marked confirmed**, so the public transparency total silently under-reports. Set the same value in the EasyPay dashboard's notification config, sent as an `x-webhook-token` **header** (not a `?token=` query parameter — nginx writes full URLs to `access.log`). Every rejection is reported to Sentry. |
+| `EASYPAY_WEBHOOK_SECRET` | **Check this first** | The webhook fails **closed**: every EasyPay callback is rejected with 401 and **no donation is ever marked confirmed**, so the public transparency total silently under-reports. Set the same value as the code next to each notification URL in the EasyPay backoffice (Developers > Configuration API 2.0 > Notifications), which EasyPay sends as the `x-easypay-code` **header** (not a `?token=` query parameter — nginx writes full URLs to `access.log`). Every rejection is reported to Sentry. |
 | `LIBRETRANSLATE_URL` | **Add** | The admin's "Traduzir do PT" button falls back to `http://localhost:5000` and fails on every use in production, each failure landing in Sentry. |
 | `LIBRETRANSLATE_API_KEY` | Add if needed | Only required if your LibreTranslate instance demands a key. Omitted from the request entirely when unset, because public instances reject an empty one. |
 | `GEOCODING_CONTACT_EMAIL` | **Add** | Falls back to `tech@hawkstars.org`. Nominatim's usage policy requires a contact address in the User-Agent; without a real one they may rate-limit or block the geocode endpoint. |
