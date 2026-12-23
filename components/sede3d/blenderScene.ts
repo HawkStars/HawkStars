@@ -6,10 +6,11 @@ import { ROOMS, type FloorView } from './data';
 import { createStage, markSeeThrough, texturesOf } from './stage';
 
 /**
- * Viewer for the Blender model of the headquarters (public/models/sede-blender.glb, exported by
- * exportar_glb.py with Draco compression). Every node carries glTF extras from Blender: `grupo`
- * (edificio | mobiliario | envolvente | terreno) and, for the building, `piso` (L0…Rroof, F), so
- * floors and layers can be toggled; room anchors carry `sala` (the id in ./data).
+ * Viewer for the model of the headquarters (public/models/sede.glb, exported by sede_modelo.py with
+ * Draco compression; the walkthrough uses the same file). Every node carries glTF extras: `grupo`
+ * (edificio | porta | mobiliario | envolvente | terreno) and, for the building, `piso` (P0, P1, P2,
+ * TETO), so floors and layers can be toggled; the info points of the rooms and volumes (`visita`:
+ * info | volume) carry the `id` used in ./data.
  *
  * Performance: frames are drawn only when something changes (camera, tween, toggles), and the
  * shadow map is refreshed only when the visible geometry or the sun moves (see ./stage).
@@ -47,9 +48,9 @@ const SKY = 0xe6eef0;
 /** Building groups shown per view; upper floors are hidden to cut the model open. */
 const FLOORS: Record<FloorView, string[] | null> = {
   ext: null,
-  '0': ['L0', 'M0', 'R0', 'F'],
-  '1': ['L0', 'L1', 'M0', 'M1', 'R0', 'R1', 'F'],
-  '2': ['L0', 'L1', 'L2', 'M0', 'M1', 'M2', 'R0', 'R1', 'R2', 'F'],
+  '0': ['P0'],
+  '1': ['P0', 'P1'],
+  '2': ['P0', 'P1', 'P2'],
 };
 
 /** Height of the orbit target per view (metres above the old building's ground floor). */
@@ -258,7 +259,8 @@ export function createSedeBlenderScene({
       const root = gltf.scene;
       root.traverse((o) => {
         if (o.userData.grupo) nodes.push(o);
-        if (typeof o.userData.sala === 'string') anchors.set(o.userData.sala, o);
+        const { visita, id } = o.userData;
+        if ((visita === 'info' || visita === 'volume') && ROOM_FLOOR.has(id)) anchors.set(id, o);
         const mesh = o as THREE.Mesh;
         if (mesh.isMesh) {
           const mats = ([] as THREE.Material[]).concat(mesh.material);

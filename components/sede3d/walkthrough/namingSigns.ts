@@ -7,7 +7,7 @@ import * as THREE from 'three';
  * with a trial name and logo (see `previewNaming` in walkthroughScene).
  *
  * Canvas drawing, so the text is crisp and needs no font files in the model; the anchors come
- * from the GLB (`plaque:<roomId>`, `facade:edificio`, placed by revit_glb.py).
+ * from the GLB (`plaque:<roomId>`, `facade:edificio`, placed by sede_modelo.py).
  */
 
 const GREEN = '#0a7558';

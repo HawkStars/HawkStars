@@ -17,7 +17,7 @@ const CUT = 1.2;
 /** Walls this close to a room (metres) are drawn as cut at that room's height. */
 const BESIDE = 0.7;
 const PAD = 1.5;
-const WALL_MATERIALS = ['parede', 'madeira', 'vidro'];
+const WALL_MATERIALS = ['parede', 'parede_estudio', 'madeira', 'vidro'];
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 const materialName = (mesh: THREE.Mesh) =>

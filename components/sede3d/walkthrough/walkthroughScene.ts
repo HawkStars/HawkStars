@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import type { BuildingSign, TrainingRoomSign } from './trainingRoomSigns';
 import { createStage, markSeeThrough, texturesOf } from '../stage';
 import { makeFacadeSign, makePlaque, type Board, type BoardContent } from './namingSigns';
 import { buildMap, type WalkMap } from './floorPlan';
-import { applyRoomLayout } from './roomLayout';
 import { buildCollision, createWalker, extraOf, EYE, groupOf } from './walker';
 
 /**
- * First-person walkthrough of the architect's Revit model (public/models/sede-revit.glb, built
- * by revit_glb.py in the Blender project folder).
+ * First-person walkthrough of the architect's Revit model (public/models/sede.glb, built by
+ * sede_modelo.py in the Blender project folder; /sede-3d shows the same file).
  *
  * The GLB carries everything the walk needs as glTF extras:
  *   - every node: `grupo` (edificio | porta | mobiliario | envolvente | terreno) and `piso`;
@@ -21,7 +21,6 @@ import { buildCollision, createWalker, extraOf, EYE, groupOf } from './walker';
  *     `facade:edificio` (`visita: 'facade'`, `normal`, `width`, `height`) for the building's sign,
  *     `info:<roomId>` (`visita: 'info'`, `sala`, `area`, `piso`) for the room info points, and
  *     `mapa` (`visita: 'mapa'`, `x`, `y`) with the plan axes used by the minimap.
- * The rooms themselves follow /sede-3d: ./roomLayout redraws them on the loaded model.
  *
  * Performance: like the model viewer, a frame is drawn only when the visitor moves or something
  * changes, and the shadow map only when what casts shadows does (see ../stage).
@@ -84,6 +83,7 @@ export type NamingTrial = { target: NamingTarget; url: string | null; name: stri
 type Options = {
   container: HTMLElement;
   url: string;
+  decoderPath: string;
   signs: TrainingRoomSign[];
   /** The façade sign's default content (the training centre's name today). */
   building: BuildingSign;
@@ -189,6 +189,7 @@ const makeSign = (sign: TrainingRoomSign, anisotropy: number, onDrawn: () => voi
 export function createWalkthroughScene({
   container,
   url,
+  decoderPath,
   signs,
   building: buildingSign,
   onProgress,
@@ -390,13 +391,13 @@ export function createWalkthroughScene({
 
   // ---------- loading ----------
   let disposed = false;
-  new GLTFLoader().load(
+  const draco = new DRACOLoader().setDecoderPath(decoderPath);
+  new GLTFLoader().setDRACOLoader(draco).load(
     url,
     (gltf) => {
       if (disposed) return;
       const root = gltf.scene;
       modelRoot = root;
-      applyRoomLayout(root);
       scene.add(root);
       root.updateMatrixWorld(true);
       const building = new THREE.Box3();
@@ -938,6 +939,7 @@ export function createWalkthroughScene({
       document.removeEventListener('pointerlockchange', onLock);
       if (document.pointerLockElement === canvas) document.exitPointerLock();
       stage.dispose();
+      draco.dispose();
     },
   };
 }

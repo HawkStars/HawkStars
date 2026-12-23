@@ -8,18 +8,18 @@
   "less": "Less",
   "more": "Layers and sun",
   "eyebrow": "Hawk Stars NGO · Pinhel",
-  "intro": "Two buildings joined by a covered atrium, on Travessa do Portão Norte. Pick a floor to see inside.",
+  "intro": "Two buildings joined by an atrium, on Travessa do Portão Norte. Pick a floor to see inside.",
   "floor": "Floor",
   "floors": {
-    "ext": "Exterior",
     "0": "Floor 0",
     "1": "Floor 1",
-    "2": "Floor 2"
+    "2": "Floor 2",
+    "ext": "Exterior"
   },
   "volumes": "Volumes",
   "floorRooms": "Spaces on floor {{floor}}",
   "hint": {
-    "ext": "The lane climbs along the building: the atrium entrance is level with floor 1 of the old building, and the new building sits about 2.2 m higher. Pick a floor to cut the walls away and see inside.",
+    "ext": "The lane climbs along the building: the atrium entrance is one floor above the restaurant, and the new wing sits higher than the old building. Pick a floor to cut the walls away and see inside.",
     "floor": "Tap a space to move the camera closer."
   },
   "layers": {
@@ -28,79 +28,95 @@
     "context": "Surroundings"
   },
   "sun": "Sun",
-  "about": "Model made in Blender from the project's floor plans and calibrated with the topographic survey: the whole is about 33 m long and the old building ≈ 10.3 × 10.2 m. Areas are estimates. The neighbouring buildings are simplified and lower than in reality, so they do not hide the headquarters. Drag to rotate, pinch or scroll to zoom.",
+  "about": "Model made from the architect's Revit project, set on the topographic survey, with the areas of the licensing project: the whole is about 33 m long. The furniture is indicative. The neighbouring buildings are simplified and lower than in reality, so they do not hide the headquarters. Drag to rotate, pinch or scroll to zoom.",
   "rooms": {
     "restaurante": {
-      "name": "Restaurant and café",
-      "desc": "Dining room on the ground floor of the old building, with long tables along the wall and round tables. The main door opens onto the square."
+      "name": "Restaurant",
+      "desc": "Dining area on the lower floor of the old building, with a bench along the wall and loose tables. The main door opens onto the square."
     },
     "cozinha": {
       "name": "Kitchen",
-      "desc": "Open kitchen with a serving counter facing the dining room."
+      "desc": "Cooking area, open to the dining room over a counter."
     },
-    "wc": {
-      "name": "Toilets",
-      "desc": "Three cubicles and washbasins. The corridor beside them leads to the stairs up to the atrium."
+    "wc-restaurante": {
+      "name": "Restaurant toilets",
+      "desc": "Two toilets, one of them accessible, and a store cupboard."
+    },
+    "vestiario": {
+      "name": "Changing room",
+      "desc": "Staff changing room, by the passage to the atrium stairs."
     },
     "gaming": {
       "name": "Gaming and creative room",
-      "desc": "A long table for twelve, a green chroma key corner, two simulators, beanbags and screens. It is half underground on the street side; a short staircase leads up to the atrium."
+      "desc": "A long table for twelve, beanbags and screens. It is half underground on the street side; a short staircase leads up to the atrium."
     },
     "gravacao": {
       "name": "Recording studio",
-      "desc": "Studio with a drum kit, a glass vocal booth in the corner and a control room. Zigzag walls for the acoustics; below street level."
+      "desc": "Live room with a glazed vocal booth and a control room. The zigzag walls are there for the acoustics."
     },
     "cowork": {
       "name": "Coworking",
-      "desc": "Open space with four desk islands, a round table and two yellow phone booths. Two doors open straight onto the atrium."
+      "desc": "Open space with four desk islands, a round table, a phone booth and a kitchenette."
     },
     "reunioes1": {
       "name": "Meeting area",
-      "desc": "Oval table for eight, at the far end of the coworking space."
+      "desc": "Table for six, set apart from the coworking space by an arch with a curtain."
     },
     "gabinete": {
       "name": "Office",
       "desc": "Closed office, next to the stairs up to the attic."
     },
     "atrio": {
-      "name": "Entrance atrium",
-      "desc": "Courtyard covered with coloured glass, level with the coworking space. Entrance from Travessa do Portão Norte, reception, toilets and three staircases: to the restaurant, to the gaming room and to the training rooms."
+      "name": "Entrance hall",
+      "desc": "Entrance from Travessa do Portão Norte, with a reception desk and daylight from skylights. The stairs to the restaurant, the gaming room and the training rooms start here."
+    },
+    "wc": {
+      "name": "Toilets",
+      "desc": "Five cubicles, washbasins and an accessible toilet."
+    },
+    "convivio": {
+      "name": "Social area",
+      "desc": "Landing between the entrance hall and the training rooms, overlooking the entrance. The stairs to the top floor start here."
     },
     "formacao-a": {
       "name": "Training room A",
-      "desc": "Room for about 30 people, with a window onto the street. You enter it from the atrium platform."
+      "desc": "Room for 30 people, with a window onto the street. A movable partition separates it from room B; open, they become one 78 m² room."
     },
     "formacao-b": {
       "name": "Training room B",
-      "desc": "Second training room, for about 35 people. Both rooms host training and Erasmus+ events."
+      "desc": "Room for 35 people, with a window onto the street. Both rooms host training and Erasmus+ events."
     },
     "sotao": {
-      "name": "Attic and kitchenette",
-      "desc": "Kitchenette under the roof with an L-shaped counter, reached by the coworking stairs. The solar panels are on the east slope of the roof."
+      "name": "Attic",
+      "desc": "Technical area under the roof, with a roof window, reached by the coworking stairs."
     },
     "auditorio": {
       "name": "Multipurpose room",
-      "desc": "Top-floor room with about 30 seats and large corner windows onto the terrace. The stairs from the training rooms lead here."
+      "desc": "Top-floor room with stepped seating and a corner of glass onto the terrace."
     },
     "reunioes2": {
       "name": "Meeting room",
-      "desc": "Meeting room with an oval table for eight."
+      "desc": "Room with a table for eight and a door to the terrace."
+    },
+    "distribuicao": {
+      "name": "Landing",
+      "desc": "Top of the stairs, between the multipurpose room and the meeting room."
     },
     "terraco": {
       "name": "Terrace",
-      "desc": "Top-floor terrace, facing Travessa do Portão Norte."
+      "desc": "Tiled terrace over the entrance hall and the front of the new wing, around the four skylights."
     },
     "edificio-antigo": {
       "name": "Old building",
-      "desc": "Restored traditional house: thick white-rendered walls, tiled roof and chimney. Restaurant, coworking and attic."
+      "desc": "Restored traditional house: thick white-rendered walls, granite surrounds and a clay-tile roof. Restaurant, coworking and attic."
     },
     "atrio-ext": {
-      "name": "Covered atrium",
-      "desc": "Courtyard between the two buildings, covered by a glass structure with coloured panels. The entrance is halfway up the lane."
+      "name": "Entrance hall",
+      "desc": "The link between the two buildings, with the entrance halfway up the lane and the terrace on top."
     },
     "edificio-novo": {
-      "name": "New building",
-      "desc": "Contemporary volume: a half-buried floor with gaming and studio, a training floor and a set-back top floor with a terrace."
+      "name": "New wing",
+      "desc": "A half-buried floor with gaming and studio, a training floor and a set-back top floor in bush-hammered concrete, with a terrace."
     }
   }
 }

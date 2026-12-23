@@ -21,7 +21,7 @@ const eslintConfig = defineConfig([
     'storybook-static/**',
     // generated MSW worker
     'public/mockServiceWorker.js',
-    // vendored three.js Draco decoder (used by /sede-3d)
+    // vendored three.js Draco decoder (used by /sede-3d and /sede-walkthrough)
     'public/models/draco/**',
     // staging area for files pending `git rm`
     '_to_delete/**',

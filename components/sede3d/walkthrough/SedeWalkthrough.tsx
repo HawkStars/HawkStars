@@ -19,11 +19,11 @@ import RoomPanel from './RoomPanel';
 import WalkMinimap from './WalkMinimap';
 import type { BuildingSign, TrainingRoomSign } from './trainingRoomSigns';
 import type { Pose, RoomInfo, SpotId, WalkMap, WalkthroughScene } from './walkthroughScene';
+import { DECODER_PATH, MODEL_URL } from '../data';
 import { useRoomyScreen } from '../useRoomyScreen';
 import { Trans } from 'react-i18next';
 import { useWalkText } from './useWalkText';
 
-const MODEL_URL = '/models/sede-revit.glb';
 const JOYSTICK_RADIUS = 48;
 const SPEEDS: { key: 'slow' | 'normal' | 'fast'; factor: number }[] = [
   { key: 'slow', factor: 0.6 },
@@ -91,6 +91,7 @@ const SedeWalkthrough = ({ signs, building }: Props) => {
         scene = createWalkthroughScene({
           container,
           url: MODEL_URL,
+          decoderPath: DECODER_PATH,
           signs,
           building,
           onProgress: setProgress,

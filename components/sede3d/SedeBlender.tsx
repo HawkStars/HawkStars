@@ -8,10 +8,7 @@ import { cn } from '@/lib/utils';
 import { useMainAppContext } from '@/utils/contexts/AppProvider';
 import type { SedeBlenderScene } from './blenderScene';
 
-import { FLOORS, ROOMS, type FloorView } from './data';
-
-const MODEL_URL = '/models/sede-blender.glb';
-const DECODER_PATH = '/models/draco/';
+import { DECODER_PATH, FLOORS, MODEL_URL, ROOMS, type FloorView } from './data';
 
 const formatHour = (h: number) =>
   `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
@@ -33,8 +30,8 @@ const Toggle = ({ label, pressed, onChange }: ToggleProps) => (
 );
 
 /**
- * Interactive 3D model of the HawkStars headquarters, built in Blender (building, furniture and the
- * surrounding streets from the topographic survey) and loaded as a Draco-compressed GLB.
+ * Interactive 3D model of the HawkStars headquarters (the architect's Revit model on the streets of
+ * the topographic survey) and loaded as a Draco-compressed GLB.
  *
  * Layout: a side panel on desktop; on phones a compact bottom sheet (floors, rooms, the selected
  * room) that expands for the layers and the sun. The scene is told how much of the screen the panel
@@ -150,7 +147,7 @@ const SedeBlender = () => {
 
   const rooms = ROOMS.filter((r) => r.floor === view);
   const activeRoom = ROOMS.find((r) => r.id === active);
-  const total = rooms.reduce((sum, r) => sum + r.area, 0);
+  const total = rooms.reduce((sum, r) => sum + (r.area ?? 0), 0);
   const ready = status === 'ready';
 
   return (
@@ -247,7 +244,7 @@ const SedeBlender = () => {
           <div className='flex min-w-0 flex-col gap-2'>
             <div className='text-eyebrow flex items-baseline justify-between text-black/60'>
               <span>{view === 'ext' ? t('volumes') : t('floorRooms', { floor: view })}</span>
-              {view !== 'ext' && <span className='normal-case tabular-nums'>≈ {total} m²</span>}
+              {view !== 'ext' && <span className='normal-case tabular-nums'>{total} m²</span>}
             </div>
             <ul className='-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 md:mx-0 md:flex-col md:overflow-visible md:px-0'>
               {rooms.map((r) => (
@@ -270,9 +267,9 @@ const SedeBlender = () => {
                       style={{ background: r.color }}
                     />
                     <span className='flex-1'>{roomNames[r.id]}</span>
-                    {r.floor !== 'ext' && (
+                    {r.area && (
                       <span className='hidden text-xs text-black/60 tabular-nums md:inline'>
-                        ≈ {r.area} m²
+                        {r.area} m²
                       </span>
                     )}
                   </button>
@@ -290,7 +287,7 @@ const SedeBlender = () => {
                 <>
                   <strong className='font-semibold text-black'>
                     {roomNames[activeRoom.id]}
-                    {activeRoom.floor !== 'ext' && ` · ≈ ${activeRoom.area} m²`}.
+                    {activeRoom.area && ` · ${activeRoom.area} m²`}.
                   </strong>{' '}
                   {t(`rooms.${activeRoom.id}.desc`)}
                 </>

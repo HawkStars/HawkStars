@@ -51,18 +51,27 @@
     "TETO": "Rooftop"
   },
   "rooms": {
-    "Cobertura acessível": "Accessible rooftop",
+    "Átrio de entrada": "Entrance hall",
+    "Casas de banho": "Toilets",
+    "Casas de banho do restaurante": "Restaurant toilets",
+    "Circulação do gaming": "Gaming corridor",
+    "Circulação do restaurante": "Restaurant corridor",
     "Cowork": "Cowork",
+    "Cozinha": "Kitchen",
+    "Distribuição": "Landing",
     "Estúdio de gravação": "Recording studio",
+    "Gabinete": "Office",
     "Restaurante": "Restaurant",
     "Sala de formação A": "Training room A",
     "Sala de formação B": "Training room B",
     "Sala de gaming e criação": "Gaming and creation room",
     "Sala de reuniões": "Meeting room",
     "Sala polivalente": "Multipurpose room",
-    "Sótão e copa": "Attic and kitchenette",
+    "Sótão": "Attic",
     "Terraço": "Terrace",
-    "Átrio de entrada": "Entrance hall"
+    "Vestiário": "Changing room",
+    "Zona de convívio": "Social area",
+    "Zona de reuniões": "Meeting area"
   },
   "room": {
     "current": "Current room",

@@ -51,18 +51,27 @@
     "TETO": "Cobertura"
   },
   "rooms": {
-    "Cobertura acessível": "Cobertura acessível",
+    "Átrio de entrada": "Átrio de entrada",
+    "Casas de banho": "Casas de banho",
+    "Casas de banho do restaurante": "Casas de banho do restaurante",
+    "Circulação do gaming": "Circulação do gaming",
+    "Circulação do restaurante": "Circulação do restaurante",
     "Cowork": "Cowork",
+    "Cozinha": "Cozinha",
+    "Distribuição": "Distribuição",
     "Estúdio de gravação": "Estúdio de gravação",
+    "Gabinete": "Gabinete",
     "Restaurante": "Restaurante",
     "Sala de formação A": "Sala de formação A",
     "Sala de formação B": "Sala de formação B",
     "Sala de gaming e criação": "Sala de gaming e criação",
     "Sala de reuniões": "Sala de reuniões",
     "Sala polivalente": "Sala polivalente",
-    "Sótão e copa": "Sótão e copa",
+    "Sótão": "Sótão",
     "Terraço": "Terraço",
-    "Átrio de entrada": "Átrio de entrada"
+    "Vestiário": "Vestiário",
+    "Zona de convívio": "Zona de convívio",
+    "Zona de reuniões": "Zona de reuniões"
   },
   "room": {
     "current": "Sala atual",
