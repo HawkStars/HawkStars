@@ -7,6 +7,7 @@ const oswald = Oswald({ variable: '--font-oswald', subsets: ['latin'], display: 
 
 import Script from 'next/script';
 import { Suspense } from 'react';
+import { HawkStarsLoading } from '@/components/layout/HawkStarsLoading';
 import { PageLoading } from '@/components/layout/PageLoading';
 import SkipToContent from '@/components/a11y/SkipToContent';
 import AppProvider from '@/utils/contexts/AppProvider';
@@ -48,11 +49,11 @@ export default async function RootLayout(props: {
         <Suspense fallback={<></>}>
           <SkipToContent lng={lng} />
         </Suspense>
-        {/* Wraps the boundary so the first-load fallback can read the season too. */}
+        {/* Outermost, so the loading screen can read the season too. */}
         <AppProvider lng={(lng as Language) || fallbackLng} season={season}>
-          <Suspense fallback={<FirstLoading />}>
+          <HawkStarsLoading>
             <LayoutContent lng={lng}>{children}</LayoutContent>
-          </Suspense>
+          </HawkStarsLoading>
         </AppProvider>
 
         <Script
@@ -72,13 +73,6 @@ export default async function RootLayout(props: {
     </html>
   );
 }
-
-/** What a visitor sees on opening the site, before the navbar and page arrive. */
-const FirstLoading = () => (
-  <div className='flex min-h-screen items-center bg-white'>
-    <PageLoading />
-  </div>
-);
 
 async function LayoutContent({ children, lng }: { children: React.ReactNode; lng: string }) {
   const [headerInfo, footerInfo] = await Promise.all([

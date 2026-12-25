@@ -5,6 +5,7 @@ import { Metadata } from 'next';
 import { getMetadataPageInfo } from '@/utils/metadata';
 import GamingNavbar from '@/components/gaming/GamingNavbar';
 import GamingFooter from '@/components/gaming/GamingFooter';
+import { GamingLoading } from '@/components/gaming/GamingLoading';
 import { fallbackLng, languages, Language } from '@/i18n/settings';
 import { Suspense } from 'react';
 import SkipToContent from '@/components/a11y/SkipToContent';
@@ -86,7 +87,7 @@ export default async function GamingLayout(props: {
           <GamingNavbar lng={lng} />
           <main id='main-content' className='flex-1'>
             <AppProvider lng={lng as Language} season={season}>
-              {children}
+              <GamingLoading>{children}</GamingLoading>
             </AppProvider>
           </main>
           <Suspense fallback={<></>}>

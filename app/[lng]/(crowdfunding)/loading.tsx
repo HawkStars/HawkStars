@@ -1,5 +1,5 @@
-import { SubsiteLoading } from '@/components/layout/SubsiteLoading';
+import { PageLoading } from '@/components/layout/PageLoading';
 
 export default function MainHawkStarsLoading() {
-  return <SubsiteLoading />;
+  return <PageLoading />;
 }

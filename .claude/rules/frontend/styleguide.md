@@ -239,11 +239,22 @@ Props: `variant` (`'bege'` default | `'green'`), `align` (`'left'` | `'center'`)
 
 ### `PageLoading`
 
-The shared loading state for org routes. Use it as every `<Suspense>` fallback on org pages — never `fallback={<></>}`.
+The shared loading state for every sub-site. Use it as every page-level `<Suspense>` fallback — never `fallback={<></>}`. It covers the screen with the logo centred, so don't use it for a small part of a page.
 
 ```tsx
 <Suspense fallback={<PageLoading />}>…</Suspense>
 ```
+
+Each site owns its loading screen, next to its navbar and footer. The root layout only wraps its content in that component; it holds no artwork or timing.
+
+| Layout | Component | Artwork |
+| --- | --- | --- |
+| `(org)` | `components/layout/HawkStarsLoading.tsx` | season's scene, or the Hawk Stars logo |
+| `(gaming)` | `components/gaming/GamingLoading.tsx` | season's scene, or the Hawk Stars logo |
+| `(crowdfunding)` | `components/Crowdfunding/GlobalVillageLoading.tsx` | always Global Village |
+| `(gallery)` | `components/art/layout/GalleryLoading.tsx` | always the Art Gallery |
+
+They all pass their artwork to `LoadingScreen` (`components/layout/LoadingScreen.tsx`), which has the `<Suspense>` boundary and keeps the animation up for at least `MIN_VISIBLE_MS`.
 
 On seasonal dates (Christmas, 25 de Abril, São Martinho…) `PageLoading` and the navbar logo use that day's artwork. The dates and their priority live in `lib/seasonal/calendar.ts`; the images in `public/images/seasonal/`. Layouts call `getCurrentSeason()` and pass it to `AppProvider`; client components read `useMainAppContext().season` (`null` on ordinary days). Preview every season in Storybook: *Layout/Structure/Page Loading → All Seasons*.
 

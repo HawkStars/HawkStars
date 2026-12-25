@@ -4,9 +4,9 @@ import { Oswald } from 'next/font/google';
 import Script from 'next/script';
 import { fallbackLng, Language, languages } from '@/i18n/settings';
 import CrowdfundingNavbar from '@/components/Crowdfunding/CrowdfundingNavbar';
+import { GlobalVillageLoading } from '@/components/Crowdfunding/GlobalVillageLoading';
 import AppProvider from '@/utils/contexts/AppProvider';
 import SkipToContent from '@/components/a11y/SkipToContent';
-import { SubsiteLoading } from '@/components/layout/SubsiteLoading';
 import { Suspense } from 'react';
 import { Metadata } from 'next';
 import { getMetadataPageInfo } from '@/utils/metadata';
@@ -53,11 +53,11 @@ export default async function CrowdfundingLayout(props: {
     >
       <body className='bg-crowdfunding-bg'>
         <MotionObserver />
-        {/* Wraps the boundary so the first-load fallback can read the season too. */}
+        {/* Outermost, so the loading screen can read the season too. */}
         <AppProvider lng={(lng as Language) || fallbackLng} season={season}>
-          <Suspense fallback={<SubsiteLoading />}>
+          <GlobalVillageLoading>
             <LayoutContent lng={lng}>{children}</LayoutContent>
-          </Suspense>
+          </GlobalVillageLoading>
         </AppProvider>
 
         <Script
