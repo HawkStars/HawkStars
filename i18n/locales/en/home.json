@@ -19,6 +19,66 @@
     "village": "Global Village",
     "education": "Non-formal education"
   },
+  "recap": {
+    "eyebrow": "2026 in review",
+    "title": "Our 2026, from Pinhel to Europe",
+    "description": "A new temporary home, a licensed project and young people crossing Europe by train: the moments that shaped our year.",
+    "image_alt": "2Fast2Innovative participants outside the IPN accelerator in Coimbra",
+    "cta": "See all news",
+    "stats": {
+      "raised": "raised for the Global Village by around 60 donors",
+      "km": "travelled on Bridges of Inclusion",
+      "countries": "countries on the journey, from Vilar Formoso to Brussels",
+      "entrepreneurs": "participants, approximately, at the 4th Training and Incubation Lab"
+    },
+    "moments": {
+      "village": {
+        "date": "10 April",
+        "title": "Global Village presented",
+        "description": "We publicly presented the International Training Centre project in Pinhel."
+      },
+      "conference": {
+        "date": "25 May",
+        "title": "Bridges to Inclusion conference",
+        "description": "In Guarda, we marked 40 years of Portugal in the European Communities with former MEPs Pedro Silva Pereira and Carlos Coelho."
+      },
+      "gallery": {
+        "date": "13 June to 27 September",
+        "title": "The Art Gallery’s first exhibition",
+        "description": "“Perspetivas Contemporâneas da Paisagem” was shown at the Côa Museum, curated by Romy Castro and Sofia F. Augusto."
+      },
+      "bridges": {
+        "date": "29 July to 7 August",
+        "title": "Bridges of Inclusion",
+        "description": "Ten days of travel with young people from the region, focused on inclusion and European citizenship, ending at the European Parliament."
+      },
+      "president": {
+        "date": "10 August",
+        "title": "Meeting the President of the Republic",
+        "description": "We introduced Hawk Stars to António José Seguro at the 30th anniversary of the Côa Valley Archaeological Park."
+      },
+      "anniversary": {
+        "date": "22 August",
+        "title": "Our 4th anniversary",
+        "description": "An afternoon at our headquarters with a jam session, the launch of Pinhel Digital, Youthpass certificates and a solidarity dinner."
+      },
+      "award": {
+        "date": "October",
+        "title": "Caixa Social Awards 2026",
+        "description": "Our “IA para Todos” (AI for All) project was one of 44 winners and will bring digital and AI literacy to four municipalities in 2027."
+      },
+      "innovative": {
+        "date": "26 October to 3 November",
+        "title": "2Fast2Innovative in Trancoso",
+        "description": "An Erasmus+ training course brought together youth workers from seven countries around social entrepreneurship."
+      },
+      "licensing": {
+        "date": "December",
+        "title": "Global Village licensed",
+        "description": "The project, submitted to Pinhel’s municipality on 1 October, was approved."
+      }
+    }
+  },
   "mission": {
     "eyebrow": "Who we are",
     "title": "A group of friends from Pinhel, thinking at the scale of Europe",

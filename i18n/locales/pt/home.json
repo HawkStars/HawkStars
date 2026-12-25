@@ -19,6 +19,66 @@
     "village": "Global Village",
     "education": "Educação não formal"
   },
+  "recap": {
+    "eyebrow": "2026 em revista",
+    "title": "O nosso 2026, de Pinhel para a Europa",
+    "description": "Uma nova sede provisória, um projeto licenciado e jovens a atravessar a Europa de comboio: os momentos que marcaram o nosso ano.",
+    "image_alt": "Grupo de participantes do 2Fast2Innovative à porta da IPN Aceleradora, em Coimbra",
+    "cta": "Ver todas as notícias",
+    "stats": {
+      "raised": "angariados para o Global Village, com cerca de 60 doadores",
+      "km": "percorridos no Bridges of Inclusion",
+      "countries": "países na viagem, de Vilar Formoso a Bruxelas",
+      "entrepreneurs": "participantes, aproximadamente, no 4.º Laboratório de Capacitação e Incubação"
+    },
+    "moments": {
+      "village": {
+        "date": "10 de abril",
+        "title": "Apresentação do Global Village",
+        "description": "Apresentámos publicamente, em Pinhel, o projeto do Centro Internacional de Formação."
+      },
+      "conference": {
+        "date": "25 de maio",
+        "title": "Conferência Pontes para a Inclusão",
+        "description": "Na Guarda, assinalámos os 40 anos de Portugal nas Comunidades Europeias com os antigos eurodeputados Pedro Silva Pereira e Carlos Coelho."
+      },
+      "gallery": {
+        "date": "13 de junho a 27 de setembro",
+        "title": "Primeira exposição da Galeria de Arte",
+        "description": "“Perspetivas Contemporâneas da Paisagem” esteve no Museu do Côa, com curadoria de Romy Castro e Sofia F. Augusto."
+      },
+      "bridges": {
+        "date": "29 de julho a 7 de agosto",
+        "title": "Bridges of Inclusion",
+        "description": "Dez dias de viagem com jovens da região, dedicados à inclusão e à cidadania europeia, até ao Parlamento Europeu."
+      },
+      "president": {
+        "date": "10 de agosto",
+        "title": "Encontro com o Presidente da República",
+        "description": "Apresentámos a Hawk Stars a António José Seguro nos 30 anos do Parque Arqueológico do Vale do Côa."
+      },
+      "anniversary": {
+        "date": "22 de agosto",
+        "title": "O nosso 4.º aniversário",
+        "description": "Uma tarde na sede com Jam Session, lançamento do Pinhel Digital, entrega de Youthpasses e jantar solidário."
+      },
+      "award": {
+        "date": "Outubro",
+        "title": "Prémios Caixa Social 2026",
+        "description": "O projeto “IA para Todos” foi um dos 44 vencedores e vai levar literacia digital e em IA a quatro concelhos em 2027."
+      },
+      "innovative": {
+        "date": "26 de outubro a 3 de novembro",
+        "title": "2Fast2Innovative em Trancoso",
+        "description": "Um curso Erasmus+ juntou youth workers de sete países em torno do empreendedorismo social."
+      },
+      "licensing": {
+        "date": "Dezembro",
+        "title": "Global Village licenciado",
+        "description": "O projeto, entregue à Câmara Municipal de Pinhel a 1 de outubro, foi aprovado."
+      }
+    }
+  },
   "mission": {
     "eyebrow": "Quem somos",
     "title": "Um grupo de amigos de Pinhel, a pensar à escala da Europa",
