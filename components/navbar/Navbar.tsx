@@ -24,7 +24,7 @@ type NavbarProps = {
 
 const Navbar: FC<NavbarProps> = ({ headerInfo, lng }) => {
   const menu = useNavbarMenu();
-  const { navbarVariant, mobileNavbarOpen } = useMainAppContext();
+  const { navbarVariant, mobileNavbarOpen, season } = useMainAppContext();
   const { t } = useTranslation(lng, 'common');
   const setMobileMenuOpen = useSetMobileNavbarOpen();
   const isErasmus = navbarVariant === 'erasmus';
@@ -81,12 +81,17 @@ const Navbar: FC<NavbarProps> = ({ headerInfo, lng }) => {
                 aria-label={t('a11y.homeLink')}
               >
                 <ImageMedia
-                  src={hawkLogoMark}
+                  src={season?.logo ?? hawkLogoMark}
                   alt={t('a11y.logoAlt')}
                   width={56}
                   height={56}
                   preload
-                  className='size-12 transition-transform duration-300 hover:scale-105 lg:size-14'
+                  className={cn(
+                    'size-12 transition-transform duration-300 lg:size-14',
+                    // Seasonal art keeps a margin around the falcon for its confetti;
+                    // scaling it up brings the falcon back to the regular mark's size.
+                    season ? 'scale-140 hover:scale-145' : 'hover:scale-105'
+                  )}
                 />
               </Link>
             </div>

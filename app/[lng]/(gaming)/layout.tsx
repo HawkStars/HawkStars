@@ -8,6 +8,8 @@ import GamingFooter from '@/components/gaming/GamingFooter';
 import { fallbackLng, languages, Language } from '@/i18n/settings';
 import { Suspense } from 'react';
 import SkipToContent from '@/components/a11y/SkipToContent';
+import AppProvider from '@/utils/contexts/AppProvider';
+import { getCurrentSeason } from '@/lib/seasonal/current';
 import { MotionObserver } from '@/components/ui/motion/MotionObserver';
 
 const inter = Inter({
@@ -43,6 +45,7 @@ export default async function GamingLayout(props: {
   const params = await props.params;
   const lng = params.lng || fallbackLng;
   const { children } = props;
+  const season = await getCurrentSeason();
 
   return (
     <html lang={lng} className={`${inter.variable}`} data-scroll-behavior='smooth'>
@@ -82,7 +85,9 @@ export default async function GamingLayout(props: {
           </Suspense>
           <GamingNavbar lng={lng} />
           <main id='main-content' className='flex-1'>
-            {children}
+            <AppProvider lng={lng as Language} season={season}>
+              {children}
+            </AppProvider>
           </main>
           <Suspense fallback={<></>}>
             <GamingFooter lng={lng} />

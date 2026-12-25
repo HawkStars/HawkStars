@@ -18,6 +18,7 @@ import LanguageSwitcher from '@/components/utils/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
 import MobileMenuItem from './MobileMenuItem';
 import { useTranslation } from '@/i18n/client';
+import { cn } from '@/lib/utils';
 import { Header } from '@/payload-types';
 
 type MobileNavbarProps = {
@@ -29,7 +30,7 @@ type MobileNavbarProps = {
 export const MOBILE_NAVBAR_PANEL_ID = 'mobile-navbar-panel';
 
 const MobileNavbar: FC<MobileNavbarProps> = ({ headerInfo }) => {
-  const { mobileNavbarOpen } = useMainAppContext();
+  const { mobileNavbarOpen, season } = useMainAppContext();
   const lng = useLanguageCookie();
   const { t } = useTranslation(lng, 'common');
   const setMobileMenuOpen = useSetMobileNavbarOpen();
@@ -87,12 +88,12 @@ const MobileNavbar: FC<MobileNavbarProps> = ({ headerInfo }) => {
       <div className='flex py-1'>
         <Link href={transformUrl(lng, SITE_GET_URLS.home)} className='flex items-center gap-2'>
           <ImageMedia
-            src={hawkLogoMark}
+            src={season?.logo ?? hawkLogoMark}
             alt={t('a11y.logoAlt')}
             preload
             width={48}
             height={48}
-            className='size-12'
+            className={cn('size-12', season && 'scale-140')}
           />
         </Link>
         <button

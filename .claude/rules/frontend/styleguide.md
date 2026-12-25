@@ -245,6 +245,8 @@ The shared loading state for org routes. Use it as every `<Suspense>` fallback o
 <Suspense fallback={<PageLoading />}>…</Suspense>
 ```
 
+On seasonal dates (Christmas, 25 de Abril, São Martinho…) `PageLoading` and the navbar logo use that day's artwork. The dates and their priority live in `lib/seasonal/calendar.ts`; the images in `public/images/seasonal/`. Layouts call `getCurrentSeason()` and pass it to `AppProvider`; client components read `useMainAppContext().season` (`null` on ordinary days). Preview every season in Storybook: *Layout/Structure/Page Loading → All Seasons*.
+
 ---
 
 ## UI Primitives (`components/ui/`)

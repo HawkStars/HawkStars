@@ -11,6 +11,7 @@ import { PageLoading } from '@/components/layout/PageLoading';
 import SkipToContent from '@/components/a11y/SkipToContent';
 import AppProvider from '@/utils/contexts/AppProvider';
 import { Language, fallbackLng, languages } from '@/i18n/settings';
+import { getCurrentSeason } from '@/lib/seasonal/current';
 import { getFooterQuery, getHeaderQuery } from '@/lib/payload/queries/navbar';
 import MobileNavbar from '@/components/navbar/MobileNavbar';
 import { OrganizationJsonLd } from '@/components/seo/JsonLd';
@@ -30,6 +31,7 @@ export default async function RootLayout(props: {
   const params = await props.params;
   const { lng } = params;
   const { children } = props;
+  const season = await getCurrentSeason();
 
   return (
     <html
@@ -46,9 +48,12 @@ export default async function RootLayout(props: {
         <Suspense fallback={<></>}>
           <SkipToContent lng={lng} />
         </Suspense>
-        <Suspense fallback={<></>}>
-          <LayoutContent lng={lng}>{children}</LayoutContent>
-        </Suspense>
+        {/* Wraps the boundary so the first-load fallback can read the season too. */}
+        <AppProvider lng={(lng as Language) || fallbackLng} season={season}>
+          <Suspense fallback={<FirstLoading />}>
+            <LayoutContent lng={lng}>{children}</LayoutContent>
+          </Suspense>
+        </AppProvider>
 
         <Script
           async
@@ -68,6 +73,13 @@ export default async function RootLayout(props: {
   );
 }
 
+/** What a visitor sees on opening the site, before the navbar and page arrive. */
+const FirstLoading = () => (
+  <div className='flex min-h-screen items-center bg-white'>
+    <PageLoading />
+  </div>
+);
+
 async function LayoutContent({ children, lng }: { children: React.ReactNode; lng: string }) {
   const [headerInfo, footerInfo] = await Promise.all([
     getHeaderQuery(lng as Language),
@@ -75,13 +87,13 @@ async function LayoutContent({ children, lng }: { children: React.ReactNode; lng
   ]);
 
   return (
-    <AppProvider lng={(lng as Language) || fallbackLng}>
+    <>
       <MobileNavbar headerInfo={headerInfo} />
       <Navbar headerInfo={headerInfo} lng={lng as Language} />
       <main id='main-content' className='bg-body relative min-h-screen'>
         <Suspense fallback={<PageLoading />}>{children}</Suspense>
       </main>
       <FooterContainer footerInfo={footerInfo} lng={lng as Language} />
-    </AppProvider>
+    </>
   );
 }
