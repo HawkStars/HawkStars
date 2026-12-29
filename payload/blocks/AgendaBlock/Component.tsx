@@ -57,8 +57,8 @@ export function AgendaBlockComponent({
   const fetch = useCallback(async () => {
     setLoading(true);
     const [projects, events] = await Promise.all([
-      fetchAgendaProjects({ maxEvents }),
-      fetchAgendaEvents({ eventType, maxEvents }),
+      fetchAgendaProjects({ locale: lng, maxEvents }),
+      fetchAgendaEvents({ locale: lng, eventType, maxEvents }),
     ]);
 
     const projectsMapped = projects.map(toProjectToAgendaItem);
@@ -71,7 +71,7 @@ export function AgendaBlockComponent({
 
     setLoading(false);
     setEvents(allEvents);
-  }, [eventType, maxEvents]);
+  }, [lng, eventType, maxEvents]);
 
   useEffect(() => {
     const fetchData = async () => {

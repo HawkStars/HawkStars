@@ -34,7 +34,7 @@ describe('getSeasonKey', () => {
     ['2026-06-24', 'santos-populares'],
     ['2026-06-29', 'santos-populares'],
     ['2026-06-18', 'mes-do-orgulho'],
-    ['2026-07-01', 'verao'],
+    ['2026-06-21', 'verao'],
     ['2026-08-08', 'aniversario'],
     ['2026-08-12', 'dia-da-juventude'],
     ['2026-08-25', 'feriado-de-pinhel'],
@@ -46,7 +46,7 @@ describe('getSeasonKey', () => {
     ['2026-12-05', 'dia-do-voluntariado'],
     ['2026-12-10', 'dia-dos-direitos-humanos'],
     ['2026-12-25', 'natal'],
-    ['2026-12-28', 'inverno'],
+    ['2026-12-21', 'inverno'],
   ])('%s is %s', (day, key) => {
     expect(on(day)).toBe(key);
   });
@@ -59,11 +59,10 @@ describe('getSeasonKey', () => {
   });
 
   it('carries New Year across the year boundary', () => {
-    expect(on('2026-12-29')).toBe('inverno');
+    expect(on('2026-12-29')).toBeNull();
     expect(on('2026-12-30')).toBe('ano-novo');
     expect(on('2027-01-02')).toBe('ano-novo');
-    expect(on('2027-01-03')).toBe('inverno');
-    expect(on('2027-01-04')).toBeNull();
+    expect(on('2027-01-03')).toBeNull();
   });
 
   it('moves Carnival and Easter with the year', () => {
@@ -73,7 +72,31 @@ describe('getSeasonKey', () => {
     expect(on('2027-02-10')).toBeNull();
     expect(on('2027-03-26')).toBe('pascoa');
     expect(on('2027-03-29')).toBe('pascoa');
-    expect(on('2027-03-30')).toBe('primavera');
+    expect(on('2027-03-30')).toBeNull();
+  });
+
+  it('shows spring, summer and winter only on the day they begin', () => {
+    const daysOf = (year: number, key: string) =>
+      Array.from({ length: 366 }, (_, i) => new Date(Date.UTC(year, 0, 1 + i, 12)))
+        .filter((date) => date.getUTCFullYear() === year && getSeasonKey(date) === key)
+        .map((date) => date.toISOString().slice(5, 10));
+
+    // Published equinox and solstice dates, in Portuguese time.
+    expect([2026, 2027, 2028].map((year) => daysOf(year, 'primavera'))).toEqual([
+      ['03-20'],
+      ['03-20'],
+      ['03-20'],
+    ]);
+    expect([2026, 2027, 2028].map((year) => daysOf(year, 'verao'))).toEqual([
+      ['06-21'],
+      ['06-21'],
+      ['06-20'],
+    ]);
+    expect([2026, 2027, 2028].map((year) => daysOf(year, 'inverno'))).toEqual([
+      ['12-21'],
+      ['12-22'],
+      ['12-21'],
+    ]);
   });
 
   it('follows the official ErasmusDays weeks', () => {

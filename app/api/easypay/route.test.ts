@@ -63,8 +63,7 @@ describe('POST /api/easypay (webhook)', () => {
     // Every handler now calls `payload.find` before it writes — the transaction
     // handlers to locate the row to update, and the authorisation handler for its
     // idempotency check. A bare `vi.fn()` resolves to `undefined`, so reading
-    // `.docs` off it threw inside the handler's own try/catch: the route still
-    // answered 200 and the failure only showed up as "create was never called".
+    // `.docs` off it would throw and turn every answer into a 500.
     // Default to "nothing found"; the suites that need a hit override it below.
     mockPayloadFind.mockResolvedValue({ docs: [] });
   });
@@ -229,23 +228,23 @@ describe('POST /api/easypay (webhook)', () => {
       expect(mockPayloadCreate).not.toHaveBeenCalled();
     });
 
-    it('returns 200 even when the idempotency lookup throws', async () => {
+    it('asks EasyPay to retry when the idempotency lookup throws', async () => {
       mockPayloadFind.mockRejectedValueOnce(new Error('DB error'));
 
       const response = await POST(makeRequest(authorisationPayload));
 
-      expect(response.status).toBe(200);
+      expect(response.status).toBe(500);
       expect(mockPayloadCreate).not.toHaveBeenCalled();
     });
 
-    it('returns 200 even when Payload create throws an error', async () => {
+    it('asks EasyPay to retry when Payload create throws an error', async () => {
       mockPayloadCreate.mockRejectedValueOnce(new Error('DB error'));
 
       const request = makeRequest(authorisationPayload);
       const response = await POST(request);
 
-      expect(response.status).toBe(200);
-      expect((await response.json()).success).toBe(true);
+      expect(response.status).toBe(500);
+      expect((await response.json()).success).toBe(false);
     });
   });
 
@@ -364,13 +363,23 @@ describe('POST /api/easypay (webhook)', () => {
       expect(mockPayloadUpdate).toHaveBeenCalledOnce();
     });
 
-    it('returns 200 even when Payload update throws an error', async () => {
+    it('asks EasyPay to retry when Payload update throws an error', async () => {
       mockPayloadUpdate.mockRejectedValueOnce(new Error('DB error'));
 
       const request = makeRequest(transactionPayload);
       const response = await POST(request);
 
-      expect(response.status).toBe(200);
+      expect(response.status).toBe(500);
+    });
+
+    it('confirms the donation when EasyPay retries after a database error', async () => {
+      mockPayloadUpdate.mockRejectedValueOnce(new Error('DB error'));
+
+      expect((await POST(makeRequest(transactionPayload))).status).toBe(500);
+      expect((await POST(makeRequest(transactionPayload))).status).toBe(200);
+      expect(mockPayloadUpdate).toHaveBeenLastCalledWith(
+        expect.objectContaining({ data: { is_confirmed: true } })
+      );
     });
   });
 
@@ -485,7 +494,7 @@ describe('POST /api/easypay (webhook)', () => {
   });
 
   describe('response format', () => {
-    it('always returns 200 with success: true even on internal errors (once authenticated)', async () => {
+    it('returns 500 with success: false on internal errors, so EasyPay retries', async () => {
       // Force Payload to throw an error
       mockPayloadFind.mockRejectedValueOnce(new Error('Unexpected DB failure'));
 
@@ -504,8 +513,8 @@ describe('POST /api/easypay (webhook)', () => {
       const response = await POST(request);
       const data = await response.json();
 
-      expect(response.status).toBe(200);
-      expect(data.success).toBeTruthy();
+      expect(response.status).toBe(500);
+      expect(data.success).toBe(false);
     });
   });
 

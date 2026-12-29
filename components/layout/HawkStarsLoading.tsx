@@ -23,13 +23,19 @@ const logoMask = {
   WebkitMaskPosition: 'center',
 } as const;
 
-/** The season's scene on seasonal dates, the Hawk Stars logo otherwise. */
+/** The season's scene on seasonal dates; the Hawk Stars logo otherwise, or with reduced motion. */
 export const HawkStarsLoadingArt = () => {
   const { season } = useMainAppContext();
 
   return (
     <LoadingArt className='bg-white'>
-      {season ? <SeasonalScene season={season} className='w-72 lg:w-80' /> : <ShiningLogo />}
+      {season ? (
+        <SeasonalScene season={season} className='w-72 lg:w-80'>
+          <ShiningLogo />
+        </SeasonalScene>
+      ) : (
+        <ShiningLogo preload />
+      )}
     </LoadingArt>
   );
 };
@@ -39,10 +45,10 @@ export const HawkStarsLoading = ({ children }: { children: ReactNode }) => (
   <LoadingScreen art={<HawkStarsLoadingArt />}>{children}</LoadingScreen>
 );
 
-const ShiningLogo = () => (
+const ShiningLogo = ({ preload }: { preload?: boolean }) => (
   <>
     <div className='relative' style={{ width: LOGO_WIDTH }}>
-      <ImageMedia src={hawkLogo} alt='' width={LOGO_WIDTH} preload />
+      <ImageMedia src={hawkLogo} alt='' width={LOGO_WIDTH} preload={preload} />
       <span aria-hidden='true' className='absolute inset-0 overflow-hidden' style={logoMask}>
         <span className='motion-safe:animate-logo-shine absolute inset-y-0 left-0 w-1/3 -translate-x-[120%] bg-linear-to-r from-transparent via-white/80 to-transparent' />
       </span>

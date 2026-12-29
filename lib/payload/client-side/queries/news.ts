@@ -5,6 +5,7 @@ import * as Sentry from '@sentry/nextjs';
 
 import { CustomImageProps, getImagePayloadUrl } from '@/lib/image';
 
+import type { Language } from '@/i18n/settings';
 import API_CLIENT_PATHS from '../constants';
 
 // --- LatestNewsBlock fetch helpers ---
@@ -18,17 +19,11 @@ export type LatestNewsItem = {
   href: string;
 };
 
-const eventTypeLabels: Record<string, string> = {
-  erasmus: 'Erasmus +',
-  local_event: 'Local Event',
-  international_event: 'International Event',
-  other: 'Other',
-};
-
 /**
  * Fetch the single most-recently-published news article, optionally filtered by type.
  */
 const fetchLatestNews = async (
+  locale: Language,
   newsType?: LatestNewsBlock['newsType']
 ): Promise<LatestNewsItem | null> => {
   const where: Where = {
@@ -40,14 +35,20 @@ const fetchLatestNews = async (
   }
 
   const queryString = stringify(
-    { where, limit: 1, sort: '-publishedAt' },
+    { where, locale, limit: 1, sort: '-publishedAt' },
     { addQueryPrefix: true }
   );
 
   try {
     const response = await fetch(`${API_CLIENT_PATHS.news}${queryString}`, { method: 'GET' });
 
-    if (!response.ok) return null;
+    if (!response.ok) {
+      Sentry.captureMessage('Failed to fetch latest news', {
+        level: 'error',
+        extra: { status: response.status },
+      });
+      return null;
+    }
 
     const result = await response.json();
     const doc: News = result.docs[0] ?? null;
@@ -76,13 +77,17 @@ const fetchLatestNews = async (
  * correctly targets /api/hawk_events.
  */
 const fetchLatestHawkEvent = async (
+  locale: Language,
   eventType?: LatestNewsBlock['eventType']
 ): Promise<LatestNewsItem | null> => {
   const where: Where = {};
 
   if (eventType && eventType.length > 0) where.type_event = { in: eventType };
 
-  const queryString = stringify({ where, limit: 1, sort: '-createdAt' }, { addQueryPrefix: true });
+  const queryString = stringify(
+    { where, locale, limit: 1, sort: '-createdAt' },
+    { addQueryPrefix: true }
+  );
 
   try {
     const response = await fetch(`${API_CLIENT_PATHS.events}${queryString}`, { method: 'GET' });
@@ -100,7 +105,8 @@ const fetchLatestHawkEvent = async (
 
     return {
       heading: doc.heading,
-      badge: doc.type_event ? eventTypeLabels[doc.type_event] || doc.type_event : null,
+      // The type key, as above: the view translates it.
+      badge: doc.type_event ?? null,
       date: null,
       description: doc.description ?? null,
       image: getImagePayloadUrl(doc.image) ?? null,

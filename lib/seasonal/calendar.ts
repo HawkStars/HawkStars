@@ -86,9 +86,26 @@ const erasmusDays = (today: CalendarDay) => {
   return today.month === 10 && today.day >= secondMonday && today.day <= secondMonday + 5;
 };
 
+const JULIAN_DAY_OF_UNIX_EPOCH = 2_440_587.5;
+
+/**
+ * The day a season begins in Portugal, which shifts by a day between years (winter starts
+ * on 21 December 2026 but on the 22nd in 2027). Takes the coefficients of Meeus' mean
+ * equinox/solstice polynomials (Astronomical Algorithms, ch. 27), good to about 20 minutes.
+ */
+const seasonStart = (epoch: number, perMillennium: number, squared: number) => {
+  return (today: CalendarDay) => {
+    const y = (today.year - 2000) / 1000;
+    const julianDay = epoch + perMillennium * y + squared * y * y;
+    const start = toCalendarDay(new Date((julianDay - JULIAN_DAY_OF_UNIX_EPOCH) * DAY_MS));
+    return dayNumber(today) === dayNumber(start);
+  };
+};
+
 /**
  * When each season is on. The first match wins, so the order is the priority:
- * single days, then multi-day festivities, then Pride month, then the four seasons.
+ * single days (including the first day of spring, summer and winter), then multi-day
+ * festivities, then Pride month, then autumn.
  * Any day that matches nothing shows the regular logo.
  */
 const SEASON_RULES: SeasonRule[] = [
@@ -111,6 +128,11 @@ const SEASON_RULES: SeasonRule[] = [
   { key: 'dia-do-voluntariado', matches: yearly('12-5') },
   { key: 'dia-dos-direitos-humanos', matches: yearly('12-10') },
 
+  // First day of the season. Up here so Pride month doesn't hide summer, nor Christmas winter.
+  { key: 'primavera', matches: seasonStart(2451623.80984, 365242.37404, 0.05169) },
+  { key: 'verao', matches: seasonStart(2451716.56767, 365241.62603, 0.00325) },
+  { key: 'inverno', matches: seasonStart(2451900.05952, 365242.74049, -0.06223) },
+
   // Festivities
   { key: 'ano-novo', matches: yearly('12-30', '1-2') },
   { key: 'reis', matches: yearly('1-5', '1-6') },
@@ -125,11 +147,8 @@ const SEASON_RULES: SeasonRule[] = [
 
   { key: 'mes-do-orgulho', matches: yearly('6-1', '6-30') },
 
-  // The first two weeks of each season
-  { key: 'primavera', matches: yearly('3-20', '4-2') },
-  { key: 'verao', matches: yearly('6-21', '7-4') },
+  // The first two weeks of autumn
   { key: 'outono', matches: yearly('9-22', '10-5') },
-  { key: 'inverno', matches: yearly('12-21', '1-3') },
 ];
 
 const siteDay = new Intl.DateTimeFormat('en-US', {

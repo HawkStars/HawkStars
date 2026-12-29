@@ -1,36 +1,24 @@
 import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage';
 import { seoPlugin } from '@payloadcms/plugin-seo';
 import { Plugin } from 'payload';
-import { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types';
 import { sentryPlugin } from '@payloadcms/plugin-sentry';
 import * as Sentry from '@sentry/nextjs';
 
-import { Page } from '@/payload-types';
-import { getServerSideURL } from '@/payload/utilities/getURL';
 import { cloudinaryAdapter } from '@/lib/cloudinary/adapter';
 import { googleDriveAdapter, generateGoogleDriveURL } from '@/lib/google-drive/adapter';
 import { v2 as cloudinary } from 'cloudinary';
+import { generateSeoDescription, generateSeoImage, generateSeoTitle, generateSeoUrl } from './seo';
 import { showLocaleValuesPlugin } from './showLocaleValues';
 import { totpPlugin } from './totp';
 import { hawkMCPPlugin } from './mcp';
 
-const generateTitle: GenerateTitle<Page> = ({ doc }) => {
-  return doc?.title || 'Payload Website Template';
-};
-
-const generateURL: GenerateURL<Page> = ({ doc }) => {
-  const url = getServerSideURL();
-
-  return doc?.slug ? `${url}/${doc.slug}` : url;
-};
-
 export const plugins: Plugin[] = [
   showLocaleValuesPlugin,
   seoPlugin({
-    generateTitle,
-    generateURL,
-    generateDescription: ({ doc }) => doc?.description || 'A website built with Payload CMS',
-    generateImage: ({ doc }) => doc?.image || null,
+    generateTitle: generateSeoTitle,
+    generateURL: generateSeoUrl,
+    generateDescription: generateSeoDescription,
+    generateImage: generateSeoImage,
     tabbedUI: true,
     collections: [
       'artworks',

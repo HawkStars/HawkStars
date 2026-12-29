@@ -256,7 +256,7 @@ Each site owns its loading screen, next to its navbar and footer. The root layou
 
 They all pass their artwork to `LoadingScreen` (`components/layout/LoadingScreen.tsx`), which has the `<Suspense>` boundary and keeps the animation up for at least `MIN_VISIBLE_MS`.
 
-On seasonal dates (Christmas, 25 de Abril, São Martinho…) `PageLoading` and the navbar logo use that day's artwork. The dates and their priority live in `lib/seasonal/calendar.ts`; the images in `public/images/seasonal/`. Layouts call `getCurrentSeason()` and pass it to `AppProvider`; client components read `useMainAppContext().season` (`null` on ordinary days). Preview every season in Storybook: *Layout/Structure/Page Loading → All Seasons*.
+On seasonal dates (Christmas, 25 de Abril, São Martinho…) `PageLoading` and the navbar logo use that day's artwork. The dates and their priority live in `lib/seasonal/calendar.ts`; the images in `public/images/seasonal/`. Layouts call `getCurrentSeason()` and pass it to `AppProvider`; client components read `useMainAppContext().season` (`null` on ordinary days). Visitors who prefer reduced motion always get the regular logo, in the navbar (`NavbarLogo`) and in the loading screen (`SeasonalScene`). Preview every season in Storybook: *Layout/Structure/Page Loading → All Seasons*.
 
 ---
 

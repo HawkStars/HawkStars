@@ -1,7 +1,5 @@
 'use client';
 
-import { ImageMedia } from '@/payload/components/Media';
-
 import Link from 'next/link';
 import { SITE_GET_URLS, transformUrl } from '@/utils/paths';
 
@@ -12,13 +10,12 @@ import {
   useSetMobileNavbarOpen,
 } from '@/utils/contexts/AppProvider';
 
-import { hawkLogoMark } from '@/utils/models/images/logos';
 import Socials from '@/components/utils/Socials';
 import LanguageSwitcher from '@/components/utils/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
 import MobileMenuItem from './MobileMenuItem';
+import { NavbarLogo } from '../NavbarLogo';
 import { useTranslation } from '@/i18n/client';
-import { cn } from '@/lib/utils';
 import { Header } from '@/payload-types';
 
 type MobileNavbarProps = {
@@ -87,14 +84,7 @@ const MobileNavbar: FC<MobileNavbarProps> = ({ headerInfo }) => {
     >
       <div className='flex py-1'>
         <Link href={transformUrl(lng, SITE_GET_URLS.home)} className='flex items-center gap-2'>
-          <ImageMedia
-            src={season?.logo ?? hawkLogoMark}
-            alt={t('a11y.logoAlt')}
-            preload
-            width={48}
-            height={48}
-            className={cn('size-12', season && 'scale-140')}
-          />
+          <NavbarLogo season={season} alt={t('a11y.logoAlt')} size={48} className='size-12' />
         </Link>
         <button
           type='button'

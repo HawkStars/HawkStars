@@ -79,7 +79,7 @@ function isAuthorisedWebhook(request: Request): boolean {
  * - Authorisation: { id, value, currency, key, customer, method, account, authorisation }
  * - Transaction: { id, key, value, currency, method, customer, account, transaction }
  *
- * Must respond with HTTP 200 within 20 seconds.
+ * Must respond with HTTP 200 within 20 seconds; any other status makes EasyPay retry.
  */
 export async function POST(request: Request) {
   try {
@@ -200,46 +200,42 @@ async function handleAuthorisationNotification(
   notification: EasyPayAuthorisationNotification
 ): Promise<void> {
   // Create a contribution record when a payment is authorised.
-  try {
-    const payload = await getPayloadConfig();
+  const payload = await getPayloadConfig();
 
-    // Idempotency: EasyPay retries notifications, and /api/donate has already
-    // inserted a row carrying this same transaction_key for card payments. Creating
-    // unconditionally double-counted the donation — and the public transparency total
-    // sums `value` over confirmed rows, so the published figure over-reported.
-    const existing = await payload.find({
-      collection: CONTRIBUTION_COLLECTION,
-      where: { transaction_key: { equals: notification.key } },
-      limit: 1,
-      depth: 0,
-    });
+  // Idempotency: EasyPay retries notifications, and /api/donate has already
+  // inserted a row carrying this same transaction_key for card payments. Creating
+  // unconditionally double-counted the donation — and the public transparency total
+  // sums `value` over confirmed rows, so the published figure over-reported.
+  const existing = await payload.find({
+    collection: CONTRIBUTION_COLLECTION,
+    where: { transaction_key: { equals: notification.key } },
+    limit: 1,
+    depth: 0,
+  });
 
-    if (existing.docs.length > 0) {
-      Sentry.captureMessage(
-        `Authorisation notification replayed for transaction key: ${notification.key}`,
-        { level: 'info' }
-      );
-      return;
-    }
-
-    await payload.create({
-      collection: CONTRIBUTION_COLLECTION,
-      data: {
-        donor: notification.customer?.name || 'Anonymous',
-        value: notification.value,
-        is_confirmed: false,
-        is_anonymous: !notification.customer?.name,
-        contribution_date: new Date().toISOString(),
-        contribution_type: 'BANK',
-        extra_info: `EasyPay ${notification.method.toUpperCase()} - Auth ID: ${notification.authorisation?.id || notification.id}`,
-        transaction_key: notification.key,
-        easypay_id: notification.authorisation?.id || notification.id,
-        payment_method: toPaymentMethod(notification.method),
-      },
-    });
-  } catch (error) {
-    Sentry.captureException(error);
+  if (existing.docs.length > 0) {
+    Sentry.captureMessage(
+      `Authorisation notification replayed for transaction key: ${notification.key}`,
+      { level: 'info' }
+    );
+    return;
   }
+
+  await payload.create({
+    collection: CONTRIBUTION_COLLECTION,
+    data: {
+      donor: notification.customer?.name || 'Anonymous',
+      value: notification.value,
+      is_confirmed: false,
+      is_anonymous: !notification.customer?.name,
+      contribution_date: new Date().toISOString(),
+      contribution_type: 'BANK',
+      extra_info: `EasyPay ${notification.method.toUpperCase()} - Auth ID: ${notification.authorisation?.id || notification.id}`,
+      transaction_key: notification.key,
+      easypay_id: notification.authorisation?.id || notification.id,
+      payment_method: toPaymentMethod(notification.method),
+    },
+  });
 }
 
 /**
@@ -256,73 +252,73 @@ async function handleTransactionNotification(
 }
 
 /**
- * Update contribution confirmation status by matching the transaction key
+ * Update contribution confirmation status by matching the transaction key.
+ *
+ * Database errors are left to reach POST, which answers 500 so EasyPay sends the
+ * notification again. Caught here, they were answered with 200: EasyPay considered the
+ * notification delivered and a paid donation stayed unconfirmed.
  */
 async function updateContributionStatus(
   transactionKey: string,
   isConfirmed: boolean,
   notification?: { value?: number; currency?: string }
 ): Promise<void> {
-  try {
-    const payload = await getPayloadConfig();
+  const payload = await getPayloadConfig();
 
-    // Find contribution by the transaction key field
-    const contributions = await payload.find({
-      collection: CONTRIBUTION_COLLECTION,
-      where: {
-        transaction_key: {
-          equals: transactionKey,
-        },
+  // Find contribution by the transaction key field
+  const contributions = await payload.find({
+    collection: CONTRIBUTION_COLLECTION,
+    where: {
+      transaction_key: {
+        equals: transactionKey,
       },
-      limit: 1,
-    });
+    },
+    limit: 1,
+  });
 
-    if (contributions.docs.length > 0) {
-      const contribution = contributions.docs[0];
-      if (!contribution) return;
+  if (contributions.docs.length > 0) {
+    const contribution = contributions.docs[0];
+    if (!contribution) return;
 
-      // Cross-check before confirming. Authentication here is a single static
-      // shared secret that EasyPay sends on every notification and that CI
-      // writes into .env — so anyone who obtains it could previously mark any
-      // contribution confirmed, and the public transparency total sums `value`
-      // over confirmed rows. Only confirm a payment for the amount we asked for.
-      if (isConfirmed && !amountMatches(contribution, notification)) {
-        Sentry.captureMessage(
-          `EasyPay notification amount mismatch for transaction key: ${transactionKey}`,
-          {
-            level: 'error',
-            extra: {
-              expectedValue: contribution.value,
-              notifiedValue: notification?.value,
-              notifiedCurrency: notification?.currency,
-            },
-          }
-        );
-        return;
-      }
-
-      // Refuse to un-confirm a payment that is already confirmed. `failed`
-      // notifications are replayable, and moving a settled donation back out of
-      // the published total on a replay is the wrong direction to fail in.
-      if (!isConfirmed && contribution.is_confirmed) {
-        Sentry.captureMessage(
-          `Ignored a 'failed' notification for an already-confirmed contribution: ${transactionKey}`,
-          { level: 'warning' }
-        );
-        return;
-      }
-
-      await payload.update({
-        collection: CONTRIBUTION_COLLECTION,
-        id: contribution.id,
-        data: {
-          is_confirmed: isConfirmed,
-        },
-      });
-    } else {
-      Sentry.captureMessage(`No contribution found for transaction key: ${transactionKey}`);
+    // Cross-check before confirming. Authentication here is a single static
+    // shared secret that EasyPay sends on every notification and that CI
+    // writes into .env — so anyone who obtains it could previously mark any
+    // contribution confirmed, and the public transparency total sums `value`
+    // over confirmed rows. Only confirm a payment for the amount we asked for.
+    if (isConfirmed && !amountMatches(contribution, notification)) {
+      Sentry.captureMessage(
+        `EasyPay notification amount mismatch for transaction key: ${transactionKey}`,
+        {
+          level: 'error',
+          extra: {
+            expectedValue: contribution.value,
+            notifiedValue: notification?.value,
+            notifiedCurrency: notification?.currency,
+          },
+        }
+      );
+      return;
     }
-  } catch (error) {
-    Sentry.captureException(error);
+
+    // Refuse to un-confirm a payment that is already confirmed. `failed`
+    // notifications are replayable, and moving a settled donation back out of
+    // the published total on a replay is the wrong direction to fail in.
+    if (!isConfirmed && contribution.is_confirmed) {
+      Sentry.captureMessage(
+        `Ignored a 'failed' notification for an already-confirmed contribution: ${transactionKey}`,
+        { level: 'warning' }
+      );
+      return;
+    }
+
+    await payload.update({
+      collection: CONTRIBUTION_COLLECTION,
+      id: contribution.id,
+      data: {
+        is_confirmed: isConfirmed,
+      },
+    });
+  } else {
+    Sentry.captureMessage(`No contribution found for transaction key: ${transactionKey}`);
   }
 }

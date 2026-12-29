@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { ImageMedia } from '@/payload/components/Media';
 import HamburgerIcon from '@/public/images/icons/common/hamburger.svg';
 import { useMainAppContext, useSetMobileNavbarOpen } from '../../utils/contexts/AppProvider';
-import { hawkLogoMark } from '@/utils/models/images/logos';
 import { FC, useEffect, useState } from 'react';
 import DesktopNavbar, { NAVBAR_DROPDOWN_PANEL_ID } from './DesktopNavbar';
 import { cn } from '@/lib/utils';
@@ -13,6 +12,7 @@ import { Header } from '@/payload-types';
 import { Language } from '@/i18n/settings';
 import DropdownComponent from './DesktopDropdown/DropdownComponent';
 import { MOBILE_NAVBAR_PANEL_ID } from './MobileNavbar';
+import { NavbarLogo } from './NavbarLogo';
 import { Button } from '@/components/ui/button';
 import { SITE_GET_URLS, transformUrl } from '@/utils/paths';
 import { useNavbarMenu } from './useNavbarMenu';
@@ -80,18 +80,12 @@ const Navbar: FC<NavbarProps> = ({ headerInfo, lng }) => {
                 className='focus-visible:ring-green rounded-full normal-case focus-visible:ring-2 focus-visible:outline-hidden'
                 aria-label={t('a11y.homeLink')}
               >
-                <ImageMedia
-                  src={season?.logo ?? hawkLogoMark}
+                <NavbarLogo
+                  season={season}
                   alt={t('a11y.logoAlt')}
-                  width={56}
-                  height={56}
-                  preload
-                  className={cn(
-                    'size-12 transition-transform duration-300 lg:size-14',
-                    // Seasonal art keeps a margin around the falcon for its confetti;
-                    // scaling it up brings the falcon back to the regular mark's size.
-                    season ? 'scale-140 hover:scale-145' : 'hover:scale-105'
-                  )}
+                  size={56}
+                  zoomOnHover
+                  className='size-12 transition-transform duration-300 lg:size-14'
                 />
               </Link>
             </div>

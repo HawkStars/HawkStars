@@ -48,12 +48,13 @@ const THEMES = [
 ] as const;
 
 const PINHEL_STATS = [
-  { key: 'population', value: '7.849' },
-  { key: 'density', value: '16,3' },
+  { key: 'population', value: '8.040' },
+  { key: 'density', value: '16,6' },
   { key: 'elderly', value: '39,4%' },
   { key: 'companies', value: '1.707' },
   { key: 'wage', value: '921 €' },
-  { key: 'beds', value: '138' },
+  { key: 'beds', value: '169' },
+  { key: 'overnightStays', value: '5.421' },
 ] as const;
 
 async function PinhelContent({ lng }: { lng: Language }) {
@@ -198,7 +199,11 @@ const PinhelSection = ({ t }: { t: T }) => (
         <p className='text-body_regular leading-relaxed text-black/80'>{t('pinhel.text')}</p>
         <dl className='grid grid-cols-2 gap-3 sm:grid-cols-3'>
           {PINHEL_STATS.map((stat) => (
-            <div key={stat.key} className='card bg-bege-light flex flex-col gap-1 p-4'>
+            <div
+              key={stat.key}
+              // The seventh tile takes the whole row, so it isn't left alone beside empty cells.
+              className='card bg-bege-light flex flex-col gap-1 p-4 nth-7:col-span-full'
+            >
               <dt className='order-2 text-xs leading-snug text-black/70 sm:text-sm'>
                 {t(`pinhel.stats.${stat.key}`)}
               </dt>

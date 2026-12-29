@@ -68,12 +68,13 @@
     "title": "Pinhel, the falcon city",
     "text": "Pinhel mirrors the region's challenges: low density, an ageing population and a very local economy. But it is also home to leading companies and to cultural, historical and natural potential still waiting to be tapped.",
     "stats": {
-      "population": "inhabitants (2023)",
+      "population": "inhabitants (2025)",
       "density": "inhabitants per km²",
       "elderly": "of residents are 65+",
       "companies": "companies (2022)",
       "wage": "average monthly earnings (2021)",
-      "beds": "tourist beds (2023)"
+      "beds": "tourist beds (2024)",
+      "overnightStays": "tourist overnight stays per year (2024)"
     },
     "potential_title": "Where the potential is",
     "potential_text": "Companies like Comunilog (training), Five Bioenergy (biogas), SPIP/Fly (precision engineering for aviation) and EuroAmêndoa (nuts) show it is possible to grow from here. Rural tourism can bring in digital projects, young ideas and communities of digital nomads."
@@ -82,5 +83,5 @@
     "title": "See what the Global Village will look like",
     "description": "Explore in 3D the building that will host training, coworking, incubation, gaming and culture in the heart of Pinhel."
   },
-  "sources": "Sources: INE — Regional, Education and Business Statistics (2023); 2021 Census; CCDR-C (2023); Office for Strategy and Studies (GEE); Turismo de Portugal. Analysis by the Hawk Stars team."
+  "sources": "Sources: INE — Regional, Education and Business Statistics (2023); 2021 Census; CCDR-C (2023); Office for Strategy and Studies (GEE); Turismo de Portugal; PORDATA (2024, 2025). Analysis by the Hawk Stars team."
 }
