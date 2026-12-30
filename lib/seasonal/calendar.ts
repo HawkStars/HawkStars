@@ -134,7 +134,7 @@ const SEASON_RULES: SeasonRule[] = [
   { key: 'inverno', matches: seasonStart(2451900.05952, 365242.74049, -0.06223) },
 
   // Festivities
-  { key: 'ano-novo', matches: yearly('12-30', '1-2') },
+  { key: 'ano-novo', matches: yearly('12-31', '1-2') },
   { key: 'reis', matches: yearly('1-5', '1-6') },
   { key: 'carnaval', matches: aroundEaster(-50, -47) }, // Saturday to Shrove Tuesday
   { key: 'pascoa', matches: aroundEaster(-2, 1) }, // Good Friday to Easter Monday
