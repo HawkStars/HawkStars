@@ -33,16 +33,6 @@
   "see_more": "Ver Mais",
   "terms_and_conditions": "Termos e Condições",
   "download": "Download",
-  "instagram": {
-    "title": "Nós no Instagram",
-    "openProfile": "Abrir perfil de Instagram",
-    "follow": "Segue {{handle}} no Instagram",
-    "empty": "Ainda não há publicações para mostrar.",
-    "visit": "Visita-nos no Instagram",
-    "viewMore": "Ver mais no Instagram",
-    "postAlt": "Publicação de Instagram",
-    "errorFetch": "Não foi possível carregar as publicações do Instagram"
-  },
   "newsletter": {
     "emailLabel": "Email",
     "placeholder": "O seu endereço de email",

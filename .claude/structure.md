@@ -26,7 +26,7 @@ app/
 │   │   └── [slug]/         # Dynamic CMS pages
 │   ├── (crowdfunding)/     # Crowdfunding sub-site
 │   └── (gaming)/           # Gaming sub-site
-├── api/                    # API routes (donate, easypay, instagram, google)
+├── api/                    # API routes (donate, easypay, google)
 ├── globals.css             # Tailwind + custom theme + typography
 └── sitemap.ts
 
@@ -59,7 +59,7 @@ payload/                    # Payload CMS configuration
 ├── components/             # Admin UI components (Logo, RichText, LivePreview, admin panels)
 ├── fields/                 # Custom fields (Link, Image, SectionID, etc.)
 ├── hooks/                  # Lifecycle hooks (notifications, status validation, etc.)
-├── jobs/                   # Background jobs (Instagram token refresh, notification cleanup)
+├── jobs/                   # Background jobs (notification cleanup, crowdfunding supporters import)
 ├── plugins/                # Plugin config (SEO, cloud storage, etc.)
 ├── endpoints/              # Custom API endpoints (dashboard stats, notifications)
 ├── migrations/             # DB migrations

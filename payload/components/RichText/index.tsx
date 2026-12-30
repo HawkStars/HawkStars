@@ -47,7 +47,6 @@ import { TimelineBlock } from '@/payload/blocks/TimelineBlock/Component';
 import { DataGridBlock } from '@/payload/blocks/DataGridBlock/Component';
 import { WhyHereWhyNowBlock } from '@/payload/blocks/WhyHereWhyNowBlock/Component';
 import { GrowthVisionBlock } from '@/payload/blocks/GrowthVisionBlock/Component';
-import { InstagramBlockComponent } from '@/payload/blocks/InstagramBlock/Component';
 import { CrowdfundingImageBannerBlockComponent } from '@/payload/blocks/CrowdfundingImageBanner/Component';
 import { SectionTitleBlockComponent } from '@/payload/blocks/SectionTitleBlock/Component';
 import { SectionListBlockComponent } from '@/payload/blocks/SectionListBlock/Component';
@@ -201,7 +200,6 @@ const getBlockComponents = (): Record<string, ComponentType<any>> => ({
   latestNews: LatestNewsBlock,
   growthVisionBlock: GrowthVisionBlock,
   whyHereWhyNowBlock: WhyHereWhyNowBlock,
-  instagram: InstagramBlockComponent,
   agenda: AgendaBlockComponent,
   crowdfundingImageBanner: CrowdfundingImageBannerBlockComponent,
   sectionTitleBlock: SectionTitleBlockComponent,

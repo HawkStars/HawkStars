@@ -2693,7 +2693,6 @@ export interface Config {
   user: User | PayloadMcpApiKey;
   jobs: {
     tasks: {
-      refreshInstagramToken: TaskRefreshInstagramToken;
       cleanReadNotifications: TaskCleanReadNotifications;
       importCrowdfundingSupporters: TaskImportCrowdfundingSupporters;
       expireArtOrders: TaskExpireArtOrders;
@@ -5683,12 +5682,7 @@ export interface PayloadJob {
         executedAt: string;
         completedAt: string;
         taskSlug:
-          | 'inline'
-          | 'refreshInstagramToken'
-          | 'cleanReadNotifications'
-          | 'importCrowdfundingSupporters'
-          | 'expireArtOrders'
-          | 'schedulePublish';
+          'inline' | 'cleanReadNotifications' | 'importCrowdfundingSupporters' | 'expireArtOrders' | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -5722,14 +5716,7 @@ export interface PayloadJob {
       }[]
     | null;
   taskSlug?:
-    | (
-        | 'inline'
-        | 'refreshInstagramToken'
-        | 'cleanReadNotifications'
-        | 'importCrowdfundingSupporters'
-        | 'expireArtOrders'
-        | 'schedulePublish'
-      )
+    | ('inline' | 'cleanReadNotifications' | 'importCrowdfundingSupporters' | 'expireArtOrders' | 'schedulePublish')
     | null;
   queue?: string | null;
   waitUntil?: string | null;
@@ -8128,21 +8115,13 @@ export interface EventsList {
   createdAt?: string | null;
 }
 /**
- * Configure website settings including Instagram feed access tokens.
+ * Configure website settings, such as the crowdfunding supporters file.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "settings".
  */
 export interface Setting {
   id: string;
-  /**
-   * Access token for Instagram API to fetch posts for the Instagram feed. You can generate a token using the Instagram Graph API Explorer.
-   */
-  instagramToken?: string | null;
-  /**
-   * Numeric user ID for the Instagram Graph API. Use the "Fetch from token" button to resolve it automatically once the access token above is saved.
-   */
-  instagramUserId?: string | null;
   /**
    * File Id that will be used to update the crowdfunding supporters.
    */
@@ -8490,8 +8469,6 @@ export interface EventsListStatsItemSelect<T extends boolean = true> {
  * via the `definition` "settings_select".
  */
 export interface SettingsSelect<T extends boolean = true> {
-  instagramToken?: T;
-  instagramUserId?: T;
   crowdfundingFileId?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -8633,14 +8610,6 @@ export interface CollectionsWidget {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TaskRefreshInstagramToken".
- */
-export interface TaskRefreshInstagramToken {
-  input?: unknown;
-  output?: unknown;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TaskCleanReadNotifications".
  */
 export interface TaskCleanReadNotifications {
@@ -8742,23 +8711,6 @@ export interface HeroSlideshowBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'heroSlideshowBlock';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "InstagramBlock".
- */
-export interface InstagramBlock {
-  /**
-   * Pick the version of the Instagram block to display.
-   */
-  version?: ('grid' | 'widget') | null;
-  /**
-   * Unique identifier for the section (used for anchor links)
-   */
-  sectionId?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'instagram';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
