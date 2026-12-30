@@ -71,8 +71,8 @@ describe('getSeasonKey', () => {
     expect(on('2027-02-09')).toBe('carnaval');
     expect(on('2027-02-10')).toBeNull();
     expect(on('2027-03-26')).toBe('pascoa');
-    expect(on('2027-03-29')).toBe('pascoa');
     expect(on('2027-03-30')).toBeNull();
+    expect(on('2027-03-29')).toBe('pascoa');
   });
 
   it('shows spring, summer and winter only on the day they begin', () => {
