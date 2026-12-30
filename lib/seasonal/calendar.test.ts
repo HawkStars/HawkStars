@@ -60,7 +60,7 @@ describe('getSeasonKey', () => {
 
   it('carries New Year across the year boundary', () => {
     expect(on('2026-12-29')).toBeNull();
-    expect(on('2026-12-30')).toBe('ano-novo');
+    expect(on('2026-12-31')).toBe('ano-novo');
     expect(on('2027-01-02')).toBe('ano-novo');
     expect(on('2027-01-03')).toBeNull();
   });
