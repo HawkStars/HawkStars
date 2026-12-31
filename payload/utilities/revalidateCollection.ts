@@ -13,7 +13,7 @@ import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'paylo
  * invalidate their cached queries on save/delete — editors had to wait out
  * the `cacheLife('hours')` window to see changes reflected, same underlying
  * bug as the Pages `revalidatePath` fix, just for the data-cache side instead
- * of the route-cache side. Mirrors the existing Header/Footer/MainPage
+ * of the route-cache side. Mirrors the existing Header/Footer
  * globals pattern (`revalidateTag(TAG, 'max')`).
  */
 /**

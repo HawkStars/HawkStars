@@ -1,6 +1,5 @@
 // ── Hero & Layout ────────────────────────────────────────────
 import { Hero } from './Hero/config';
-import { HeroSlideshowBlock } from './HeroSlideshowBlock/config';
 import { HeroWithBackgroundImage } from './HeroWithBackgroundImage/config';
 import { CTABannerBlock } from './CTABannerBlock/config';
 import { CrowdfundingImageBannerBlock } from './CrowdfundingImageBanner/config';
@@ -56,11 +55,15 @@ import { LatestNewsBlock } from './LatestNewsBlock/config';
 import { MapLocationBlock } from './MapLocationBlock/config';
 import { StatsBlock } from './StatsBlock/config';
 import { UpcomingHawkEventBlock } from './UpcomingHawkEventBlock/config';
+import { StepsConfigBlock } from './StepsBlock/config';
+import { HeroSlideshowBlock } from './HeroSlideshowBlock/config';
+import { BentoGridBlock } from './BentoGridBlock/config';
 
 const DefaultBlocks = [
   // Hero & Layout
   Hero,
   HeroWithBackgroundImage,
+  HeroSlideshowBlock,
   CTABannerBlock,
   CrowdfundingImageBannerBlock,
   GlobalVillageBannerBlock,
@@ -77,6 +80,7 @@ const DefaultBlocks = [
   TitleDescriptionBlock,
   WhyHereWhyNowBlock,
   ValuesGridBlock,
+  BentoGridBlock,
   LongDocumentBlock,
   GrowthVisionBlock,
   GlobalVillageAboutSectionBlock,
@@ -118,11 +122,4 @@ const DefaultBlocks = [
   UpcomingHawkEventBlock,
 ];
 
-// ── Main page only ───────────────────────────────────────────
-import { BentoGridBlock } from './BentoGridBlock/config';
-import { InstagramBlock } from './InstagramBlock/config';
-import { StepsConfigBlock } from './StepsBlock/config';
-
-const MainPageBlocks = [...DefaultBlocks, HeroSlideshowBlock, InstagramBlock, BentoGridBlock];
-
-export { DefaultBlocks, MainPageBlocks };
+export { DefaultBlocks };

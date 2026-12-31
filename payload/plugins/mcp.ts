@@ -193,13 +193,6 @@ export const hawkMCPPlugin = mcpPlugin({
       description: 'Settings for the art gallery news page feature of the website.',
       enabled: false,
     },
-    'main-page': {
-      description: 'Main/Index page of the website.',
-      enabled: {
-        find: true,
-        update: true,
-      },
-    },
     'events-list': {
       description: 'Page with the list of HawkStars events and their details.',
       enabled: {

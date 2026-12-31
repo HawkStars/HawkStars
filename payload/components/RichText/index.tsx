@@ -47,7 +47,6 @@ import { TimelineBlock } from '@/payload/blocks/TimelineBlock/Component';
 import { DataGridBlock } from '@/payload/blocks/DataGridBlock/Component';
 import { WhyHereWhyNowBlock } from '@/payload/blocks/WhyHereWhyNowBlock/Component';
 import { GrowthVisionBlock } from '@/payload/blocks/GrowthVisionBlock/Component';
-import { InstagramBlockComponent } from '@/payload/blocks/InstagramBlock/Component';
 import { CrowdfundingImageBannerBlockComponent } from '@/payload/blocks/CrowdfundingImageBanner/Component';
 import { SectionTitleBlockComponent } from '@/payload/blocks/SectionTitleBlock/Component';
 import { SectionListBlockComponent } from '@/payload/blocks/SectionListBlock/Component';
@@ -100,8 +99,8 @@ const makeInternalDocToHref =
  * Storybook. Building it lazily defers every binding read to first render,
  * by which point all modules in the cycle are fully initialized.
  */
-// Client blocks are code-split. RichText backs the homepage and every CMS page, and
-// importing all 45 blocks statically meant a page containing only a Hero and a
+// Client blocks are code-split. RichText backs every CMS page, and
+// importing all the blocks statically meant a page containing only a Hero and a
 // MediaBlock still shipped the JS for the donation widget, the agenda calendar, embla
 // and every carousel block. `dynamic()` without `ssr: false` keeps them
 // server-rendered — only the client chunk is deferred to when the block is used.
@@ -201,7 +200,6 @@ const getBlockComponents = (): Record<string, ComponentType<any>> => ({
   latestNews: LatestNewsBlock,
   growthVisionBlock: GrowthVisionBlock,
   whyHereWhyNowBlock: WhyHereWhyNowBlock,
-  instagram: InstagramBlockComponent,
   agenda: AgendaBlockComponent,
   crowdfundingImageBanner: CrowdfundingImageBannerBlockComponent,
   sectionTitleBlock: SectionTitleBlockComponent,

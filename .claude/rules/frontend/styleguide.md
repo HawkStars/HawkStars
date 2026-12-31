@@ -334,7 +334,7 @@ import { transformUrl, urls } from '@/utils/paths';
 
 Never hardcode locale prefixes (`/pt/`, `/en/`) or route strings. Always use `transformUrl(lng, urls.key)`.
 
-### `Input` / `TextArea` / `Checkbox` / `DatePicker`
+### `Input` / `TextArea`
 
 Custom form controls located in `components/utils/`. They include label, hint text, and error message slots. Use these instead of bare `<input>` elements for consistency with project design.
 
@@ -352,18 +352,6 @@ import Input from '@/components/utils/Input/Input';
 ```
 
 Use React Hook Form + Zod for all form validation. Wire these components to RHF via the `onChange` / `value` props or with a Controller wrapper.
-
-### `Spinner`
-
-Loading indicator. Use wherever an async action is pending.
-
-```tsx
-import Spinner from '@/components/utils/Spinner/Spinner';
-
-{
-  isLoading && <Spinner />;
-}
-```
 
 ### `SectionTitle`
 

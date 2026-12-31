@@ -1,8 +1,6 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 /*---break--- */
-@plugin 'tailwindcss-animate';
-/*---break--- */
 @custom-variant dark (&:is(.dark *));
 
 @theme {

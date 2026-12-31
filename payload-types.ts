@@ -20,6 +20,27 @@ export type LinkGroupItem =
   | null;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroSlideshowBlockSlide".
+ */
+export type HeroSlideshowBlockSlide = {
+  backgroundImage?: ImageType;
+  /**
+   * Main heading text for this slide
+   */
+  title?: string | null;
+  /**
+   * Subtitle or description text for this slide
+   */
+  subtitle?: string | null;
+  links?: LinkGroupItem;
+  /**
+   * Text alignment for all slides
+   */
+  textAlignment: 'left' | 'center' | 'right';
+  id?: string | null;
+}[];
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "SectionListBlockItem".
  */
 export type SectionListBlockItem = {
@@ -1650,6 +1671,43 @@ export type ValuesGridItem = {
   id?: string | null;
 }[];
 /**
+ * Add items to the Bento Grid
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BentoGridItem".
+ */
+export type BentoGridItem = {
+  title: string;
+  description?: string | null;
+  backgroundImage?: ImageType;
+  /**
+   * Darkness of the overlay on the background image
+   */
+  overlayOpacity?: ('0' | '25' | '50' | '75' | '90') | null;
+  link: LinkField;
+  /**
+   * Select the width of the item based on grid columns (1 to 6)
+   */
+  column_size: '1' | '2' | '3' | '4' | '5' | '6';
+  /**
+   * Select the height of the item based on grid rows (1 to 6)
+   */
+  row_size: '1' | '2' | '3' | '4' | '5' | '6';
+  contentPosition?:
+    | (
+        | 'top-left'
+        | 'top-center'
+        | 'top-right'
+        | 'center-left'
+        | 'center'
+        | 'center-right'
+        | 'bottom-left'
+        | 'bottom-center'
+      )
+    | null;
+  id?: string | null;
+}[];
+/**
  * List of goals/milestones for this phase
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2475,64 +2533,6 @@ export type CrowdfundingPhase =
  */
 export type SupportedTimezones =
   'Europe/Lisbon' | 'Atlantic/Azores' | 'Europe/Madrid' | 'Europe/Brussels' | 'Europe/London';
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "HeroSlideshowBlockSlide".
- */
-export type HeroSlideshowBlockSlide = {
-  backgroundImage?: ImageType;
-  /**
-   * Main heading text for this slide
-   */
-  title?: string | null;
-  /**
-   * Subtitle or description text for this slide
-   */
-  subtitle?: string | null;
-  links?: LinkGroupItem;
-  /**
-   * Text alignment for all slides
-   */
-  textAlignment: 'left' | 'center' | 'right';
-  id?: string | null;
-}[];
-/**
- * Add items to the Bento Grid
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "BentoGridItem".
- */
-export type BentoGridItem = {
-  title: string;
-  description?: string | null;
-  backgroundImage?: ImageType;
-  /**
-   * Darkness of the overlay on the background image
-   */
-  overlayOpacity?: ('0' | '25' | '50' | '75' | '90') | null;
-  link: LinkField;
-  /**
-   * Select the width of the item based on grid columns (1 to 6)
-   */
-  column_size: '1' | '2' | '3' | '4' | '5' | '6';
-  /**
-   * Select the height of the item based on grid rows (1 to 6)
-   */
-  row_size: '1' | '2' | '3' | '4' | '5' | '6';
-  contentPosition?:
-    | (
-        | 'top-left'
-        | 'top-center'
-        | 'top-right'
-        | 'center-left'
-        | 'center'
-        | 'center-right'
-        | 'bottom-left'
-        | 'bottom-center'
-      )
-    | null;
-  id?: string | null;
-}[];
 
 export interface Config {
   auth: {
@@ -2542,6 +2542,7 @@ export interface Config {
   blocks: {
     hero: HeroBlock;
     heroWithBackgroundImage: HeroWithBackgroundImageBlock;
+    heroSlideshowBlock: HeroSlideshowBlock;
     ctaBanner: CTABannerBlock;
     crowdfundingImageBanner: CrowdfundingImageBannerBlock;
     globalVillageBanner: GlobalVillageBannerBlock;
@@ -2556,6 +2557,7 @@ export interface Config {
     titleDescriptionBlock: TitleDescriptionBlock;
     whyHereWhyNowBlock: WhyHereWhyNowBlock;
     valuesGrid: ValuesGridBlock;
+    bentoGrid: BentoGridBlock;
     longDocument: LongDocumentBlock;
     growthVisionBlock: GrowthVisionBlock;
     globalVillageAboutSection: GlobalVillageAboutSectionBlock;
@@ -2663,7 +2665,6 @@ export interface Config {
   globals: {
     header: Header;
     footer: Footer;
-    'main-page': MainPage;
     'news-list': NewsList;
     'projects-list': ProjectsList;
     'events-list': EventsList;
@@ -2676,7 +2677,6 @@ export interface Config {
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
-    'main-page': MainPageSelect<false> | MainPageSelect<true>;
     'news-list': NewsListSelect<false> | NewsListSelect<true>;
     'projects-list': ProjectsListSelect<false> | ProjectsListSelect<true>;
     'events-list': EventsListSelect<false> | EventsListSelect<true>;
@@ -2693,7 +2693,6 @@ export interface Config {
   user: User | PayloadMcpApiKey;
   jobs: {
     tasks: {
-      refreshInstagramToken: TaskRefreshInstagramToken;
       cleanReadNotifications: TaskCleanReadNotifications;
       importCrowdfundingSupporters: TaskImportCrowdfundingSupporters;
       expireArtOrders: TaskExpireArtOrders;
@@ -2845,6 +2844,7 @@ export interface Page {
     | (
         | HeroBlock
         | HeroWithBackgroundImageBlock
+        | HeroSlideshowBlock
         | CTABannerBlock
         | CrowdfundingImageBannerBlock
         | GlobalVillageBannerBlock
@@ -2859,6 +2859,7 @@ export interface Page {
         | TitleDescriptionBlock
         | WhyHereWhyNowBlock
         | ValuesGridBlock
+        | BentoGridBlock
         | LongDocumentBlock
         | GrowthVisionBlock
         | GlobalVillageAboutSectionBlock
@@ -2996,6 +2997,48 @@ export interface Media {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroSlideshowBlock".
+ */
+export interface HeroSlideshowBlock {
+  /**
+   * Leave as H1 unless another hero on this page is already the page title — a page must have exactly one H1 (AUDIT.md A11Y-M3).
+   */
+  headingLevel?: ('h1' | 'h2') | null;
+  slides: HeroSlideshowBlockSlide;
+  /**
+   * Overlay darkness for all slides (0-100%)
+   */
+  overlayOpacity?: number | null;
+  /**
+   * Automatically cycle through slides
+   */
+  autoplay?: boolean | null;
+  /**
+   * Time between slides in milliseconds (only if autoplay is enabled)
+   */
+  autoplayInterval?: number | null;
+  /**
+   * Show previous/next arrows
+   */
+  showNavigation?: boolean | null;
+  /**
+   * Show navigation dots
+   */
+  showDots?: boolean | null;
+  /**
+   * Height of the hero section
+   */
+  height?: ('fullscreen' | 'large' | 'medium' | 'small') | null;
+  /**
+   * Unique identifier for the section (used for anchor links)
+   */
+  sectionId?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'heroSlideshowBlock';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3338,6 +3381,38 @@ export interface ValuesGridBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'valuesGrid';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BentoGridBlock".
+ */
+export interface BentoGridBlock {
+  /**
+   * Optional title displayed above the grid
+   */
+  sectionTitle?: string | null;
+  /**
+   * Optional description displayed below the section title
+   */
+  sectionDescription?: string | null;
+  items: BentoGridItem;
+  rowGap?: number | null;
+  columnGap?: number | null;
+  /**
+   * Number of columns in the grid. Dividing the screen width in x columns.
+   */
+  numberColumns: '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12';
+  /**
+   * Minimum height for each grid row
+   */
+  minRowHeight?: number | null;
+  /**
+   * Unique identifier for the section (used for anchor links)
+   */
+  sectionId?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'bentoGrid';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5531,16 +5606,6 @@ export interface PayloadMcpApiKey {
      */
     update?: boolean | null;
   };
-  mainPage?: {
-    /**
-     * Allow clients to find main-page global.
-     */
-    find?: boolean | null;
-    /**
-     * Allow clients to update main-page global.
-     */
-    update?: boolean | null;
-  };
   eventsList?: {
     /**
      * Allow clients to find events-list global.
@@ -5683,12 +5748,7 @@ export interface PayloadJob {
         executedAt: string;
         completedAt: string;
         taskSlug:
-          | 'inline'
-          | 'refreshInstagramToken'
-          | 'cleanReadNotifications'
-          | 'importCrowdfundingSupporters'
-          | 'expireArtOrders'
-          | 'schedulePublish';
+          'inline' | 'cleanReadNotifications' | 'importCrowdfundingSupporters' | 'expireArtOrders' | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -5722,14 +5782,7 @@ export interface PayloadJob {
       }[]
     | null;
   taskSlug?:
-    | (
-        | 'inline'
-        | 'refreshInstagramToken'
-        | 'cleanReadNotifications'
-        | 'importCrowdfundingSupporters'
-        | 'expireArtOrders'
-        | 'schedulePublish'
-      )
+    | ('inline' | 'cleanReadNotifications' | 'importCrowdfundingSupporters' | 'expireArtOrders' | 'schedulePublish')
     | null;
   queue?: string | null;
   waitUntil?: string | null;
@@ -6531,6 +6584,7 @@ export interface PagesSelect<T extends boolean = true> {
     | {
         hero?: T | HeroBlockSelect<T>;
         heroWithBackgroundImage?: T | HeroWithBackgroundImageBlockSelect<T>;
+        heroSlideshowBlock?: T | HeroSlideshowBlockSelect<T>;
         ctaBanner?: T | CTABannerBlockSelect<T>;
         crowdfundingImageBanner?: T | CrowdfundingImageBannerBlockSelect<T>;
         globalVillageBanner?: T | GlobalVillageBannerBlockSelect<T>;
@@ -6545,6 +6599,7 @@ export interface PagesSelect<T extends boolean = true> {
         titleDescriptionBlock?: T | TitleDescriptionBlockSelect<T>;
         whyHereWhyNowBlock?: T | WhyHereWhyNowBlockSelect<T>;
         valuesGrid?: T | ValuesGridBlockSelect<T>;
+        bentoGrid?: T | BentoGridBlockSelect<T>;
         longDocument?: T | LongDocumentBlockSelect<T>;
         growthVisionBlock?: T | GrowthVisionBlockSelect<T>;
         globalVillageAboutSection?: T | GlobalVillageAboutSectionBlockSelect<T>;
@@ -6644,6 +6699,35 @@ export interface HeroWithBackgroundImageBlockSelect<T extends boolean = true> {
  */
 export interface LinkGroupItemSelect<T extends boolean = true> {
   link?: T | LinkFieldSelect<T>;
+  id?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroSlideshowBlock_select".
+ */
+export interface HeroSlideshowBlockSelect<T extends boolean = true> {
+  headingLevel?: T;
+  slides?: T | HeroSlideshowBlockSlideSelect<T>;
+  overlayOpacity?: T;
+  autoplay?: T;
+  autoplayInterval?: T;
+  showNavigation?: T;
+  showDots?: T;
+  height?: T;
+  sectionId?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroSlideshowBlockSlide_select".
+ */
+export interface HeroSlideshowBlockSlideSelect<T extends boolean = true> {
+  backgroundImage?: T | ImageTypeSelect<T>;
+  title?: T;
+  subtitle?: T;
+  links?: T | LinkGroupItemSelect<T>;
+  textAlignment?: T;
   id?: T;
 }
 /**
@@ -6895,6 +6979,37 @@ export interface ValuesGridItemSelect<T extends boolean = true> {
   icon?: T;
   title?: T;
   description?: T;
+  id?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BentoGridBlock_select".
+ */
+export interface BentoGridBlockSelect<T extends boolean = true> {
+  sectionTitle?: T;
+  sectionDescription?: T;
+  items?: T | BentoGridItemSelect<T>;
+  rowGap?: T;
+  columnGap?: T;
+  numberColumns?: T;
+  minRowHeight?: T;
+  sectionId?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BentoGridItem_select".
+ */
+export interface BentoGridItemSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  backgroundImage?: T | ImageTypeSelect<T>;
+  overlayOpacity?: T;
+  link?: T | LinkFieldSelect<T>;
+  column_size?: T;
+  row_size?: T;
+  contentPosition?: T;
   id?: T;
 }
 /**
@@ -7777,12 +7892,6 @@ export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
         find?: T;
         update?: T;
       };
-  mainPage?:
-    | T
-    | {
-        find?: T;
-        update?: T;
-      };
   eventsList?:
     | T
     | {
@@ -7977,61 +8086,6 @@ export interface FooterNavGroup {
   }[];
 }
 /**
- * Configure the main landing page of the website.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "main-page".
- */
-export interface MainPage {
-  id: string;
-  layout: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  bannerFields?: MainPageBannerFields;
-  meta?: Meta;
-  publishedAt?: string | null;
-  _status?: ('draft' | 'published') | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * Optional banner displayed at the top of the page.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "MainPageBannerFields".
- */
-export interface MainPageBannerFields {
-  /**
-   * Text to display in the banner
-   */
-  bannerText?: string | null;
-  /**
-   * Optional URL for the banner button
-   */
-  bannerButtonLink?: string | null;
-  /**
-   * Hex color code for the banner background (e.g. #ff0000)
-   */
-  bannerColor?: string | null;
-  /**
-   * Optional text for the banner button
-   */
-  bannerButtonText?: string | null;
-  bannerImage?: ImageType;
-}
-/**
  * Configure the news list page header information.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -8128,21 +8182,13 @@ export interface EventsList {
   createdAt?: string | null;
 }
 /**
- * Configure website settings including Instagram feed access tokens.
+ * Configure website settings, such as the crowdfunding supporters file.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "settings".
  */
 export interface Setting {
   id: string;
-  /**
-   * Access token for Instagram API to fetch posts for the Instagram feed. You can generate a token using the Instagram Graph API Explorer.
-   */
-  instagramToken?: string | null;
-  /**
-   * Numeric user ID for the Instagram Graph API. Use the "Fetch from token" button to resolve it automatically once the access token above is saved.
-   */
-  instagramUserId?: string | null;
   /**
    * File Id that will be used to update the crowdfunding supporters.
    */
@@ -8381,31 +8427,6 @@ export interface FooterNavGroupSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "main-page_select".
- */
-export interface MainPageSelect<T extends boolean = true> {
-  layout?: T;
-  bannerFields?: T | MainPageBannerFieldsSelect<T>;
-  meta?: T | MetaSelect<T>;
-  publishedAt?: T;
-  _status?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "MainPageBannerFields_select".
- */
-export interface MainPageBannerFieldsSelect<T extends boolean = true> {
-  bannerText?: T;
-  bannerButtonLink?: T;
-  bannerColor?: T;
-  bannerButtonText?: T;
-  bannerImage?: T | ImageTypeSelect<T>;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "news-list_select".
  */
 export interface NewsListSelect<T extends boolean = true> {
@@ -8490,8 +8511,6 @@ export interface EventsListStatsItemSelect<T extends boolean = true> {
  * via the `definition` "settings_select".
  */
 export interface SettingsSelect<T extends boolean = true> {
-  instagramToken?: T;
-  instagramUserId?: T;
   crowdfundingFileId?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -8633,14 +8652,6 @@ export interface CollectionsWidget {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TaskRefreshInstagramToken".
- */
-export interface TaskRefreshInstagramToken {
-  input?: unknown;
-  output?: unknown;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TaskCleanReadNotifications".
  */
 export interface TaskCleanReadNotifications {
@@ -8700,97 +8711,6 @@ export interface TaskSchedulePublish {
         } | null);
   };
   output?: unknown;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "HeroSlideshowBlock".
- */
-export interface HeroSlideshowBlock {
-  /**
-   * Leave as H1 unless another hero on this page is already the page title — a page must have exactly one H1 (AUDIT.md A11Y-M3).
-   */
-  headingLevel?: ('h1' | 'h2') | null;
-  slides: HeroSlideshowBlockSlide;
-  /**
-   * Overlay darkness for all slides (0-100%)
-   */
-  overlayOpacity?: number | null;
-  /**
-   * Automatically cycle through slides
-   */
-  autoplay?: boolean | null;
-  /**
-   * Time between slides in milliseconds (only if autoplay is enabled)
-   */
-  autoplayInterval?: number | null;
-  /**
-   * Show previous/next arrows
-   */
-  showNavigation?: boolean | null;
-  /**
-   * Show navigation dots
-   */
-  showDots?: boolean | null;
-  /**
-   * Height of the hero section
-   */
-  height?: ('fullscreen' | 'large' | 'medium' | 'small') | null;
-  /**
-   * Unique identifier for the section (used for anchor links)
-   */
-  sectionId?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'heroSlideshowBlock';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "InstagramBlock".
- */
-export interface InstagramBlock {
-  /**
-   * Pick the version of the Instagram block to display.
-   */
-  version?: ('grid' | 'widget') | null;
-  /**
-   * Unique identifier for the section (used for anchor links)
-   */
-  sectionId?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'instagram';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "BentoGridBlock".
- */
-export interface BentoGridBlock {
-  /**
-   * Optional title displayed above the grid
-   */
-  sectionTitle?: string | null;
-  /**
-   * Optional description displayed below the section title
-   */
-  sectionDescription?: string | null;
-  items: BentoGridItem;
-  rowGap?: number | null;
-  columnGap?: number | null;
-  /**
-   * Number of columns in the grid. Dividing the screen width in x columns.
-   */
-  numberColumns: '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12';
-  /**
-   * Minimum height for each grid row
-   */
-  minRowHeight?: number | null;
-  /**
-   * Unique identifier for the section (used for anchor links)
-   */
-  sectionId?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'bentoGrid';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
