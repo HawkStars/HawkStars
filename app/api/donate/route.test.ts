@@ -211,6 +211,27 @@ describe('POST /api/donate', () => {
     });
   });
 
+  describe('when the donation cannot be saved locally', () => {
+    it('still gives the donor the payment details', async () => {
+      const easyPayResponse = {
+        id: 'ep-mb-456',
+        method: { entity: '12345', reference: '000 000 001' },
+      };
+      vi.spyOn(global, 'fetch').mockResolvedValueOnce(
+        new Response(JSON.stringify(easyPayResponse), { status: 200 })
+      );
+      mockPayloadCreate.mockRejectedValueOnce(new Error('DB down'));
+
+      const response = await POST(
+        makeRequest({ value: 25, paymentType: 'MB', email: 'donor@example.com', name: 'Jane Doe' })
+      );
+
+      // The payment already exists at EasyPay: an error would invite a second one.
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual(easyPayResponse);
+    });
+  });
+
   describe('validation errors', () => {
     it('returns 400 when required fields are missing', async () => {
       const request = makeRequest({ value: 10 });

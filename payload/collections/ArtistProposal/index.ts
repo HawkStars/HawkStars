@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload';
 import { authenticated } from '@/payload/access/authenticated';
+import { authenticatedAdmin } from '@/payload/access/authenticatedAdmin';
 import { GROUP_LABELS } from '@/payload/constants';
 import { ART_CATEGORIES } from '../ArtCollection/categories';
 
@@ -16,7 +17,7 @@ export const ArtistProposal: CollectionConfig = {
     read: authenticated,
     create: authenticated,
     update: authenticated,
-    delete: authenticated,
+    delete: authenticatedAdmin,
   },
   labels: {
     singular: { en: 'Artist Proposal', pt: 'Proposta de Artista' },

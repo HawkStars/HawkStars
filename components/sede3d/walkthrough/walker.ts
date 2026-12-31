@@ -19,6 +19,14 @@ export const STEP = 0.45;
 const WALK = 1.6;
 const RUN = 3.4;
 const GRAVITY = 9.8;
+/** Steeper than about 40° (the normal's y) cannot be walked up. */
+const WALKABLE = 0.77;
+/** Glass and window frames are not steps either: a skylight must not lead over a railing. */
+const NOT_STEPS = new Set(['vidro', 'caixilho']);
+/** The sill of a glass door can still be crossed. */
+const SILL = 0.06;
+/** Triangles of the NOT_STEPS materials (the octree keeps the triangles it is given). */
+const glazing = new WeakSet<THREE.Triangle>();
 /** Footprint rays: the centre and four points this far from it. */
 const FOOT = 0.18;
 
@@ -44,6 +52,10 @@ const isSolid = (mesh: THREE.Mesh) => {
   return !(grupo === 'envolvente' && PASSABLE_SURROUNDINGS.has(name));
 };
 
+/** The slab under the building ("Fundo do edifício"): it closes the model, nobody walks there. */
+const UNDERSIDE = /^Fundo/;
+const underside = new WeakSet<THREE.Triangle>();
+
 /** Collision octree of every solid mesh under root (world space; root must be up to date). */
 export const buildCollision = (root: THREE.Object3D) => {
   const octree = new Octree();
@@ -54,13 +66,17 @@ export const buildCollision = (root: THREE.Object3D) => {
     const pos = mesh.geometry.attributes.position;
     const index = mesh.geometry.index;
     const count = index ? index.count : pos.count;
+    const isGlazing = NOT_STEPS.has(([] as THREE.Material[]).concat(mesh.material)[0]?.name ?? '');
     const vertex = (i: number) =>
       v
         .fromBufferAttribute(pos, index ? index.getX(i) : i)
         .applyMatrix4(mesh.matrixWorld)
         .clone();
     for (let i = 0; i < count; i += 3) {
-      octree.addTriangle(new THREE.Triangle(vertex(i), vertex(i + 1), vertex(i + 2)));
+      const triangle = new THREE.Triangle(vertex(i), vertex(i + 1), vertex(i + 2));
+      if (isGlazing) glazing.add(triangle);
+      if (UNDERSIDE.test(mesh.name)) underside.add(triangle);
+      octree.addTriangle(triangle);
     }
   });
   return octree.build();
@@ -88,6 +104,9 @@ export const createWalker = (octree: Octree) => {
   const DOWN = new THREE.Vector3(0, -1, 0);
   const hitPoint = new THREE.Vector3();
   const rayTris: THREE.Triangle[] = [];
+  const normal = new THREE.Vector3();
+  /** The last floor found by floorBelow. */
+  let floorTriangle: THREE.Triangle | null = null;
   const floorBelow = (origin: THREE.Vector3, maxDrop: number) => {
     ray.set(origin, DOWN);
     rayTris.length = 0;
@@ -96,7 +115,10 @@ export const createWalker = (octree: Octree) => {
     for (const t of rayTris) {
       if (ray.intersectTriangle(t.a, t.b, t.c, false, hitPoint)) {
         const d = origin.y - hitPoint.y;
-        if (d >= 0 && d < best) best = d;
+        if (d >= 0 && d < best) {
+          best = d;
+          floorTriangle = t;
+        }
       }
     }
     return best <= maxDrop ? origin.y - best : null;
@@ -110,6 +132,14 @@ export const createWalker = (octree: Octree) => {
     [0, FOOT],
     [0, -FOOT],
   ];
+  /** Whether the floor just found, at height y, can be stepped up to: not a steep surface, nor a
+   * skylight (coming down one is fine). */
+  const climbable = (y: number) => {
+    const rise = y - feet.y;
+    if (!floorTriangle || rise <= 0.01) return true;
+    if (Math.abs(floorTriangle.getNormal(normal).y) < WALKABLE) return false;
+    return rise <= SILL || !glazing.has(floorTriangle);
+  };
   /** The floor right under the centre of the feet (null: nothing below at all). */
   const centreFloor = () => floorBelow(probe.set(feet.x, feet.y + STEP + 0.3, feet.z), 80);
   /** The highest floor under the footprint that is low enough to stand on. */
@@ -117,7 +147,10 @@ export const createWalker = (octree: Octree) => {
     let best: number | null = null;
     for (const [dx, dz] of OFFSETS) {
       const y = floorBelow(probe.set(feet.x + dx, feet.y + STEP + 0.3, feet.z + dz), 80);
-      if (y !== null && y <= feet.y + STEP + 0.01 && (best === null || y > best)) best = y;
+      if (y === null || y > feet.y + STEP + 0.01 || !climbable(y)) continue;
+      // a hole in the floors over the building's underside: nobody could climb out of it
+      if (floorTriangle && underside.has(floorTriangle) && feet.y - y > STEP) continue;
+      if (best === null || y > best) best = y;
     }
     return best;
   };
@@ -160,8 +193,9 @@ export const createWalker = (octree: Octree) => {
     // model, where nothing at all is under the footprint (a narrow gap, like the strip Revit
     // leaves without floor under every door, is bridged by the footprint's other rays)
     const centre = centreFloor();
+    const climbing = centre !== null && !climbable(centre);
     let floor = support();
-    if ((centre !== null && centre > feet.y + STEP + 0.01) || floor === null) {
+    if (climbing || (centre !== null && centre > feet.y + STEP + 0.01) || floor === null) {
       feet.x = prev.x;
       feet.z = prev.z;
       floor = support();

@@ -33,7 +33,7 @@
     "piso0": "Piso 0 · Restaurante",
     "piso1": "Piso 1 · Átrio",
     "formacao": "Sala de formação A",
-    "piso2": "Piso 2 · Sala de formação B"
+    "piso2": "Piso 2 · Sala polivalente"
   },
   "speeds": {
     "slow": "Devagar",
@@ -51,16 +51,27 @@
     "TETO": "Cobertura"
   },
   "rooms": {
-    "Cobertura acessível": "Cobertura acessível",
+    "Átrio de entrada": "Átrio de entrada",
+    "Casas de banho": "Casas de banho",
+    "Casas de banho do restaurante": "Casas de banho do restaurante",
+    "Circulação do gaming": "Circulação do gaming",
+    "Circulação do restaurante": "Circulação do restaurante",
     "Cowork": "Cowork",
-    "Escritório": "Escritório",
+    "Cozinha": "Cozinha",
+    "Distribuição": "Distribuição",
     "Estúdio de gravação": "Estúdio de gravação",
+    "Gabinete": "Gabinete",
     "Restaurante": "Restaurante",
     "Sala de formação A": "Sala de formação A",
     "Sala de formação B": "Sala de formação B",
     "Sala de gaming e criação": "Sala de gaming e criação",
+    "Sala de reuniões": "Sala de reuniões",
+    "Sala polivalente": "Sala polivalente",
+    "Sótão": "Sótão",
+    "Terraço": "Terraço",
+    "Vestiário": "Vestiário",
     "Zona de convívio": "Zona de convívio",
-    "Átrio de entrada": "Átrio de entrada"
+    "Zona de reuniões": "Zona de reuniões"
   },
   "room": {
     "current": "Sala atual",

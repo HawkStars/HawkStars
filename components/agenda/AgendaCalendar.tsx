@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { LuCalendar, LuChevronLeft, LuChevronRight, LuCalendarDays } from 'react-icons/lu';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -10,8 +10,9 @@ import type { HawkEvent, HawkProject, ImageType } from '@/payload-types';
 import { Language } from '@/i18n/settings';
 import { getEventsByMonthAndYear } from '@/lib/payload/client-side/queries/event';
 import { useTranslation } from '@/i18n/client';
-import { fetchAgendaProjects } from '@/lib/payload/client-side/queries/projects';
+import { getProjectsByMonthAndYear } from '@/lib/payload/client-side/queries/projects';
 import { formatDate, formatDateRange } from '@/utils/date';
+import { transformUrl } from '@/utils/paths';
 
 // Through utils/date: page locale + site time zone, so server and browser agree on the day.
 const WEEKDAY_DATE: Intl.DateTimeFormatOptions = {
@@ -42,30 +43,30 @@ type AgendaCalendarProps = {
 type AgendaEventItem = {
   id: string;
   heading: string;
-  subheading: string | null;
   description: string | null;
-  badge: string | null;
   image: ImageType | null;
+  /** Site path without the locale prefix, e.g. `/events/slug`. */
   href: string;
   date: string | null;
   endDate: string | null;
   isDateRange: boolean;
-  type_event?: string | null;
-  slug: string | null;
-  type: 'event' | 'project';
+  /** Key of the colours and the legend. */
+  category: string;
+  /** Projects only: the kind of project, shown in the badge. */
+  projectType?: string;
 };
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const categoryColors: Record<string, string> = {
-  erasmus: 'bg-blue-100 text-blue-800',
+  project: 'bg-blue-100 text-blue-800',
   local_event: 'bg-emerald-100 text-emerald-800',
   international_event: 'bg-purple-100 text-purple-800',
   other: 'bg-bege-dark text-green-dark',
 };
 
 const categoryDotColors: Record<string, string> = {
-  erasmus: 'bg-blue-500',
+  project: 'bg-blue-500',
   local_event: 'bg-emerald-500',
   international_event: 'bg-purple-500',
   other: 'bg-green-500',
@@ -130,10 +131,10 @@ export default function AgendaCalendar({ translations, lng }: AgendaCalendarProp
   const { t } = useTranslation(lng, 'agenda');
   // The a11y strings live in the shared `common` namespace, not `agenda`.
   const { t: tCommon } = useTranslation(lng, 'common');
-  const getCategoryLabel = (type: string): string => {
-    if (type === 'erasmus') return 'Erasmus';
-    const key = categoryLabelKeys[type];
-    return key ? t(key) : type;
+  const { t: tProjects } = useTranslation(lng, 'projects');
+  const getCategoryLabel = (category: string): string => {
+    if (category === 'project') return tCommon('blocks.eventTypes.project');
+    return t(categoryLabelKeys[category] ?? 'categories.other');
   };
   const today = new Date();
   const [events, setEvents] = useState<HawkEvent[]>([]);
@@ -142,21 +143,26 @@ export default function AgendaCalendar({ translations, lng }: AgendaCalendarProp
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
-  const fetchEvents = useCallback(async () => {
-    return await getEventsByMonthAndYear(lng as Language, currentMonth, currentYear);
-  }, [currentMonth, currentYear, lng]);
-
   useEffect(() => {
+    // Set when the visitor moves on before the answer arrives, so a slow month can't
+    // overwrite the one now on screen.
+    let isStale = false;
+
     const fetchData = async () => {
       const [fetchedEvents, fetchedProjects] = await Promise.all([
-        fetchEvents(),
-        fetchAgendaProjects({ maxEvents: 20 }),
+        getEventsByMonthAndYear(lng as Language, currentMonth, currentYear),
+        getProjectsByMonthAndYear(lng as Language, currentMonth, currentYear),
       ]);
+      if (isStale) return;
       setEvents(fetchedEvents);
       setProjects(fetchedProjects);
     };
     fetchData();
-  }, [fetchEvents]);
+
+    return () => {
+      isStale = true;
+    };
+  }, [currentMonth, currentYear, lng]);
 
   /**
    * Maps YYYY-MM-DD → events that fall on that day.
@@ -179,16 +185,13 @@ export default function AgendaCalendar({ translations, lng }: AgendaCalendarProp
           map[key].push({
             id: event.id,
             heading: event.heading ?? '',
-            subheading: event.subheading ?? null,
             description: event.description ?? null,
-            badge: event.type_event ?? null,
             image: event.image ?? null,
             href: `/events/${event.slug}`,
             date: event.date ?? null,
             endDate: event.endDate ?? null,
             isDateRange: Boolean(event.isDateRange),
-            slug: event.slug,
-            type: 'event',
+            category: event.type_event ?? 'other',
           });
         }
       });
@@ -210,17 +213,14 @@ export default function AgendaCalendar({ translations, lng }: AgendaCalendarProp
           map[key].push({
             id: project.id,
             heading: project.heading ?? '',
-            subheading: project.project_type ?? null,
             description: project.details?.text ?? null,
-            badge: 'Project',
             image: project.coverImage ?? null,
             href: `/projects/${project.slug}`,
             date: project.startDate ?? null,
             endDate: project.endDate ?? null,
-            isDateRange: true,
-            type_event: project.project_type ?? null,
-            slug: project.slug ?? null,
-            type: 'project',
+            isDateRange: Boolean(project.endDate),
+            category: 'project',
+            projectType: project.project_type,
           });
         }
       });
@@ -384,7 +384,7 @@ export default function AgendaCalendar({ translations, lng }: AgendaCalendarProp
                               key={i}
                               className={cn(
                                 'h-1.5 w-3 rounded-sm md:h-2 md:w-4',
-                                categoryDotColors[evt.type_event ?? 'other'] ?? 'bg-green-500'
+                                categoryDotColors[evt.category] ?? categoryDotColors.other
                               )}
                             />
                           ) : (
@@ -392,7 +392,7 @@ export default function AgendaCalendar({ translations, lng }: AgendaCalendarProp
                               key={i}
                               className={cn(
                                 'h-1.5 w-1.5 rounded-full md:h-2 md:w-2',
-                                categoryDotColors[evt.type_event ?? 'other'] ?? 'bg-green-500'
+                                categoryDotColors[evt.category] ?? categoryDotColors.other
                               )}
                             />
                           )
@@ -455,7 +455,7 @@ export default function AgendaCalendar({ translations, lng }: AgendaCalendarProp
                   return (
                     <a
                       key={event.id}
-                      href={`/${lng}/events/${event.slug}`}
+                      href={transformUrl(lng, event.href)}
                       className='group block overflow-hidden rounded-lg border transition-shadow hover:shadow-md'
                     >
                       {imageInfo?.url && (
@@ -471,16 +471,16 @@ export default function AgendaCalendar({ translations, lng }: AgendaCalendarProp
                       <div className='p-3'>
                         {/* Type badge + multi-day badge */}
                         <div className='mb-1.5 flex flex-wrap items-center gap-2'>
-                          {event.type_event && (
-                            <span
-                              className={cn(
-                                'rounded-full px-2 py-0.5 text-xs font-medium uppercase',
-                                categoryColors[event.type_event] ?? categoryColors.other
-                              )}
-                            >
-                              {getCategoryLabel(event.type_event)}
-                            </span>
-                          )}
+                          <span
+                            className={cn(
+                              'rounded-full px-2 py-0.5 text-xs font-medium uppercase',
+                              categoryColors[event.category] ?? categoryColors.other
+                            )}
+                          >
+                            {event.projectType
+                              ? tProjects(`types.${event.projectType}`)
+                              : getCategoryLabel(event.category)}
+                          </span>
                           {event.isDateRange && (
                             <span className='bg-bege-dark flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium text-zinc-600'>
                               <LuCalendarDays className='h-2.5 w-2.5' />

@@ -38,7 +38,7 @@ const isProd = process.env.NODE_ENV === 'production';
 // outside production) every texture failed and the models rendered untextured.
 //
 // 'wasm-unsafe-eval' lets WebAssembly compile (it does not allow JS eval): the 3D model at
-// /sede-3d is Draco-compressed and three.js decodes it with the Draco WASM decoder in a
+// /sede-3d and /sede-walkthrough is Draco-compressed and three.js decodes it with the Draco WASM decoder in a
 // blob: worker (decoder files in public/models/draco/).
 const cspHeader = `
   default-src 'self';
@@ -121,7 +121,9 @@ const nextConfig = {
     turbopackFileSystemCacheForDev: true,
     inlineCss: process.env.NODE_ENV !== 'production', // wait to be out of beta before enabling this in production
   },
-  serverExternalPackages: [],
+  // Its unzipper dependency requires the AWS SDK for an S3 feature nobody uses here, which
+  // the bundler can't resolve. Loaded from node_modules at runtime instead.
+  serverExternalPackages: ['exceljs'],
   staticPageGenerationTimeout: 120,
   productionBrowserSourceMaps: false,
   async redirects() {

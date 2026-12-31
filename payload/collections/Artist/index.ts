@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload';
 import ArtistFieldsTab from './ArtistFieldsTab';
 import { anyone } from '@/payload/access/anyone';
 import { authenticated } from '@/payload/access/authenticated';
+import { authenticatedAdmin } from '@/payload/access/authenticatedAdmin';
 import { ArtistSeoGroup } from './ArtistSeoTab';
 import { GROUP_LABELS } from '@/payload/constants';
 import { createRevalidateHooks } from '@/payload/utilities/revalidateCollection';
@@ -19,7 +20,7 @@ export const Artist: CollectionConfig = {
     admin: authenticated,
     read: anyone,
     create: authenticated,
-    delete: authenticated,
+    delete: authenticatedAdmin,
     update: authenticated,
   },
   hooks: {

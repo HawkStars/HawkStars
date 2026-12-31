@@ -1,6 +1,7 @@
 'use client';
 
 import { fallbackLng, Language } from '@/i18n/settings';
+import type { SeasonBrand } from '@/lib/seasonal/images';
 import { NavbarVariant, DEFAULT_NAVBAR_VARIANT } from '@/lib/constants';
 import { createContext, Dispatch, ReactNode, useContext, useMemo, useState } from 'react';
 
@@ -8,10 +9,12 @@ type MainAppProperties = {
   mobileNavbarOpen: boolean;
   lng: Language;
   navbarVariant: NavbarVariant;
+  /** Seasonal logo and loading scene of the day; `null` on ordinary days. */
+  season: SeasonBrand | null;
 };
 
-// `lng` is deliberately NOT part of the mutable state — see AppProvider below.
-type MutableAppProperties = Omit<MainAppProperties, 'lng'>;
+// `lng` and `season` are deliberately NOT part of the mutable state — see AppProvider below.
+type MutableAppProperties = Omit<MainAppProperties, 'lng' | 'season'>;
 
 const defaultMutableProperties: MutableAppProperties = {
   mobileNavbarOpen: false,
@@ -24,6 +27,7 @@ const defaultMutableProperties: MutableAppProperties = {
 const MainAppContext = createContext<MainAppProperties>({
   ...defaultMutableProperties,
   lng: fallbackLng,
+  season: null,
 });
 const SetMainAppContext = createContext<Dispatch<React.SetStateAction<MutableAppProperties>>>(
   () => {}
@@ -32,9 +36,11 @@ const SetMainAppContext = createContext<Dispatch<React.SetStateAction<MutableApp
 type AppProviderProps = {
   children: ReactNode;
   lng: Language;
+  /** From `getCurrentSeason()`, read by the layout on the server. */
+  season?: SeasonBrand | null;
 };
 
-const AppProvider = ({ children, lng }: AppProviderProps) => {
+const AppProvider = ({ children, lng, season = null }: AppProviderProps) => {
   const [appProperties, setAppProperties] =
     useState<MutableAppProperties>(defaultMutableProperties);
 
@@ -46,7 +52,10 @@ const AppProvider = ({ children, lng }: AppProviderProps) => {
   // rest of the tree already had the new one. `useTranslation` then had two
   // different languages to satisfy in one tree and flipped between them until
   // React gave up with "Maximum update depth exceeded".
-  const value = useMemo<MainAppProperties>(() => ({ ...appProperties, lng }), [appProperties, lng]);
+  const value = useMemo<MainAppProperties>(
+    () => ({ ...appProperties, lng, season }),
+    [appProperties, lng, season]
+  );
 
   return (
     <MainAppContext.Provider value={value}>

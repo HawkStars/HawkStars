@@ -5,6 +5,11 @@ import { anyone } from '../../access/anyone';
 import { authenticatedAdmin } from '../../access/authenticatedAdmin';
 import { authenticated } from '../../access/authenticated';
 import { MEDIA_URL_ALLOW_LIST } from '../uploadAllowList';
+import { createRevalidateHooks } from '@/payload/utilities/revalidateCollection';
+
+export const MEDIA_CACHE_TAG = 'media' as const;
+const { afterChange: revalidateMedia, afterDelete: revalidateMediaDelete } =
+  createRevalidateHooks(MEDIA_CACHE_TAG);
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -64,8 +69,8 @@ export const Media: CollectionConfig = {
     // collection. See the comment there for the 50MB rationale.
   },
   hooks: {
-    afterChange: [notifyMediaUpload],
-    afterDelete: [notifyMediaDelete],
+    afterChange: [notifyMediaUpload, revalidateMedia],
+    afterDelete: [notifyMediaDelete, revalidateMediaDelete],
   },
   fields: [
     {

@@ -12,7 +12,7 @@ import { LanguagePageProps } from '../types';
 
 /**
  * First-person walkthrough of the architect's Revit model of the headquarters (converted for the
- * web by revit_glb.py, public/models/sede-revit.glb). A test page: noindex
+ * web by sede_modelo.py, public/models/sede.glb). A test page: noindex
  * and nofollow here, disallowed in robots.ts, not in the sitemap or the navigation.
  *
  * The training-room signs are mock data for now; they will come from Payload (sponsor or

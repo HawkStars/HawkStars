@@ -13,6 +13,11 @@ type Props = {
   className?: string;
 };
 
+/** Keep the arrow on the plan when the visitor walks off its edge. */
+const EDGE = 0.9;
+const clamp = (v: number, start: number, size: number) =>
+  Math.min(start + size - EDGE, Math.max(start + EDGE, v));
+
 /**
  * Plan of the floor the visitor is on, with a "you are here" arrow. Clicking a room walks there;
  * the floor tabs show another floor (the map follows the visitor again when they change floor).
@@ -25,6 +30,7 @@ const WalkMinimap = ({ map, pose, room, onGo, className }: Props) => {
   const shown = (following ? pose?.floor : picked.floor) ?? map.floors[0]?.floor;
   const plan = map.floors.find((f) => f.floor === shown) ?? map.floors[0];
   if (!plan) return null;
+  const [left, top, width, height] = map.viewBox;
   // outside the building (no floor yet) the arrow shows on whichever plan is open
   const onThisFloor = pose && (pose.floor === plan.floor || pose.floor === null);
 
@@ -75,7 +81,7 @@ const WalkMinimap = ({ map, pose, room, onGo, className }: Props) => {
         />
         {onThisFloor && (
           <g
-            transform={`translate(${pose.x} ${pose.y}) rotate(${(pose.heading * 180) / Math.PI})`}
+            transform={`translate(${clamp(pose.x, left, width)} ${clamp(pose.y, top, height)}) rotate(${(pose.heading * 180) / Math.PI})`}
             className='pointer-events-none'
           >
             <circle r='0.9' className='fill-green/20' />

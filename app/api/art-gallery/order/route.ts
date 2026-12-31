@@ -170,12 +170,19 @@ export async function POST(request: Request) {
       notification: { customer_method_instructions_email: true },
     });
 
-    const savedOrder = await payload.update({
-      collection: ART_ORDER_COLLECTION,
-      id: order.id,
-      data: { easypay_id: payment.id, easypay_response: payment },
-      depth: 1,
-    });
+    // From here on the buyer can pay, so nothing below may cancel the order.
+    orderId = null;
+
+    const savePayment = () =>
+      payload.update({
+        collection: ART_ORDER_COLLECTION,
+        id: order.id,
+        data: { easypay_id: payment.id, easypay_response: payment },
+        depth: 1,
+      });
+    // Without these details the buyer's page can't show how to pay: try twice.
+    // If both fail, the webhook still finds the order by its transaction key.
+    const savedOrder = await savePayment().catch(savePayment);
 
     const orderPath = `/${body.lng}/art/order/${reference}?token=${accessToken}`;
     await createNotification(payload, {

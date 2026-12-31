@@ -26,14 +26,14 @@ export const UpcomingHawkEventBlock: React.FC<UpcomingHawkEventBlockProps & { ln
     const controller = new AbortController();
 
     const fetchData = async () => {
-      const response = await fetchEvent({ controller, eventType });
+      const response = await fetchEvent({ locale: lng, controller, eventType });
       setUpcomingEvent(response);
     };
 
     fetchData();
 
     return () => controller.abort();
-  }, [eventType]);
+  }, [lng, eventType]);
 
   if (!upcomingEvent) return null;
 

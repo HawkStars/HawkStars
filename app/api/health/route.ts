@@ -18,8 +18,9 @@ import { getPayloadConfig } from '@/lib/payload/server';
 export async function GET() {
   try {
     const payload = await getPayloadConfig();
-    // Cheapest possible query that still round-trips to Mongo.
-    await payload.find({ collection: 'users', limit: 0, pagination: false, depth: 0 });
+    // Cheapest query that still round-trips to Mongo. Not `find` with `limit: 0`: in
+    // Payload that means "no limit", so every check loaded all the user accounts.
+    await payload.count({ collection: 'users' });
 
     return NextResponse.json({ status: 'ok' }, { status: 200 });
   } catch {

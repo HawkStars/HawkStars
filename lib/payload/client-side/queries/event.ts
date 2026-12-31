@@ -5,8 +5,10 @@ import { stringify } from 'qs-esm';
 import API_CLIENT_PATHS from '../constants';
 import { Language } from '@/i18n/settings';
 import payloadClientQuery from '../client';
+import { MONTH_LIMIT, overlapsMonth } from './overlapsMonth';
 
 type FetchEventOptions = {
+  locale: Language;
   controller: AbortController;
   eventType?: ('local_event' | 'international_event' | 'other')[] | null | undefined;
 };
@@ -19,14 +21,14 @@ type FetchEventOptions = {
  * project happened to come back first. It also had no date filter and no sort,
  * so "upcoming" was never actually enforced.
  */
-const fetchEvent = async ({ controller, eventType }: FetchEventOptions) => {
+const fetchEvent = async ({ locale, controller, eventType }: FetchEventOptions) => {
   const now = new Date().toISOString();
 
   const conditions: Where[] = [{ date: { greater_than_equal: now } }];
   if (eventType && eventType.length > 0) conditions.push({ type_event: { in: eventType } });
 
   const query = stringify(
-    { where: { and: conditions }, limit: 1, sort: 'date' },
+    { where: { and: conditions }, locale, limit: 1, sort: 'date' },
     { addQueryPrefix: true }
   );
 
@@ -43,6 +45,7 @@ const fetchEvent = async ({ controller, eventType }: FetchEventOptions) => {
 // --- AgendaBlock ---
 
 type FetchAgendaEventsOptions = {
+  locale: Language;
   eventType?: AgendaBlock['eventType'];
   maxEvents?: AgendaBlock['maxEvents'];
 };
@@ -53,7 +56,7 @@ type FetchAgendaEventsOptions = {
  * NOTE: previously this fetched from /api/hawk_projects — it now correctly
  * targets /api/hawk_events, which holds the date/type_event fields being filtered.
  */
-const fetchAgendaEvents = async ({ eventType, maxEvents }: FetchAgendaEventsOptions) => {
+const fetchAgendaEvents = async ({ locale, eventType, maxEvents }: FetchAgendaEventsOptions) => {
   const today = new Date().toISOString();
   const limit = maxEvents && maxEvents > 0 ? Math.min(maxEvents, 20) : 5;
 
@@ -66,7 +69,7 @@ const fetchAgendaEvents = async ({ eventType, maxEvents }: FetchAgendaEventsOpti
       ? { and: [dateFilter, { type_event: { in: eventType } }] }
       : dateFilter;
 
-  const query = stringify({ where, limit, sort: 'date' }, { addQueryPrefix: true });
+  const query = stringify({ where, locale, limit, sort: 'date' }, { addQueryPrefix: true });
 
   return await payloadClientQuery<HawkEvent[]>({
     url: API_CLIENT_PATHS.events,
@@ -81,30 +84,12 @@ const getEventsByMonthAndYear = async (
   month: number,
   year: number
 ): Promise<HawkEvent[]> => {
-  // Current calendar month: from the 1st (00:00) to the last day (23:59:59).
-  const startOfMonth = new Date(year, month, 1, 0, 0, 0, 0);
-  const endOfMonth = new Date(year, month + 1, 0, 23, 59, 59, 999);
+  const where = overlapsMonth('date', month, year);
 
-  const where: Where = {
-    // Include any event that overlaps the current month — either it starts
-    // within the month, or it's a multi-day event still running into it.
-    or: [
-      {
-        date: {
-          greater_than_equal: startOfMonth.toISOString(),
-          less_than_equal: endOfMonth.toISOString(),
-        },
-      },
-      {
-        and: [
-          { date: { less_than: startOfMonth.toISOString() } },
-          { endDate: { greater_than_equal: startOfMonth.toISOString() } },
-        ],
-      },
-    ],
-  };
-
-  const query = stringify({ where, locale, sort: 'date' }, { addQueryPrefix: true });
+  const query = stringify(
+    { where, locale, sort: 'date', limit: MONTH_LIMIT },
+    { addQueryPrefix: true }
+  );
 
   return await payloadClientQuery<HawkEvent[]>({
     url: API_CLIENT_PATHS.events,

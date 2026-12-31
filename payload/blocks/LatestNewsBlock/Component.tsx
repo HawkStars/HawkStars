@@ -20,11 +20,11 @@ export const LatestNewsBlock: React.FC<LatestNewsBlockProps & { lng: Language }>
 
   useEffect(() => {
     if (source === 'hawk_projects') {
-      fetchLatestHawkEvent(eventType).then(setItem).catch(null);
+      fetchLatestHawkEvent(lng, eventType).then(setItem);
     } else {
-      fetchLatestNews(newsType).then(setItem).catch(null);
+      fetchLatestNews(lng, newsType).then(setItem);
     }
-  }, [source, newsType, eventType]);
+  }, [lng, source, newsType, eventType]);
 
   if (!item) return null;
 

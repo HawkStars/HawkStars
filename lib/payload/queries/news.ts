@@ -63,10 +63,17 @@ export const getRelatedNewsQuery = async (
 
   return await payload.find({
     collection: NEWS_COLLECTION,
+    // The Local API bypasses access control, so drafts have to be excluded here
+    // (`draft: false` does not do it — see `getNewsQuery` above).
     where: {
-      or: [
-        { 'project.value': { equals: relatedId } },
-        { 'galleryRelations.value': { equals: relatedId } },
+      and: [
+        { _status: { equals: 'published' } },
+        {
+          or: [
+            { 'project.value': { equals: relatedId } },
+            { 'galleryRelations.value': { equals: relatedId } },
+          ],
+        },
       ],
     },
     locale,

@@ -1,13 +1,19 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // vi.mock is hoisted to the top of the file - use vi.hoisted for variables referenced inside the factory
-const { mockPayloadCreate, mockPayloadFind, mockPayloadUpdate, mockHandleArtOrderNotification } =
-  vi.hoisted(() => ({
-    mockPayloadCreate: vi.fn(),
-    mockPayloadFind: vi.fn(),
-    mockPayloadUpdate: vi.fn(),
-    mockHandleArtOrderNotification: vi.fn(),
-  }));
+const {
+  mockPayloadCreate,
+  mockPayloadFind,
+  mockPayloadUpdate,
+  mockHandleArtOrderNotification,
+  mockRecordSubscriptionCharges,
+} = vi.hoisted(() => ({
+  mockRecordSubscriptionCharges: vi.fn(),
+  mockPayloadCreate: vi.fn(),
+  mockPayloadFind: vi.fn(),
+  mockPayloadUpdate: vi.fn(),
+  mockHandleArtOrderNotification: vi.fn(),
+}));
 
 vi.mock('@/lib/payload/server', () => ({
   getPayloadConfig: vi.fn().mockResolvedValue({
@@ -21,6 +27,10 @@ vi.mock('@/lib/payload/server', () => ({
 
 vi.mock('@/lib/art-gallery/orders', () => ({
   handleArtOrderNotification: mockHandleArtOrderNotification,
+}));
+
+vi.mock('@/lib/donations/subscriptions', () => ({
+  recordSubscriptionCharges: mockRecordSubscriptionCharges,
 }));
 
 import { POST } from './route';
@@ -53,8 +63,7 @@ describe('POST /api/easypay (webhook)', () => {
     // Every handler now calls `payload.find` before it writes — the transaction
     // handlers to locate the row to update, and the authorisation handler for its
     // idempotency check. A bare `vi.fn()` resolves to `undefined`, so reading
-    // `.docs` off it threw inside the handler's own try/catch: the route still
-    // answered 200 and the failure only showed up as "create was never called".
+    // `.docs` off it would throw and turn every answer into a 500.
     // Default to "nothing found"; the suites that need a hit override it below.
     mockPayloadFind.mockResolvedValue({ docs: [] });
   });
@@ -219,23 +228,23 @@ describe('POST /api/easypay (webhook)', () => {
       expect(mockPayloadCreate).not.toHaveBeenCalled();
     });
 
-    it('returns 200 even when the idempotency lookup throws', async () => {
+    it('asks EasyPay to retry when the idempotency lookup throws', async () => {
       mockPayloadFind.mockRejectedValueOnce(new Error('DB error'));
 
       const response = await POST(makeRequest(authorisationPayload));
 
-      expect(response.status).toBe(200);
+      expect(response.status).toBe(500);
       expect(mockPayloadCreate).not.toHaveBeenCalled();
     });
 
-    it('returns 200 even when Payload create throws an error', async () => {
+    it('asks EasyPay to retry when Payload create throws an error', async () => {
       mockPayloadCreate.mockRejectedValueOnce(new Error('DB error'));
 
       const request = makeRequest(authorisationPayload);
       const response = await POST(request);
 
-      expect(response.status).toBe(200);
-      expect((await response.json()).success).toBe(true);
+      expect(response.status).toBe(500);
+      expect((await response.json()).success).toBe(false);
     });
   });
 
@@ -354,13 +363,23 @@ describe('POST /api/easypay (webhook)', () => {
       expect(mockPayloadUpdate).toHaveBeenCalledOnce();
     });
 
-    it('returns 200 even when Payload update throws an error', async () => {
+    it('asks EasyPay to retry when Payload update throws an error', async () => {
       mockPayloadUpdate.mockRejectedValueOnce(new Error('DB error'));
 
       const request = makeRequest(transactionPayload);
       const response = await POST(request);
 
-      expect(response.status).toBe(200);
+      expect(response.status).toBe(500);
+    });
+
+    it('confirms the donation when EasyPay retries after a database error', async () => {
+      mockPayloadUpdate.mockRejectedValueOnce(new Error('DB error'));
+
+      expect((await POST(makeRequest(transactionPayload))).status).toBe(500);
+      expect((await POST(makeRequest(transactionPayload))).status).toBe(200);
+      expect(mockPayloadUpdate).toHaveBeenLastCalledWith(
+        expect.objectContaining({ data: { is_confirmed: true } })
+      );
     });
   });
 
@@ -420,8 +439,62 @@ describe('POST /api/easypay (webhook)', () => {
     });
   });
 
+  describe('notifications as EasyPay documents them', () => {
+    const subscriptionCapture = {
+      id: 'sub-1',
+      key: 'sub-key',
+      type: 'subscription_capture',
+      status: 'success',
+      messages: null,
+      date: '2026-09-23 10:00:00',
+    };
+    const payment = {
+      id: 'single-1',
+      key: 'txn-key',
+      value: '50',
+      currency: 'EUR',
+      method: 'MBW',
+      customer: { name: 'Ana' },
+      transaction: { id: 'cap-1', key: 'txn-key', type: 'capture' },
+    };
+
+    it("accepts the secret in EasyPay's own x-easypay-code header", async () => {
+      const request = makeUnauthenticatedRequest({ id: 'x' });
+      request.headers.set('x-easypay-code', WEBHOOK_SECRET);
+      expect((await POST(request)).status).toBe(200);
+    });
+
+    it('records the charges of a recurring donation', async () => {
+      const response = await POST(makeRequest(subscriptionCapture));
+
+      expect(response.status).toBe(200);
+      expect(mockRecordSubscriptionCharges).toHaveBeenCalledWith(
+        expect.anything(),
+        'sub-1',
+        'sub-key'
+      );
+    });
+
+    it('asks EasyPay to retry when a charge could not be recorded', async () => {
+      mockRecordSubscriptionCharges.mockRejectedValueOnce(new Error('timeout'));
+      expect((await POST(makeRequest(subscriptionCapture))).status).toBe(500);
+    });
+
+    it('confirms a donation from a payment notification with string amounts', async () => {
+      mockPayloadFind.mockResolvedValueOnce({ docs: [{ id: 'c1', value: 50 }] });
+      await POST(makeRequest(payment));
+      expect(mockPayloadUpdate.mock.calls[0]?.[0].data.is_confirmed).toBe(true);
+    });
+
+    it('does not confirm a payment notification for another amount', async () => {
+      mockPayloadFind.mockResolvedValueOnce({ docs: [{ id: 'c1', value: 50 }] });
+      await POST(makeRequest({ ...payment, value: '5' }));
+      expect(mockPayloadUpdate).not.toHaveBeenCalled();
+    });
+  });
+
   describe('response format', () => {
-    it('always returns 200 with success: true even on internal errors (once authenticated)', async () => {
+    it('returns 500 with success: false on internal errors, so EasyPay retries', async () => {
       // Force Payload to throw an error
       mockPayloadFind.mockRejectedValueOnce(new Error('Unexpected DB failure'));
 
@@ -440,8 +513,8 @@ describe('POST /api/easypay (webhook)', () => {
       const response = await POST(request);
       const data = await response.json();
 
-      expect(response.status).toBe(200);
-      expect(data.success).toBeTruthy();
+      expect(response.status).toBe(500);
+      expect(data.success).toBe(false);
     });
   });
 
@@ -463,7 +536,8 @@ describe('POST /api/easypay (webhook)', () => {
       expect(response.status).toBe(200);
       expect(mockHandleArtOrderNotification).toHaveBeenCalledWith(
         expect.anything(),
-        'art-order-key'
+        'art-order-key',
+        'notif-art'
       );
       expect(mockPayloadFind).not.toHaveBeenCalled();
       expect(mockPayloadUpdate).not.toHaveBeenCalled();
@@ -478,7 +552,8 @@ describe('POST /api/easypay (webhook)', () => {
       expect(response.status).toBe(200);
       expect(mockHandleArtOrderNotification).toHaveBeenCalledWith(
         expect.anything(),
-        'art-order-key'
+        'art-order-key',
+        'notif-art'
       );
     });
 

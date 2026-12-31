@@ -34,6 +34,7 @@ async function ErasmusContent({ lng }: { lng: string }) {
       <MoreOpportunities t={t} />
       <HowToApply t={t} lng={lng} />
       <Eligibility t={t} />
+      <ArchiveTeaser t={t} lng={lng} />
       <CTABanner t={t} />
     </HawkStarsSection>
   );
@@ -278,6 +279,27 @@ const Eligibility = ({ t }: SectionProps) => (
           </div>
         ))}
       </div>
+    </div>
+  </section>
+);
+
+// ── Photo archive teaser ──
+
+const ArchiveTeaser = ({ t, lng }: SectionProps & { lng: string }) => (
+  <section className='bg-bege-light px-4 py-16 sm:px-6 lg:px-8'>
+    <div className='mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 sm:flex-row sm:items-center'>
+      <div>
+        <h2 className='text-erasmus-dark mb-2 font-serif text-2xl font-bold sm:text-3xl'>
+          {t('archive_title')}
+        </h2>
+        <p className='text-erasmus-muted text-base leading-relaxed'>{t('archive_desc')}</p>
+      </div>
+      <Link
+        href={transformUrl(lng, SITE_GET_URLS.erasmus_archive)}
+        className='bg-erasmus-blue text-erasmus-gold inline-flex shrink-0 items-center gap-2 rounded-sm px-7 py-3 text-sm font-semibold tracking-wide transition-transform hover:-translate-y-0.5 hover:shadow-lg'
+      >
+        {t('archive_cta')} →
+      </Link>
     </div>
   </section>
 );

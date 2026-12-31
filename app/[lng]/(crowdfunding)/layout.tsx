@@ -4,11 +4,13 @@ import { Oswald } from 'next/font/google';
 import Script from 'next/script';
 import { fallbackLng, Language, languages } from '@/i18n/settings';
 import CrowdfundingNavbar from '@/components/Crowdfunding/CrowdfundingNavbar';
+import { GlobalVillageLoading } from '@/components/Crowdfunding/GlobalVillageLoading';
 import AppProvider from '@/utils/contexts/AppProvider';
 import SkipToContent from '@/components/a11y/SkipToContent';
 import { Suspense } from 'react';
 import { Metadata } from 'next';
 import { getMetadataPageInfo } from '@/utils/metadata';
+import { getCurrentSeason } from '@/lib/seasonal/current';
 import { MotionObserver } from '@/components/ui/motion/MotionObserver';
 
 const inter = Inter({ variable: '--font-inter', subsets: ['latin'], display: 'swap' });
@@ -41,6 +43,7 @@ export default async function CrowdfundingLayout(props: {
   const params = await props.params;
   const lng = params.lng || fallbackLng;
   const { children } = props;
+  const season = await getCurrentSeason();
 
   return (
     <html
@@ -50,9 +53,12 @@ export default async function CrowdfundingLayout(props: {
     >
       <body className='bg-crowdfunding-bg'>
         <MotionObserver />
-        <Suspense fallback={<></>}>
-          <LayoutContent lng={lng}>{children}</LayoutContent>
-        </Suspense>
+        {/* Outermost, so the loading screen can read the season too. */}
+        <AppProvider lng={(lng as Language) || fallbackLng} season={season}>
+          <GlobalVillageLoading>
+            <LayoutContent lng={lng}>{children}</LayoutContent>
+          </GlobalVillageLoading>
+        </AppProvider>
 
         <Script
           strategy='afterInteractive'
@@ -72,12 +78,12 @@ export default async function CrowdfundingLayout(props: {
 
 async function LayoutContent({ children, lng }: { children: React.ReactNode; lng: string }) {
   return (
-    <AppProvider lng={(lng as Language) || fallbackLng}>
+    <>
       <Suspense fallback={<></>}>
         <SkipToContent lng={lng} />
       </Suspense>
       <CrowdfundingNavbar />
       <main id='main-content'>{children}</main>
-    </AppProvider>
+    </>
   );
 }

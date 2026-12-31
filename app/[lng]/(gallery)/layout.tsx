@@ -8,6 +8,7 @@ import { GA_MEASUREMENT_ID } from '@/lib/constants';
 import { getGallerySettings } from '@/lib/payload/queries/artwork';
 import GalleryNavbar from '@/components/art/layout/GalleryNavbar';
 import GalleryFooter from '@/components/art/layout/GalleryFooter';
+import { GalleryLoading } from '@/components/art/layout/GalleryLoading';
 import { MotionObserver } from '@/components/ui/motion/MotionObserver';
 
 const playfair = Playfair_Display({
@@ -50,13 +51,15 @@ export default async function GalleryLayout(props: {
       <body className='bg-art-charcoal text-art-text font-art-sans min-h-screen antialiased'>
         <MotionObserver />
         <AppProvider lng={lng}>
-          <Suspense>
-            <GalleryNavbar lng={lng} />
-          </Suspense>
-          <main id='main-content'>
-            <Suspense fallback={null}>{props.children}</Suspense>
-          </main>
-          <GalleryFooter lng={lng} settings={settings} />
+          <GalleryLoading>
+            <Suspense>
+              <GalleryNavbar lng={lng} />
+            </Suspense>
+            <main id='main-content'>
+              <Suspense fallback={null}>{props.children}</Suspense>
+            </main>
+            <GalleryFooter lng={lng} settings={settings} />
+          </GalleryLoading>
         </AppProvider>
 
         <Script

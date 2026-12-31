@@ -92,7 +92,7 @@
   --font-art-sans: var(--font-jakarta), 'Plus Jakarta Sans', system-ui, sans-serif;
 
   /* PageLoading: logo settles in, a light sweeps across it, the bar travels underneath */
-  --animate-logo-enter: logo-enter 0.6s ease-out both;
+  --animate-loading-screen-out: loading-screen-out 0.4s ease-in forwards;
   --animate-logo-shine: logo-shine 2.2s ease-in-out 0.4s infinite;
   --animate-loading-bar: loading-bar 1.4s ease-in-out infinite;
   /* Landing page (components/home) */
@@ -123,14 +123,10 @@
   --color-neutral-950: oklch(14.5% 0 0);
 }
 
-@keyframes logo-enter {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.97);
-  }
+@keyframes loading-screen-out {
   to {
-    opacity: 1;
-    transform: none;
+    opacity: 0;
+    visibility: hidden;
   }
 }
 

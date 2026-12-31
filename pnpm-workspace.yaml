@@ -6,3 +6,14 @@ allowBuilds:
   sharp: true
   playwright: true
 minimumReleaseAge: 2880
+# Patched versions of indirect dependencies whose parents still ask for a vulnerable
+# one. Remove a line once its parent (named here) requires the fixed version itself.
+# Not overridden on purpose: zod 3 in @payloadcms/plugin-mcp, whose schema conversion
+# does not support zod 4. It is only reachable by signed-in MCP users.
+overrides:
+  # Payload's plugin only uses its ErrorBoundary; share the app's Sentry version.
+  '@payloadcms/plugin-sentry>@sentry/nextjs': ^11.28.0
+  '@lexical/headless>happy-dom': ^21.0.4
+  'monaco-editor>dompurify': ^3.5.0
+  'exceljs>unzipper': ^0.12.5
+  'exceljs>uuid': ^11.1.1

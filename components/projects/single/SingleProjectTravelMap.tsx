@@ -255,12 +255,16 @@ const getStopState = (index: number, visibleLegCount: number, isFinished: boolea
   return index === visibleLegCount ? 'next' : 'upcoming';
 };
 
-/** Map pin for one stop: a gold house for the departure, numbered pins after it. */
-function StopPin({ index, state }: { index: number; state: StopState }) {
+/**
+ * Map pin for one stop: a gold house for the departure, numbered pins after it. The city is
+ * hidden text because Leaflet makes the pin a button, and screen readers name it by its content.
+ */
+function StopPin({ index, state, city }: { index: number; state: StopState; city: string }) {
   if (index === 0) {
     return (
       <span className='bg-gold text-ink flex size-8 items-center justify-center rounded-full shadow-md ring-3 ring-white'>
         <LuHouse className='size-4' />
+        <span className='sr-only'>{city}</span>
       </span>
     );
   }
@@ -272,6 +276,7 @@ function StopPin({ index, state }: { index: number; state: StopState }) {
       )}
     >
       {index}
+      <span className='sr-only'> {city}</span>
     </span>
   );
 }
@@ -506,7 +511,7 @@ function TravelRoute({
                 <MapMarker
                   key={stop.id ?? `${stop.city}-${index}`}
                   position={[stop.latitude as number, stop.longitude as number]}
-                  icon={<StopPin index={index} state={state} />}
+                  icon={<StopPin index={index} state={state} city={stop.city} />}
                   iconAnchor={index === 0 ? [16, 16] : [14, 14]}
                   zIndexOffset={index === 0 ? 500 : 0}
                 >

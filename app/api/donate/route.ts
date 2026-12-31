@@ -1,5 +1,5 @@
 import { SinglePaymentQuery } from '@/types/payment/easypay';
-import { checkEasyPaySetup } from '@/utils/payment/easypay';
+import { checkEasyPaySetup, easyPayFetch } from '@/utils/payment/easypay';
 import * as z from 'zod';
 import { v4 as uuidv4 } from 'uuid';
 import { getPayloadConfig } from '@/lib/payload/server';
@@ -18,7 +18,6 @@ export async function POST(request: Request) {
     return Response.json({}, { status: 429, headers: { 'Retry-After': String(retryAfter) } });
   }
 
-  const payload = await getPayloadConfig();
   try {
     checkEasyPaySetup();
 
@@ -27,13 +26,8 @@ export async function POST(request: Request) {
 
     const requestBody = prepareEasyPayRequestBody(body);
 
-    const response = await fetch(`${process.env.EASYPAY_API_URL}/single`, {
+    const response = await easyPayFetch('/single', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        AccountId: process.env.EASYPAY_ACCOUNT_ID!,
-        ApiKey: process.env.EASYPAY_API_KEY!,
-      },
       body: JSON.stringify(requestBody),
     });
 
@@ -49,22 +43,32 @@ export async function POST(request: Request) {
 
     const data = await response.json();
 
-    await payload.create({
-      collection: CONTRIBUTION_COLLECTION,
-      data: {
-        donor: requestBody.customer?.name,
-        contribution_type: 'BANK',
-        value: requestBody.value,
-        contribution_date: new Date().toISOString(),
-        is_confirmed: false,
-        easypay_id: requestBody.key,
-        transaction_key: requestBody.key,
-        payment_method: requestBody.method,
-        extra_info: {
-          ...data,
+    try {
+      const payload = await getPayloadConfig();
+      await payload.create({
+        collection: CONTRIBUTION_COLLECTION,
+        data: {
+          donor: requestBody.customer?.name,
+          contribution_type: 'BANK',
+          value: requestBody.value,
+          contribution_date: new Date().toISOString(),
+          is_confirmed: false,
+          easypay_id: requestBody.key,
+          transaction_key: requestBody.key,
+          payment_method: requestBody.method,
+          extra_info: {
+            ...data,
+          },
         },
-      },
-    });
+      });
+    } catch (dbError) {
+      // The payment exists at EasyPay at this point; failing the request would hide the
+      // Multibanco reference from the donor and invite them to pay twice. Record it
+      // loudly instead, as /api/subscription does.
+      Sentry.captureException(dbError, {
+        extra: { transactionKey: requestBody.key, stage: 'donation-contribution-create' },
+      });
+    }
 
     // Return the EasyPay response — the donation widget needs it (e.g. the
     // Multibanco entity/reference shown on the "done" step).

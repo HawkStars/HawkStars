@@ -10,7 +10,7 @@ import {
   LuUtensils,
 } from 'react-icons/lu';
 import type { StaticImageData } from 'next/image';
-import type { HawkStarsPaths } from '@/utils/paths';
+import { SITE_GET_URLS, type HawkStarsPaths } from '@/utils/paths';
 
 import pinhelAerial from '@/public/images/pinhel/foto1.jpeg';
 import pinhelSign from '@/public/images/pinhel/foto5.jpeg';
@@ -79,6 +79,29 @@ export const impactStats: ImpactStat[] = [
   { key: 'brigades', value: 23 },
   { key: 'institutions', value: 18 },
   { key: 'value', value: 24500, unit: { key: 'value', position: 'prefix' } },
+];
+
+/** 2Fast2Innovative group at IPN, Coimbra — already in the CMS media library. */
+export const recapImage =
+  'https://res.cloudinary.com/dnvf6ncmm/image/upload/v1/media/2fast2innovative-1.jpg';
+
+export const recapStats: { key: string; value: number; unit?: string }[] = [
+  { key: 'raised', value: 10819, unit: '€' },
+  { key: 'km', value: 6045, unit: 'km' },
+  { key: 'countries', value: 7 },
+  { key: 'entrepreneurs', value: 28 },
+];
+
+export const recapMoments: { key: string; path?: string }[] = [
+  { key: 'village', path: SITE_GET_URLS.global_village },
+  { key: 'conference' },
+  { key: 'gallery', path: SITE_GET_URLS.gallery },
+  { key: 'bridges', path: `${SITE_GET_URLS.projects}/bridges-of-inclusion` },
+  { key: 'president' },
+  { key: 'anniversary' },
+  { key: 'award' },
+  { key: 'innovative', path: `${SITE_GET_URLS.projects}/2fast2innovative` },
+  { key: 'licensing', path: SITE_GET_URLS.global_village },
 ];
 
 export const timelineKeys = ['eurohawk', 'festival', 'ukraine', 'foundation', 'future'] as const;

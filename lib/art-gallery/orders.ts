@@ -6,6 +6,7 @@ import { ART_ORDER_COLLECTION, ArtOrderStatus } from '@/payload/collections/ArtO
 import { createNotification } from '@/payload/utilities/collections/createNotification';
 import { ART_GALLERY_SETTINGS_SLUG } from '@/payload/globals/ArtGallerySettings/config';
 import { SinglePaymentMethod } from '@/types/payment/easypay';
+import { withLock } from '@/lib/keyedLock';
 import { EasyPayPaymentStatus, getSinglePayment } from './easypay';
 import { sendGalleryEmail } from './email';
 
@@ -120,16 +121,31 @@ async function markOrderPaid(payload: BasePayload, order: ArtOrder, paidAt: Date
   if (!claimed) return;
 
   const artworkId = relationId(order.artwork);
-  const artwork = await payload.findByID({ collection: 'artworks', id: artworkId, depth: 0 });
-  const remaining = Math.max(0, (artwork.available_quantity ?? artwork.edition_size ?? 1) - 1);
-  // One copy fewer; the artwork's `syncEditions` hook marks it sold out at 0.
-  await payload.update({
-    collection: 'artworks',
-    id: artworkId,
-    data: { available_quantity: remaining },
-  });
+  // Locked: two orders for the same artwork paid at once must take two copies.
+  const { artwork, remaining, oversold, stockSaved } = await withLock(
+    `artwork:${artworkId}`,
+    async () => {
+      const current = await payload.findByID({ collection: 'artworks', id: artworkId, depth: 0 });
+      const available = current.available_quantity ?? current.edition_size ?? 1;
+      const left = Math.max(0, available - 1);
+      // One copy fewer; the artwork's `syncEditions` hook marks it sold out at 0.
+      // The order is already marked paid, so a retry would skip this step: when it fails
+      // (e.g. the artwork no longer passes validation), carry on and ask staff to do it.
+      const stockSaved = await payload
+        .update({ collection: 'artworks', id: artworkId, data: { available_quantity: left } })
+        .then(() => true)
+        .catch((error) => {
+          Sentry.captureException(error);
+          return false;
+        });
+      return { artwork: current, remaining: left, oversold: available < 1, stockSaved };
+    }
+  );
 
-  const late = order.status !== 'pending' ? ` (paid after the order was ${order.status})` : '';
+  const late =
+    (order.status !== 'pending' ? ` (paid after the order was ${order.status})` : '') +
+    (oversold ? ' — NO COPIES LEFT: contact the buyer to refund or replace it' : '') +
+    (stockSaved ? '' : ` — STOCK NOT UPDATED: set the remaining copies to ${remaining} by hand`);
   await createNotification(payload, {
     collection: 'art_orders',
     situation: 'update',
@@ -137,7 +153,7 @@ async function markOrderPaid(payload: BasePayload, order: ArtOrder, paidAt: Date
     message: `Payment received for order ${order.reference} — €${order.total}${late}.`,
     docId: order.id,
   });
-  await sendPaidEmails(payload, order, artwork, remaining);
+  await sendPaidEmails(payload, order, artwork, { remaining, oversold });
 }
 
 async function closeOrder(payload: BasePayload, order: ArtOrder, status: 'failed' | 'expired') {
@@ -155,26 +171,63 @@ async function closeOrder(payload: BasePayload, order: ArtOrder, status: 'failed
   });
 }
 
+type SyncOptions = {
+  force?: boolean;
+  now?: Date;
+  /**
+   * The payment id a notification mentions. Only used for an order that has none
+   * saved (the save failed after EasyPay created the payment), and only once
+   * EasyPay confirms that payment carries this order's key and amount.
+   */
+  notifiedPaymentId?: string;
+  /** Throw when EasyPay can't be reached, so the webhook asks for a retry. */
+  throwOnError?: boolean;
+};
+
+/** The order's payment as EasyPay has it, or null when it has none. */
+async function fetchOrderPayment(
+  payload: BasePayload,
+  order: ArtOrder,
+  notifiedPaymentId?: string
+) {
+  if (order.easypay_id) return getSinglePayment(order.easypay_id);
+  if (!notifiedPaymentId) return null;
+
+  const payment = await getSinglePayment(notifiedPaymentId);
+  const isThisOrder =
+    payment.key === order.transaction_key && Math.abs(Number(payment.value) - order.total) < 0.01;
+  if (!isThisOrder) {
+    Sentry.captureMessage(`EasyPay payment does not match order ${order.reference}`, 'warning');
+    return null;
+  }
+  await ordersModel(payload).updateOne({ _id: order.id }, { $set: { easypay_id: payment.id } });
+  return payment;
+}
+
 /**
- * Brings a pending order in line with EasyPay: asks for the payment's real
- * status (never trusting a notification's payload or the browser) and marks
- * the order paid, failed, or — once its reservation is over — expired.
- * Safe to call repeatedly and concurrently. Returns the up-to-date order.
+ * Brings an order in line with EasyPay: asks for the payment's real status
+ * (never trusting a notification's payload or the browser) and marks the order
+ * paid, failed, or — once its reservation is over — expired. An order that is
+ * already failed, expired or cancelled can still turn paid: the money may
+ * arrive late. Safe to call repeatedly and concurrently. Returns the
+ * up-to-date order.
  */
 export async function syncArtOrder(
   payload: BasePayload,
   order: ArtOrder,
-  { force = false, now = new Date() }: { force?: boolean; now?: Date } = {}
+  { force = false, now = new Date(), notifiedPaymentId, throwOnError = false }: SyncOptions = {}
 ): Promise<ArtOrder> {
-  if (order.status !== 'pending') return order;
+  // `paid_at` without the paid status means staff changed it afterwards (e.g. a refund):
+  // EasyPay may still report the original payment, so leave their decision alone.
+  if (order.status === 'paid' || order.paid_at) return order;
 
   const lastChecked = order.last_checked_at ? new Date(order.last_checked_at).getTime() : 0;
   if (!force && now.getTime() - lastChecked < SYNC_THROTTLE_MS) return order;
   await ordersModel(payload).updateOne({ _id: order.id }, { $set: { last_checked_at: now } });
 
   try {
-    if (order.easypay_id) {
-      const payment = await getSinglePayment(order.easypay_id);
+    const payment = await fetchOrderPayment(payload, order, notifiedPaymentId);
+    if (payment) {
       const outcome = orderOutcome(payment.payment_status);
       if (outcome === 'paid') {
         await markOrderPaid(payload, order, payment.paid_at ? new Date(payment.paid_at) : now);
@@ -184,6 +237,7 @@ export async function syncArtOrder(
     }
   } catch (error) {
     // EasyPay unreachable: leave the order as is — the next check retries.
+    if (throwOnError) throw error;
     Sentry.captureException(error);
     return order;
   }
@@ -206,8 +260,13 @@ export async function syncArtOrder(
  * EasyPay webhook entry point: returns `false` when the transaction key is not
  * an artwork order (so the webhook treats it as a donation). The notification
  * only tells us *which* order to re-check — its content is not trusted.
+ * Throws when the check couldn't be made, so EasyPay sends it again.
  */
-export async function handleArtOrderNotification(payload: BasePayload, transactionKey: string) {
+export async function handleArtOrderNotification(
+  payload: BasePayload,
+  transactionKey: string,
+  notifiedPaymentId?: string
+) {
   const { docs } = await payload.find({
     collection: ART_ORDER_COLLECTION,
     where: { transaction_key: { equals: transactionKey } },
@@ -217,7 +276,7 @@ export async function handleArtOrderNotification(payload: BasePayload, transacti
   const order = docs[0];
   if (!order) return false;
 
-  await syncArtOrder(payload, order, { force: true });
+  await syncArtOrder(payload, order, { force: true, notifiedPaymentId, throwOnError: true });
   return true;
 }
 
@@ -300,7 +359,7 @@ async function sendPaidEmails(
   payload: BasePayload,
   order: ArtOrder,
   artwork: Artwork,
-  remaining: number
+  { remaining, oversold }: { remaining: number; oversold: boolean }
 ) {
   // Read through the given Payload instance (not the site queries), so this
   // also works from the scheduled job outside Next.
@@ -317,9 +376,11 @@ async function sendPaidEmails(
       `Olá ${order.buyer.name},`,
       '',
       `Recebemos o pagamento de € ${order.total} da encomenda ${order.reference} (${artwork.title}). Obrigado!`,
-      order.delivery === 'pickup'
-        ? 'Vamos contactá-lo para combinar a recolha na morada do artista.'
-        : 'Vamos enviar-lhe a cotação dos portes de envio para concluir a entrega.',
+      oversold
+        ? 'O pagamento chegou depois de terminada a reserva e a obra já não está disponível. Vamos contactá-lo para resolver a situação.'
+        : order.delivery === 'pickup'
+          ? 'Vamos contactá-lo para combinar a recolha na morada do artista.'
+          : 'Vamos enviar-lhe a cotação dos portes de envio para concluir a entrega.',
       '',
       'Galeria de Arte Impacto Social — Hawk Stars NGO',
     ].join('\n'),
@@ -328,8 +389,11 @@ async function sendPaidEmails(
   await sendGalleryEmail(payload, {
     to: contact_email,
     replyTo: order.buyer.email,
-    subject: `PAGA: encomenda ${order.reference} — ${artwork.title}`,
+    subject: `${oversold ? 'SEM STOCK — ' : ''}PAGA: encomenda ${order.reference} — ${artwork.title}`,
     text: [
+      ...(oversold
+        ? ['ATENÇÃO: já não há exemplares. É preciso contactar o comprador e devolver o valor.', '']
+        : []),
       `Pagamento de € ${order.total} confirmado pela EasyPay.`,
       `Obra: ${artwork.title} (${artwork.reference}) — exemplares restantes: ${remaining}`,
       `Comprador: ${order.buyer.name} <${order.buyer.email}>`,

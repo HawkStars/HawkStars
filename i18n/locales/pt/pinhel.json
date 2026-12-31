@@ -68,12 +68,13 @@
     "title": "Pinhel, a cidade falcão",
     "text": "Pinhel é um espelho claro dos desafios da região: baixa densidade, envelhecimento e uma economia muito local. Mas é também um concelho com empresas de referência e um potencial cultural, histórico e paisagístico por explorar.",
     "stats": {
-      "population": "habitantes (2023)",
+      "population": "habitantes (2025)",
       "density": "habitantes por km²",
       "elderly": "da população com 65+ anos",
       "companies": "empresas (2022)",
       "wage": "ganho médio mensal (2021)",
-      "beds": "camas turísticas (2023)"
+      "beds": "camas turísticas (2024)",
+      "overnightStays": "dormidas turísticas por ano (2024)"
     },
     "potential_title": "Onde está o potencial",
     "potential_text": "Empresas como a Comunilog (formação), a Five Bioenergy (biogás), a SPIP/Fly (mecânica de precisão para aeronáutica) e a EuroAmêndoa (frutos secos) mostram que é possível crescer a partir daqui. O turismo rural pode atrair projetos digitais, ideias jovens e comunidades de nómadas digitais."
@@ -82,5 +83,5 @@
     "title": "Vê como vai ser o Global Village",
     "description": "Explora em 3D o edifício que vai acolher formação, coworking, incubação, gaming e cultura no centro de Pinhel."
   },
-  "sources": "Fontes: INE — Estatísticas Regionais, Educação e Empresas (2023); Censos 2021; CCDR-C (2023); Gabinete de Estratégia e Estudos; Turismo de Portugal. Análise da equipa Hawk Stars."
+  "sources": "Fontes: INE — Estatísticas Regionais, Educação e Empresas (2023); Censos 2021; CCDR-C (2023); Gabinete de Estratégia e Estudos; Turismo de Portugal; PORDATA (2024, 2025). Análise da equipa Hawk Stars."
 }

@@ -14,7 +14,14 @@ const payloadClientQuery = async <T>(props: PayloadClientProps<T>): Promise<T> =
   try {
     const response = await fetch(`${url}${query}`, { method, signal: controller?.signal });
 
-    if (!response.ok) return fallback as T;
+    if (!response.ok) {
+      // The page just shows nothing, so without this a closed or broken endpoint is invisible.
+      Sentry.captureMessage(`Payload API responded ${response.status}: ${url}`, {
+        level: 'error',
+        extra: { query },
+      });
+      return fallback as T;
+    }
     const data = await response.json();
 
     if (singleValue) {

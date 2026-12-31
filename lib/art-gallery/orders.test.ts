@@ -12,14 +12,16 @@ vi.mock('./email', () => ({ sendGalleryEmail: mockSendEmail }));
 vi.mock('@/payload/utilities/collections/createNotification', () => ({
   createNotification: vi.fn(),
 }));
-vi.mock('@sentry/nextjs', () => ({ captureException: vi.fn() }));
+vi.mock('@sentry/nextjs', () => ({ captureException: vi.fn(), captureMessage: vi.fn() }));
 vi.mock('@/payload/globals/ArtGallerySettings/config', () => ({
   ART_GALLERY_SETTINGS_SLUG: 'artGallerySettings',
 }));
 vi.mock('@/payload/collections/ArtOrder', () => ({ ART_ORDER_COLLECTION: 'art_orders' }));
 
+import { createNotification } from '@/payload/utilities/collections/createNotification';
 import {
   freeCopies,
+  handleArtOrderNotification,
   orderOutcome,
   reservationEnd,
   sendOrderCreatedEmails,
@@ -62,6 +64,7 @@ function fakePayload(order: Partial<ArtOrder>, artwork: Partial<Artwork>) {
       Object.assign(artworks[id], data);
       return artworks[id];
     }),
+    find: vi.fn(async () => ({ docs: structuredClone(Object.values(orders)) })),
     findGlobal: vi.fn(async () => ({ contact_email: 'gallery@example.com' })),
   };
 
@@ -181,6 +184,110 @@ describe('syncArtOrder', () => {
     await syncArtOrder(payload, orders['order-1'], { now: NOW });
 
     expect(mockGetSinglePayment).not.toHaveBeenCalled();
+  });
+});
+
+describe('late payments', () => {
+  beforeEach(() => {
+    mockGetSinglePayment.mockReset();
+    mockSendEmail.mockReset();
+  });
+
+  it.each(['expired', 'cancelled', 'failed'] as const)(
+    'records a payment that arrives after the order was %s',
+    async (status) => {
+      const { payload, orders, artworks } = fakePayload(baseOrder({ status }), { ...baseArtwork });
+      mockGetSinglePayment.mockResolvedValue({ id: 'ep-1', payment_status: 'paid' });
+
+      const result = await syncArtOrder(payload, orders['order-1'], { force: true, now: NOW });
+
+      expect(result.status).toBe('paid');
+      expect(artworks['art-1'].available_quantity).toBe(4);
+    }
+  );
+
+  it('warns the gallery and the buyer when the copy was already sold', async () => {
+    const { payload, orders } = fakePayload(baseOrder({ status: 'expired' }), {
+      ...baseArtwork,
+      available_quantity: 0,
+    });
+    mockGetSinglePayment.mockResolvedValue({ id: 'ep-1', payment_status: 'paid' });
+
+    await syncArtOrder(payload, orders['order-1'], { force: true, now: NOW });
+
+    const [toBuyer, toGallery] = mockSendEmail.mock.calls.map(([, email]) => email);
+    expect(toBuyer.text).toContain('já não está disponível');
+    expect(toGallery.subject).toContain('SEM STOCK');
+  });
+
+  it('still records the payment and emails when the stock cannot be saved', async () => {
+    const { payload, orders } = fakePayload(baseOrder(), { ...baseArtwork });
+    vi.mocked(payload.update).mockRejectedValueOnce(new Error('ValidationError'));
+    mockGetSinglePayment.mockResolvedValue({ id: 'ep-1', payment_status: 'paid' });
+
+    const result = await syncArtOrder(payload, orders['order-1'], { force: true, now: NOW });
+
+    expect(result.status).toBe('paid');
+    expect(mockSendEmail).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(createNotification).mock.lastCall?.[1].message).toContain('STOCK NOT UPDATED');
+  });
+
+  it('leaves an order that staff cancelled after it was paid', async () => {
+    const refunded = baseOrder({ status: 'cancelled', paid_at: NOW.toISOString() });
+    const { payload, orders } = fakePayload(refunded, { ...baseArtwork });
+
+    const result = await syncArtOrder(payload, orders['order-1'], { force: true, now: NOW });
+
+    expect(result.status).toBe('cancelled');
+    expect(mockGetSinglePayment).not.toHaveBeenCalled();
+  });
+
+  describe('when the payment id was never saved', () => {
+    const unsaved = () =>
+      baseOrder({ status: 'cancelled', easypay_id: undefined, transaction_key: 'key-1' });
+
+    it('finds the payment through the notification', async () => {
+      const { payload, orders } = fakePayload(unsaved(), { ...baseArtwork });
+      const payment = { id: 'ep-9', key: 'key-1', value: 123, payment_status: 'paid' };
+      mockGetSinglePayment.mockResolvedValue(payment);
+
+      await handleArtOrderNotification(payload, 'key-1', 'ep-9');
+
+      expect(orders['order-1']).toMatchObject({ status: 'paid', easypay_id: 'ep-9' });
+    });
+
+    it.each([
+      { key: 'other', value: 123 },
+      { key: 'key-1', value: 1 },
+    ])('refuses a payment that is not for this order (%o)', async (mismatch) => {
+      const { payload, orders } = fakePayload(unsaved(), { ...baseArtwork });
+      mockGetSinglePayment.mockResolvedValue({ id: 'ep-9', payment_status: 'paid', ...mismatch });
+
+      await handleArtOrderNotification(payload, 'key-1', 'ep-9');
+
+      expect(orders['order-1'].status).toBe('cancelled');
+    });
+  });
+
+  it('fails the notification when EasyPay cannot be reached, so it is sent again', async () => {
+    const { payload } = fakePayload(baseOrder({ status: 'expired' }), { ...baseArtwork });
+    mockGetSinglePayment.mockRejectedValue(new Error('timeout'));
+
+    await expect(handleArtOrderNotification(payload, 'key-1')).rejects.toThrow('timeout');
+  });
+
+  it('takes two copies when two orders for the same artwork are paid at once', async () => {
+    const { payload, orders, artworks } = fakePayload(baseOrder(), { ...baseArtwork });
+    orders['order-2'] = baseOrder({ id: 'order-2', easypay_id: 'ep-2' }) as ArtOrder;
+    mockGetSinglePayment.mockResolvedValue({ id: 'ep', payment_status: 'paid' });
+
+    await Promise.all(
+      ['order-1', 'order-2'].map((id) =>
+        syncArtOrder(payload, structuredClone(orders[id]), { force: true, now: NOW })
+      )
+    );
+
+    expect(artworks['art-1'].available_quantity).toBe(3);
   });
 });
 
