@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 const meta = {
@@ -24,12 +26,7 @@ export const WithInput: Story = {
   render: () => (
     <div className='flex w-72 flex-col gap-2'>
       <Label htmlFor='email'>Email</Label>
-      <input
-        id='email'
-        type='email'
-        placeholder='you@example.com'
-        className='border-input h-9 w-full rounded-md border px-3 text-sm'
-      />
+      <Input id='email' type='email' placeholder='you@example.com' />
     </div>
   ),
 };
@@ -37,7 +34,7 @@ export const WithInput: Story = {
 export const WithCheckbox: Story = {
   render: () => (
     <div className='flex items-center gap-2'>
-      <input type='checkbox' id='newsletter' />
+      <Checkbox id='newsletter' />
       <Label htmlFor='newsletter'>Subscribe to the newsletter</Label>
     </div>
   ),
@@ -46,7 +43,7 @@ export const WithCheckbox: Story = {
 export const Disabled: Story = {
   render: () => (
     <div className='flex items-center gap-2'>
-      <input type='checkbox' id='disabled-field' disabled className='peer' />
+      <Checkbox id='disabled-field' disabled className='peer' />
       <Label htmlFor='disabled-field'>Disabled option</Label>
     </div>
   ),

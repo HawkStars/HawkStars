@@ -56,11 +56,14 @@ import { MapLocationBlock } from './MapLocationBlock/config';
 import { StatsBlock } from './StatsBlock/config';
 import { UpcomingHawkEventBlock } from './UpcomingHawkEventBlock/config';
 import { StepsConfigBlock } from './StepsBlock/config';
+import { HeroSlideshowBlock } from './HeroSlideshowBlock/config';
+import { BentoGridBlock } from './BentoGridBlock/config';
 
 const DefaultBlocks = [
   // Hero & Layout
   Hero,
   HeroWithBackgroundImage,
+  HeroSlideshowBlock,
   CTABannerBlock,
   CrowdfundingImageBannerBlock,
   GlobalVillageBannerBlock,
@@ -77,6 +80,7 @@ const DefaultBlocks = [
   TitleDescriptionBlock,
   WhyHereWhyNowBlock,
   ValuesGridBlock,
+  BentoGridBlock,
   LongDocumentBlock,
   GrowthVisionBlock,
   GlobalVillageAboutSectionBlock,

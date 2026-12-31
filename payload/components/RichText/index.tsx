@@ -30,6 +30,7 @@ import Paragraph from '../utils/paragraph';
 import MultiRowImage from '@/payload/blocks/MultiRowImage/Component';
 import { TitleDescriptionBlock } from '@/payload/blocks/TitleDescriptionBlock/Component';
 import { NodeTypes } from './config';
+import BentoGridBlock from '@/payload/blocks/BentoGridBlock/Component';
 import Heading from '../utils/heading';
 import { StatsBlock } from '@/payload/blocks/StatsBlock/Component';
 import { AccordionBlock } from '@/payload/blocks/AccordionBlock/Component';
@@ -126,6 +127,9 @@ const DonationWidgetBlock = dynamic(() =>
 const FAQBlock = dynamic(() =>
   import('@/payload/blocks/FAQBlock/Component').then((m) => m.FAQBlock)
 );
+const HeroSlideshowBlock = dynamic(() =>
+  import('@/payload/blocks/HeroSlideshowBlock/Component').then((m) => m.HeroSlideshowBlock)
+);
 const ImageComparisonSliderBlock = dynamic(() =>
   import('@/payload/blocks/ImageComparisonSliderBlock/Component').then(
     (m) => m.ImageComparisonSliderBlock
@@ -161,12 +165,14 @@ const getBlockComponents = (): Record<string, ComponentType<any>> => ({
   cta: CallToActionBlock,
   hero: HeroBlock,
   heroWithBackgroundImage: HeroWithBackgroundImageBlock,
+  heroSlideshowBlock: HeroSlideshowBlock,
   contentWithImage: ContentWithImageBlock,
   videoBlock: VideoBlock,
   testimonialBlock: TestimonialBlock,
   globalVillageAboutSection: GlobalVillageAboutSectionBlockComponent,
   multiRowImage: MultiRowImage,
   titleDescriptionBlock: TitleDescriptionBlock,
+  bentoGrid: BentoGridBlock,
   statsBlock: StatsBlock,
   accordion: AccordionBlock,
   simpleGallery: SimpleGallery,
