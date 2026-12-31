@@ -1,8 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
@@ -35,7 +33,7 @@ export const Default: Story = {
   ),
 };
 
-export const WithCards: Story = {
+export const WithForms: Story = {
   render: () => (
     <Tabs defaultValue='account' className='w-96'>
       <TabsList>
@@ -43,32 +41,26 @@ export const WithCards: Story = {
         <TabsTrigger value='password'>Password</TabsTrigger>
       </TabsList>
       <TabsContent value='account'>
-        <Card>
-          <CardHeader>
-            <CardTitle>Account</CardTitle>
-          </CardHeader>
-          <CardContent className='flex flex-col gap-2'>
-            <Label htmlFor='name'>Name</Label>
-            <Input id='name' defaultValue='HawkStars' />
-          </CardContent>
-          <CardFooter>
-            <Button>Save changes</Button>
-          </CardFooter>
-        </Card>
+        <div className='flex flex-col items-start gap-2 rounded-xl border p-6'>
+          <Label htmlFor='name'>Name</Label>
+          <input
+            id='name'
+            defaultValue='HawkStars'
+            className='border-input h-9 w-full rounded-md border px-3 text-sm'
+          />
+          <Button>Save changes</Button>
+        </div>
       </TabsContent>
       <TabsContent value='password'>
-        <Card>
-          <CardHeader>
-            <CardTitle>Password</CardTitle>
-          </CardHeader>
-          <CardContent className='flex flex-col gap-2'>
-            <Label htmlFor='current'>Current password</Label>
-            <Input id='current' type='password' />
-          </CardContent>
-          <CardFooter>
-            <Button>Update password</Button>
-          </CardFooter>
-        </Card>
+        <div className='flex flex-col items-start gap-2 rounded-xl border p-6'>
+          <Label htmlFor='current'>Current password</Label>
+          <input
+            id='current'
+            type='password'
+            className='border-input h-9 w-full rounded-md border px-3 text-sm'
+          />
+          <Button>Update password</Button>
+        </div>
       </TabsContent>
     </Tabs>
   ),

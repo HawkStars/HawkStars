@@ -5,9 +5,8 @@ import { LuSearch } from 'react-icons/lu';
 import Input, { InputProps } from '@/components/utils/Input/Input';
 
 // This is the form-facing field used across the site's forms (contribute,
-// members-corner) -- distinct from the raw `components/ui/input` primitive
-// documented under "Design System/Input". It always wraps a label, optional
-// hint/error text, and renders as a controlled input.
+// members-corner). It always wraps a label, optional hint/error text, and renders
+// as a controlled input.
 const meta = {
   title: 'Design System/Input Field',
   component: Input,

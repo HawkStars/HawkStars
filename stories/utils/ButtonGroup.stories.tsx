@@ -3,7 +3,6 @@ import { LuBold, LuItalic, LuUnderline } from 'react-icons/lu';
 
 import { Button } from '@/components/ui/button';
 import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from '@/components/ui/button-group';
-import { Input } from '@/components/ui/input';
 
 const meta = {
   title: 'Design System/Button Group',
@@ -76,7 +75,11 @@ export const WithText: Story = {
   render: (args) => (
     <ButtonGroup {...args}>
       <ButtonGroupText>https://</ButtonGroupText>
-      <Input placeholder='hawkstars.org' />
+      <input
+        aria-label='Domain'
+        placeholder='hawkstars.org'
+        className='border-input h-9 border px-3 text-sm'
+      />
       <Button variant='outline'>Go</Button>
     </ButtonGroup>
   ),

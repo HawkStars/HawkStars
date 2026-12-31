@@ -7,7 +7,6 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel';
-import { Card, CardContent } from '@/components/ui/card';
 
 const meta = {
   title: 'Design System/Carousel',
@@ -30,11 +29,9 @@ type Story = StoryObj<typeof meta>;
 const Slides = ({ basis }: { basis?: string }) =>
   Array.from({ length: 5 }).map((_, index) => (
     <CarouselItem key={index} className={basis}>
-      <Card>
-        <CardContent className='flex aspect-square items-center justify-center p-6'>
-          <span className='text-3xl font-semibold'>{index + 1}</span>
-        </CardContent>
-      </Card>
+      <div className='flex aspect-square items-center justify-center rounded-xl border p-6'>
+        <span className='text-3xl font-semibold'>{index + 1}</span>
+      </div>
     </CarouselItem>
   ));
 

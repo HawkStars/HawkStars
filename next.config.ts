@@ -94,8 +94,6 @@ const nextConfig = {
     ],
     qualities: [50, 75, 80, 90],
     deviceSizes: [320, 640, 1200, 2048],
-    // loader: 'custom',
-    // loaderFile: './payload/components/Media/ImageMedia/cloudinaryLoader.ts',
   },
   experimental: {
     // Rewrites named barrel imports (`import { LuX } from 'react-icons/lu'`) into deep
