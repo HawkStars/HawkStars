@@ -16,14 +16,39 @@ import PT_Metadata from '../i18n/locales/pt/metadata.json';
 import EN_Metadata from '../i18n/locales/en/metadata.json';
 import assert from 'assert';
 import { ImageType, Media } from '@/payload-types';
-import { createOGImageUrl } from '@/lib/image';
+import { createOGImageUrl, type CustomImageProps } from '@/lib/image';
 
 const readMetadataLanguageFile = (lng: Language) => {
   const file = lng == 'pt' ? PT_Metadata : EN_Metadata;
   return file ?? undefined;
 };
 
-type MetadataImageType = ImageType | Media | string | null;
+type MetadataImageType = ImageType | Media | CustomImageProps | string | null;
+
+const pageImage = (name: string): CustomImageProps => ({
+  url: `${BASE_URL}/images/og/${name}.jpg`,
+  width: OG_IMAGE_WIDTH,
+  height: OG_IMAGE_HEIGHT,
+});
+
+/** Share photos for static pages (1200 × 630). Pages not listed use the logo card. */
+const PAGE_IMAGES: Partial<Record<HawkStarsPaths, CustomImageProps>> = {
+  contribute: pageImage('global-village'),
+  crowdfunding: pageImage('global-village'),
+  global_village: pageImage('global-village'),
+  supporters_wall: pageImage('global-village'),
+  sede3d: pageImage('global-village'),
+  erasmus: pageImage('erasmus'),
+  erasmus_archive: pageImage('erasmus'),
+  erasmus_join: pageImage('erasmus'),
+  erasmus_key_action: pageImage('erasmus'),
+  how_to_help_us: pageImage('erasmus'),
+  projects: pageImage('erasmus'),
+  projects_archive: pageImage('erasmus'),
+  gaming: pageImage('gaming'),
+  history: pageImage('history'),
+  pinhel: pageImage('pinhel'),
+};
 
 type MetadataProps = {
   title?: string | null;
@@ -76,7 +101,7 @@ const getMetadataPageInfo = (
 
   const metadataPageInfo = JSONFile[page];
   const url = SITE_GET_URLS[page] || SITE_GET_URLS[defaultPath];
-  return transformToMetadataObject(metadataPageInfo, lng, url, undefined, pageNumber);
+  return transformToMetadataObject(metadataPageInfo, lng, url, PAGE_IMAGES[page], pageNumber);
 };
 
 const transformToMetadataObject = (

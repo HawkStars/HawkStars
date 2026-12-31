@@ -1,3 +1,4 @@
+import { formatSlug } from '@/payload/hooks/formatSlug';
 import type { Field } from 'payload';
 import { ART_CATEGORIES } from './categories';
 import { DIMENSION_TYPES } from '@/lib/art-gallery/dimensions';
@@ -29,14 +30,7 @@ const ArtCollectionFields: Field[] = [
         pt: 'Preenchido automaticamente a partir do título. Edite se quiser um URL diferente.',
       },
     },
-    hooks: {
-      beforeChange: [
-        ({ value, data }) => {
-          if (value) return value;
-          return data?.title?.replace(/\s+/g, '-').toLowerCase();
-        },
-      ],
-    },
+    hooks: { beforeValidate: [formatSlug('title')] },
   },
   {
     name: 'reference',

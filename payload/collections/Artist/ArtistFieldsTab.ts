@@ -1,3 +1,4 @@
+import { formatSlug } from '@/payload/hooks/formatSlug';
 import { Tab } from 'payload';
 import { profileLinksField } from './profileLinksField';
 
@@ -24,6 +25,7 @@ const ArtistFieldsTab: Tab = {
       label: 'Slug',
       unique: true,
       required: true,
+      hooks: { beforeValidate: [formatSlug('name')] },
     },
     { type: 'text', name: 'location', label: { en: 'Location', pt: 'Localização' } },
     {

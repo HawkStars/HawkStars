@@ -1,9 +1,9 @@
+import { formatSlug } from '@/payload/hooks/formatSlug';
 import type { CollectionConfig } from 'payload';
 import { notifyPageChange, revalidateDelete, revalidatePage } from './hooks';
 
 import { DefaultBlocks } from '@/payload/blocks';
 import { GROUP_LABELS } from '@/payload/constants';
-import transformSlug from '@/payload/utilities/transformSlug';
 import { authenticated } from '@/payload/access/authenticated';
 import { authenticatedAdmin } from '@/payload/access/authenticatedAdmin';
 import { authenticatedOrPublished } from '@/payload/access/authenticatedOrPublished';
@@ -153,17 +153,7 @@ export const Pages: CollectionConfig<'pages'> = {
           pt: 'O slug de URL para a página, ex: "sobre" para www.hawkstars.com/sobre',
         },
       },
-      hooks: {
-        beforeChange: [
-          ({ data }) => {
-            const slug = data?.slug;
-            if (!slug) return '';
-
-            const transformedSlug = transformSlug(data.slug);
-            return transformedSlug;
-          },
-        ],
-      },
+      hooks: { beforeValidate: [formatSlug('title')] },
     },
   ],
   hooks: {

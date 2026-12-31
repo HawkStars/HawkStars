@@ -8,6 +8,7 @@ import * as migration_20260925_120000_structured_dimensions from './20260925_120
 import * as migration_20261105_120000_localize_link_labels from './20261105_120000_localize_link_labels';
 import * as migration_20261111_120000_drop_image_showcase_grid_columns from './20261111_120000_drop_image_showcase_grid_columns';
 import * as migration_20261202_120000_copy_village_story from './20261202_120000_copy_village_story';
+import * as migration_20261231_120000_clean_slugs from './20261231_120000_clean_slugs';
 
 // Payload runs these in array order, so this list must stay chronological by
 // the migration name's timestamp — it previously ran 152949 before 000000 on
@@ -62,5 +63,10 @@ export const migrations = [
     up: migration_20261202_120000_copy_village_story.up,
     down: migration_20261202_120000_copy_village_story.down,
     name: '20261202_120000_copy_village_story',
+  },
+  {
+    up: migration_20261231_120000_clean_slugs.up,
+    down: migration_20261231_120000_clean_slugs.down,
+    name: '20261231_120000_clean_slugs',
   },
 ];

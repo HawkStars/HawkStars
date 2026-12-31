@@ -1,3 +1,4 @@
+import { formatSlug } from '@/payload/hooks/formatSlug';
 import { Tab } from 'payload';
 import { profileLinksField } from '../Artist/profileLinksField';
 
@@ -24,6 +25,7 @@ const CuratorFieldsTab: Tab = {
       label: 'Slug',
       unique: true,
       required: true,
+      hooks: { beforeValidate: [formatSlug('name')] },
     },
     {
       type: 'text',

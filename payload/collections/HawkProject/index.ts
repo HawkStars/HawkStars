@@ -1,3 +1,4 @@
+import { formatSlug } from '@/payload/hooks/formatSlug';
 import type { CollectionConfig } from 'payload';
 import { authenticatedAdmin } from '../../access/authenticatedAdmin';
 import { authenticatedOrPublished } from '../../access/authenticatedOrPublished';
@@ -9,7 +10,6 @@ import { getServerSideURL } from '@/payload/utilities/getURL';
 import HawkProjectDisseminationFields from './HawkProjectDisseminationFields';
 import { GROUP_LABELS } from '@/payload/constants';
 import HawkStarsProjectInformation from './HawkStarsProjectInformation';
-import transformSlug from '@/payload/utilities/transformSlug';
 import { notifyProjectChange, notifyProjectDelete } from './hooks';
 import { HawkProjectDiscoverEuFields } from './HawkProjectDiscoverEuFields';
 import { createRevalidateHooks } from '@/payload/utilities/revalidateCollection';
@@ -96,17 +96,7 @@ export const HawkProject: CollectionConfig = {
         },
         position: 'sidebar',
       },
-      hooks: {
-        beforeChange: [
-          ({ data }) => {
-            const slug = data?.slug;
-            if (!slug) return '';
-
-            const transformedSlug = transformSlug(data.slug);
-            return transformedSlug;
-          },
-        ],
-      },
+      hooks: { beforeValidate: [formatSlug('heading')] },
     },
     {
       name: 'actionType',

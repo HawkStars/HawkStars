@@ -5,6 +5,7 @@ import type {
   GenerateURL,
 } from '@payloadcms/plugin-seo/types';
 import { fallbackLng } from '@/i18n/settings';
+import { metaDescription } from '@/lib/richText';
 import { BASE_URL, SITE_NAME } from '@/lib/constants';
 import { SITE_GET_URLS, transformUrl } from '@/utils/paths';
 
@@ -35,9 +36,16 @@ const asText = (value: unknown) => (typeof value === 'string' ? value.trim() : '
 export const generateSeoTitle: GenerateTitle = ({ doc }) =>
   asText(doc?.title) || asText(doc?.heading) || asText(doc?.name) || SITE_NAME;
 
-/** Empty when the document has no plain-text summary, so the editor sees it is missing. */
+/** Empty when the document has no text to summarise, so the editor sees it is missing. */
 export const generateSeoDescription: GenerateDescription = ({ doc }) =>
-  asText(doc?.description) || asText(doc?.subheading) || asText(doc?.details?.text);
+  metaDescription(
+    null,
+    doc?.description,
+    doc?.subheading,
+    doc?.lead,
+    doc?.details?.text,
+    doc?.synopsis
+  ) ?? '';
 
 /** An upload field holds the media itself; an `ImageType` group holds it under `image`. */
 export const generateSeoImage: GenerateImage = ({ doc }) => {

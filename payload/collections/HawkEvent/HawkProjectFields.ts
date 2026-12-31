@@ -1,3 +1,4 @@
+import { formatSlug } from '@/payload/hooks/formatSlug';
 import { PayloadImageField } from '@/payload/fields/ImageType';
 import { MultiImageField } from '@/payload/fields/MultiImage';
 import { Tab } from 'payload';
@@ -111,11 +112,13 @@ const HawkEventDetails: Tab = {
       type: 'text',
       unique: true,
       required: true,
-      hooks: {
-        beforeChange: [({ data }) => data?.heading?.replace(/\s+/g, '-').toLowerCase()],
-      },
+      hooks: { beforeValidate: [formatSlug('heading')] },
       admin: {
         position: 'sidebar',
+        description: {
+          en: 'The end of the event URL, e.g. "summer-camp". Accents are removed. It no longer changes when you edit the title.',
+          pt: 'O fim do URL do evento, ex: "campo-de-verao". Os acentos são retirados. Já não muda quando edita o título.',
+        },
       },
     },
     {

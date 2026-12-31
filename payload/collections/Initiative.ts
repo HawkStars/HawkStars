@@ -1,3 +1,4 @@
+import { formatSlug } from '@/payload/hooks/formatSlug';
 import type { CollectionConfig } from 'payload';
 import { anyone } from '../access/anyone';
 import { authenticated } from '../access/authenticated';
@@ -5,7 +6,6 @@ import { authenticatedAdmin } from '../access/authenticatedAdmin';
 import { GROUP_LABELS } from '../constants';
 import { PayloadImageField } from '../fields/ImageType';
 import { createRevalidateHooks } from '../utilities/revalidateCollection';
-import transformSlug from '../utilities/transformSlug';
 
 export const INITIATIVE_CACHE_TAG = 'initiatives' as const;
 const { afterChange: revalidateInitiative, afterDelete: revalidateInitiativeDelete } =
@@ -140,14 +140,7 @@ export const Initiative: CollectionConfig = {
           pt: 'Gerado a partir do título quando vazio. Reservado para uma futura página por iniciativa.',
         },
       },
-      hooks: {
-        beforeValidate: [
-          ({ value, data }) => {
-            const source = value || data?.title;
-            return typeof source === 'string' && source ? transformSlug(source) : value;
-          },
-        ],
-      },
+      hooks: { beforeValidate: [formatSlug('title')] },
     },
     {
       name: 'order',

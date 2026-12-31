@@ -1,17 +1,34 @@
+/** Letters that carry no combining mark, so Unicode decomposition leaves them as they are. */
+const SPECIAL_LETTERS: Record<string, string> = {
+  ß: 'ss',
+  æ: 'ae',
+  œ: 'oe',
+  ø: 'o',
+  đ: 'd',
+  ð: 'd',
+  ł: 'l',
+  þ: 'th',
+  ı: 'i',
+};
+
+/**
+ * Turns any text into a URL slug: lower case, no accents, words joined by single hyphens.
+ *
+ * Accented letters are converted, not dropped: "Aniversário" → "aniversario" (they used to be
+ * deleted, which published "aniversrio"), and "4º" → "4o".
+ */
 const transformSlug = (slug: string): string => {
   if (!slug) return '';
-  let transformedSlug = slug.toLowerCase();
 
-  // Replace spaces and underscores with hyphens
-  transformedSlug = transformedSlug.replace(/[\s_]+/g, '-');
-
-  // Remove any non-alphanumeric characters (except hyphens)
-  transformedSlug = transformedSlug.replace(/[^a-z0-9-]/g, '');
-
-  // Remove leading and trailing hyphens
-  transformedSlug = transformedSlug.replace(/^-+|-+$/g, '');
-
-  return transformedSlug;
+  return slug
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[ßæœøđðłþı]/g, (letter) => SPECIAL_LETTERS[letter] ?? '')
+    .replace(/[\s_\u2010-\u2015-]+/g, '-')
+    .replace(/[^a-z0-9-]/g, '')
+    .replace(/-{2,}/g, '-')
+    .replace(/^-+|-+$/g, '');
 };
 
 export default transformSlug;

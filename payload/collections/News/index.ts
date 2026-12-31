@@ -1,3 +1,4 @@
+import { formatSlug } from '@/payload/hooks/formatSlug';
 import type { CollectionConfig } from 'payload';
 import { notifyNewsChange } from './hooks';
 import { authenticated } from '@/payload/access/authenticated';
@@ -8,7 +9,6 @@ import NewsDetails from './NewsFields';
 
 import { GROUP_LABELS } from '@/payload/constants';
 import { getServerSideURL } from '@/payload/utilities/getURL';
-import transformSlug from '@/payload/utilities/transformSlug';
 
 export const NEWS_CACHE_TAG = 'news' as const;
 const { afterChange: revalidateNews, afterDelete: revalidateNewsDelete } =
@@ -69,17 +69,7 @@ export const News: CollectionConfig = {
           pt: 'O slug de URL para o artigo, ex: "meu-artigo" para www.hawkstars.com/news/meu-artigo',
         },
       },
-      hooks: {
-        beforeChange: [
-          ({ data }) => {
-            const slug = data?.slug;
-            if (!slug) return Math.random().toString(36).slice(2);
-
-            const transformedSlug = transformSlug(data.slug);
-            return transformedSlug;
-          },
-        ],
-      },
+      hooks: { beforeValidate: [formatSlug('title')] },
     },
     {
       name: 'showInArtGallery',
