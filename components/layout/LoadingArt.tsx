@@ -15,6 +15,9 @@ export const LoadingArt = ({ className, children }: { className: string; childre
   </div>
 );
 
+/** One loop of the `LogoScene` files: the logo draws itself, holds and clears. */
+export const LOGO_SCENE_MS = 3200;
+
 /**
  * A sub-site's logo drawing itself. The scene's background extends past its frame, so it
  * fills the screen at any proportion with the logo in the middle. An SVG in an `<img>`

@@ -6,7 +6,8 @@ import { hawkLogo } from '@/utils/models/images/logos';
 import { useMainAppContext } from '@/utils/contexts/AppProvider';
 import { LoadingArt } from './LoadingArt';
 import { LoadingScreen } from './LoadingScreen';
-import { SeasonalScene } from './SeasonalScene';
+import { LOADING_FREQUENCY } from '@/lib/loadingFrequency';
+import { SEASONAL_SCENE_MS, SeasonalScene } from './SeasonalScene';
 
 const LOGO_WIDTH = 240;
 
@@ -22,6 +23,9 @@ const logoMask = {
   maskPosition: 'center',
   WebkitMaskPosition: 'center',
 } as const;
+
+/** The light's first sweep across the logo: `animate-logo-shine`, delay included. */
+const LOGO_MS = 2600;
 
 /** The season's scene on seasonal dates; the Hawk Stars logo otherwise, or with reduced motion. */
 export const HawkStarsLoadingArt = () => {
@@ -41,9 +45,19 @@ export const HawkStarsLoadingArt = () => {
 };
 
 /** The main site's loading screen. */
-export const HawkStarsLoading = ({ children }: { children: ReactNode }) => (
-  <LoadingScreen art={<HawkStarsLoadingArt />}>{children}</LoadingScreen>
-);
+export const HawkStarsLoading = ({ children }: { children: ReactNode }) => {
+  const { season } = useMainAppContext();
+
+  return (
+    <LoadingScreen
+      art={<HawkStarsLoadingArt />}
+      playMs={season ? SEASONAL_SCENE_MS : LOGO_MS}
+      frequency={LOADING_FREQUENCY.seasonal}
+    >
+      {children}
+    </LoadingScreen>
+  );
+};
 
 const ShiningLogo = ({ preload }: { preload?: boolean }) => (
   <>

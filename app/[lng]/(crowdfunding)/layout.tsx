@@ -48,6 +48,7 @@ export default async function CrowdfundingLayout(props: {
 
   return (
     <html
+      suppressHydrationWarning
       lang={lng}
       className={`${inter.variable} ${oswald.variable}`}
       data-scroll-behavior='smooth'

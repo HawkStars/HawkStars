@@ -45,6 +45,7 @@ export default async function GalleryLayout(props: {
 
   return (
     <html
+      suppressHydrationWarning
       lang={lng}
       data-scroll-behavior='smooth'
       className={`${playfair.variable} ${jakarta.variable} bg-art-charcoal`}

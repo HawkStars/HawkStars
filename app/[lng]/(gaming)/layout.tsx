@@ -50,7 +50,12 @@ export default async function GamingLayout(props: {
   const season = await getCurrentSeason();
 
   return (
-    <html lang={lng} className={`${inter.variable}`} data-scroll-behavior='smooth'>
+    <html
+      suppressHydrationWarning
+      lang={lng}
+      className={`${inter.variable}`}
+      data-scroll-behavior='smooth'
+    >
       <body className='bg-gaming-bg text-gaming-text font-[Inter,sans-serif] antialiased'>
         <OrganizationJsonLd lng={lng} />
         <MotionObserver />

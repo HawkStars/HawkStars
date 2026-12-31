@@ -10,6 +10,9 @@ type SeasonalSceneProps = {
   children: ReactNode;
 };
 
+/** How long a seasonal scene plays. Shorter than its 6-second loop, so visitors don't wait that long. */
+export const SEASONAL_SCENE_MS = 4200;
+
 /**
  * The season's animated loading scene. An SVG in an `<img>` can't be paused from the
  * page, and frozen mid-story some scenes don't show the logo at all — so visitors who

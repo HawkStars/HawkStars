@@ -3,10 +3,14 @@
 import type { ReactNode } from 'react';
 import { LoadingArt } from '@/components/layout/LoadingArt';
 import { LoadingScreen } from '@/components/layout/LoadingScreen';
-import { SeasonalScene } from '@/components/layout/SeasonalScene';
+import { LOADING_FREQUENCY } from '@/lib/loadingFrequency';
+import { SEASONAL_SCENE_MS, SeasonalScene } from '@/components/layout/SeasonalScene';
 import { ImageMedia } from '@/payload/components/Media';
 import { hawkLogo } from '@/utils/models/images/logos';
 import { useMainAppContext } from '@/utils/contexts/AppProvider';
+
+/** One beat of the logo tile's `animate-pulse`. */
+const LOGO_MS = 2000;
 
 /** The season's scene on seasonal dates; the logo tile otherwise, or with reduced motion. */
 export const GamingLoadingArt = () => {
@@ -32,6 +36,16 @@ const LogoTile = ({ preload }: { preload?: boolean }) => (
 );
 
 /** The gaming site's loading screen. */
-export const GamingLoading = ({ children }: { children: ReactNode }) => (
-  <LoadingScreen art={<GamingLoadingArt />}>{children}</LoadingScreen>
-);
+export const GamingLoading = ({ children }: { children: ReactNode }) => {
+  const { season } = useMainAppContext();
+
+  return (
+    <LoadingScreen
+      art={<GamingLoadingArt />}
+      playMs={season ? SEASONAL_SCENE_MS : LOGO_MS}
+      frequency={LOADING_FREQUENCY.seasonal}
+    >
+      {children}
+    </LoadingScreen>
+  );
+};

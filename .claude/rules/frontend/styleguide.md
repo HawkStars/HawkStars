@@ -254,7 +254,9 @@ Each site owns its loading screen, next to its navbar and footer. The root layou
 | `(crowdfunding)` | `components/Crowdfunding/GlobalVillageLoading.tsx` | always Global Village |
 | `(gallery)` | `components/art/layout/GalleryLoading.tsx` | always the Art Gallery |
 
-They all pass their artwork to `LoadingScreen` (`components/layout/LoadingScreen.tsx`), which has the `<Suspense>` boundary and keeps the animation up for at least `MIN_VISIBLE_MS`.
+They all pass their artwork to `LoadingScreen` (`components/layout/LoadingScreen.tsx`), which has the `<Suspense>` boundary and keeps the animation up for the artwork's `playMs`, counted from when it has loaded: one full 3.2 s loop for `LogoScene`, and the first 4.2 s of the 6 s loop for `SeasonalScene`.
+
+Visitors don't see the animation on every load: once a day for the seasonal scene (main site and gaming share the count), once a week for Global Village and the Art Gallery. The intervals are in `LOADING_FREQUENCY` (`lib/loadingFrequency.ts`); the last showing is noted in `localStorage`. In between, `PageLoading` shows a small spinner if loading takes over 400 ms.
 
 On seasonal dates (Christmas, 25 de Abril, São Martinho…) `PageLoading` and the navbar logo use that day's artwork. The dates and their priority live in `lib/seasonal/calendar.ts`; the images in `public/images/seasonal/`. Layouts call `getCurrentSeason()` and pass it to `AppProvider`; client components read `useMainAppContext().season` (`null` on ordinary days). Visitors who prefer reduced motion always get the regular logo, in the navbar (`NavbarLogo`) and in the loading screen (`SeasonalScene`). Preview every season in Storybook: *Layout/Structure/Page Loading → All Seasons*.
 

@@ -36,6 +36,7 @@ export default async function RootLayout(props: {
 
   return (
     <html
+      suppressHydrationWarning
       lang={lng}
       data-scroll-behavior='smooth'
       data-color-mode='light'
