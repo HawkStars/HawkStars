@@ -11,6 +11,7 @@ import { Suspense } from 'react';
 import { Metadata } from 'next';
 import { getMetadataPageInfo } from '@/utils/metadata';
 import { getCurrentSeason } from '@/lib/seasonal/current';
+import { OrganizationJsonLd } from '@/components/seo/JsonLd';
 import { MotionObserver } from '@/components/ui/motion/MotionObserver';
 
 const inter = Inter({ variable: '--font-inter', subsets: ['latin'], display: 'swap' });
@@ -52,6 +53,7 @@ export default async function CrowdfundingLayout(props: {
       data-scroll-behavior='smooth'
     >
       <body className='bg-crowdfunding-bg'>
+        <OrganizationJsonLd lng={lng} />
         <MotionObserver />
         {/* Outermost, so the loading screen can read the season too. */}
         <AppProvider lng={(lng as Language) || fallbackLng} season={season}>

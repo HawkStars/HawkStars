@@ -1,4 +1,5 @@
 import { getMetadataPageInfo } from '@/utils/metadata';
+import { SITE_GET_URLS, transformUrl } from '@/utils/paths';
 import type { IconType } from 'react-icons';
 import {
   LuGlobe,
@@ -9,6 +10,7 @@ import {
   LuPlane,
 } from 'react-icons/lu';
 import { Metadata } from 'next';
+import Link from 'next/link';
 import { LanguagePageProps } from '../types';
 import { Language } from '@/i18n/settings';
 import { getServerTranslation } from '@/i18n';
@@ -42,7 +44,7 @@ async function HowToHelpUsContent({ lng }: { lng: string }) {
     <>
       <HeroSection t={t} />
       <WhyJoinSection t={t} />
-      <PathsSection t={t} />
+      <PathsSection t={t} lng={lng} />
       <HowItWorksSection t={t} />
       <CTASection t={t} />
     </>
@@ -121,7 +123,7 @@ const WhyJoinSection = ({ t }: { t: T }) => (
 
 // ── Paths: Member vs Volunteer ──
 
-const PathsSection = ({ t }: { t: T }) => (
+const PathsSection = ({ t, lng }: { t: T; lng: string }) => (
   <HawkStarsSection id='paths' spacing='default' className='bg-bege-light'>
     <div>
       <SectionTag label={t('paths_tag')} />
@@ -150,6 +152,15 @@ const PathsSection = ({ t }: { t: T }) => (
           emailSubjectKey='volunteer_email_subject'
         />
       </div>
+
+      <p className='mt-10 text-center'>
+        <Link
+          href={transformUrl(lng, SITE_GET_URLS.members_corner)}
+          className='text-green font-medium underline underline-offset-4'
+        >
+          {t('members_corner_cta')}
+        </Link>
+      </p>
     </div>
   </HawkStarsSection>
 );

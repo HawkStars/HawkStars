@@ -1,5 +1,5 @@
 import { Language } from '@/i18n/settings';
-import { BASE_URL, SITE_NAME } from '@/lib/constants';
+import { BASE_URL, SITE_LEGAL_NAME, SITE_NAME, SOCIAL_LINKS } from '@/lib/constants';
 
 type BreadcrumbItem = {
   name: string;
@@ -19,24 +19,22 @@ export function OrganizationJsonLd({ lng }: { lng: string }) {
       '@type': 'NGO',
       '@id': `${BASE_URL}/#organization`,
       name: SITE_NAME,
-      alternateName: 'Associação HawkStars',
+      legalName: SITE_LEGAL_NAME,
+      alternateName: ['Hawk Stars', 'Associação HawkStars'],
       url: BASE_URL,
       logo: `${BASE_URL}/images/logos/logo.webp`,
       description:
         lng === 'pt'
           ? 'Associação HawkStars - Educação, Inovação e Desenvolvimento em Pinhel, Portugal.'
           : 'Hawk Stars NGO — Education, Innovation and Development in Pinhel, Portugal.',
-      foundingDate: '2019',
+      foundingDate: '2022-04', // as published on the press page (i18n press.json)
       address: {
         '@type': 'PostalAddress',
         addressLocality: 'Pinhel',
+        addressRegion: 'Guarda',
         addressCountry: 'PT',
       },
-      sameAs: [
-        'https://www.facebook.com/hawkstarsngo',
-        'https://www.instagram.com/hawkstarsngo',
-        'https://www.linkedin.com/company/hawkstarsngo',
-      ],
+      sameAs: Object.values(SOCIAL_LINKS),
       // No `nonprofitStatus`: the schema.org enumeration is US-centric and the
       // value here was 'Nonprofit501c3', a claim of US 501(c)(3) charitable status
       // for a Portuguese association. Publishing a false machine-readable claim
@@ -82,6 +80,97 @@ export function BreadcrumbJsonLd({ items }: { items: BreadcrumbItem[] }) {
       name: item.name,
       item: item.url,
     })),
+  };
+
+  return (
+    <script
+      type='application/ld+json'
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
+    />
+  );
+}
+
+const BREADCRUMB_SECTIONS = {
+  news: { path: '/news', pt: 'Notícias', en: 'News' },
+  events: { path: '/events', pt: 'Eventos', en: 'Events' },
+  projects: { path: '/projects', pt: 'Projetos', en: 'Projects' },
+  erasmus: { path: '/erasmus', pt: 'Erasmus+', en: 'Erasmus+' },
+  artwork: { path: '/artwork', pt: 'Obras de Arte', en: 'Artworks' },
+  artist: { path: '/artist', pt: 'Artistas', en: 'Artists' },
+  // Curators have no list page of their own; the gallery home presents them.
+  curator: { path: '/art', pt: 'Galeria de Arte', en: 'Art Gallery' },
+} as const;
+
+/**
+ * Home › section › page trail for a detail page, shown by Google in place of the raw URL.
+ */
+export function PageBreadcrumbJsonLd({
+  section,
+  title,
+  path,
+  lng: rawLng,
+}: {
+  section: keyof typeof BREADCRUMB_SECTIONS;
+  title: string;
+  /** Path without the language, e.g. `/news/my-article`. */
+  path: string;
+  lng: string;
+}) {
+  const lng = rawLng === 'en' ? 'en' : 'pt';
+  const root = `${BASE_URL}/${lng}`;
+  const parent = BREADCRUMB_SECTIONS[section];
+
+  return (
+    <BreadcrumbJsonLd
+      items={[
+        { name: lng === 'pt' ? 'Início' : 'Home', url: root },
+        { name: parent[lng], url: `${root}${parent.path}` },
+        { name: title, url: `${root}${path}` },
+      ]}
+    />
+  );
+}
+
+/**
+ * Artwork page JSON-LD. No `offers`: the catalogue price excludes VAT, and a price that
+ * differs from what the buyer pays is worse than none.
+ */
+export function ArtworkJsonLd({
+  title,
+  description,
+  path,
+  image,
+  artist,
+  category,
+  technique,
+  year,
+  lng,
+}: {
+  title: string;
+  description?: string;
+  path: string;
+  image?: string | null;
+  artist?: { name: string; path: string };
+  category?: string | null;
+  technique?: string | null;
+  year?: number | null;
+  lng: Language;
+}) {
+  const root = `${BASE_URL}/${lng}`;
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'VisualArtwork',
+    name: title,
+    url: `${root}${path}`,
+    ...(description && { description }),
+    ...(image && { image }),
+    ...(artist && {
+      creator: { '@type': 'Person', name: artist.name, url: `${root}${artist.path}` },
+    }),
+    ...(category && { artform: category }),
+    ...(technique && { artMedium: technique }),
+    ...(year && { dateCreated: String(year) }),
+    inLanguage: lng,
   };
 
   return (

@@ -30,7 +30,7 @@ async function ErasmusContent({ lng }: { lng: string }) {
     <HawkStarsSection padding='none' cap='none' className='flex-col'>
       <NavbarVariant variant='erasmus' />
       <HeroSection t={t} />
-      <FlagshipProgrammes t={t} />
+      <FlagshipProgrammes t={t} lng={lng} />
       <MoreOpportunities t={t} />
       <HowToApply t={t} lng={lng} />
       <Eligibility t={t} />
@@ -135,16 +135,22 @@ const HeroStat = ({ value, label }: { value: string; label: string }) => (
   </div>
 );
 
-const FlagshipProgrammes = ({ t }: SectionProps) => (
+const FlagshipProgrammes = ({ t, lng }: SectionProps & { lng: string }) => (
   <section id='programmes' className='px-4 py-24 sm:px-6 lg:px-8'>
     <div className='mx-auto max-w-6xl'>
       <SectionTag label={t('flagship_tag')} />
       <h2 className='text-erasmus-dark mb-5 font-serif text-[clamp(2rem,4vw,3.2rem)] leading-tight font-bold'>
         {t('flagship_title')}
       </h2>
-      <p className='text-erasmus-muted mb-14 max-w-140 text-base leading-relaxed'>
+      <p className='text-erasmus-muted mb-6 max-w-140 text-base leading-relaxed'>
         {t('flagship_lead')}
       </p>
+      <Link
+        href={transformUrl(lng, SITE_GET_URLS.erasmus_key_action)}
+        className='text-erasmus-blue mb-14 inline-block text-sm font-semibold underline underline-offset-4'
+      >
+        {t('key_actions_cta')} →
+      </Link>
 
       <div className='border-erasmus-blue/8 bg-erasmus-blue/8 grid grid-cols-1 gap-px border sm:grid-cols-2'>
         {flagshipCards.map((card) => (

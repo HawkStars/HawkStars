@@ -11,6 +11,7 @@ import { Suspense } from 'react';
 import SkipToContent from '@/components/a11y/SkipToContent';
 import AppProvider from '@/utils/contexts/AppProvider';
 import { getCurrentSeason } from '@/lib/seasonal/current';
+import { OrganizationJsonLd } from '@/components/seo/JsonLd';
 import { MotionObserver } from '@/components/ui/motion/MotionObserver';
 
 const inter = Inter({
@@ -51,6 +52,7 @@ export default async function GamingLayout(props: {
   return (
     <html lang={lng} className={`${inter.variable}`} data-scroll-behavior='smooth'>
       <body className='bg-gaming-bg text-gaming-text font-[Inter,sans-serif] antialiased'>
+        <OrganizationJsonLd lng={lng} />
         <MotionObserver />
         {/* Background ambient effects */}
         <div className='pointer-events-none fixed inset-0 z-0'>

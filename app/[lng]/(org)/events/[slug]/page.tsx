@@ -5,11 +5,12 @@ import { prepareMetadataInfo } from '@/utils/metadata';
 import { Metadata } from 'next';
 import { getSingleHawkEventQuery } from '@/lib/payload/queries/hawkEvent';
 import EventPage from '@/components/events/EventPage';
-import { EventJsonLd } from '@/components/seo/JsonLd';
+import { EventJsonLd, PageBreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { BASE_URL, SITE_NAME } from '@/lib/constants';
 import { Suspense } from 'react';
 import { PageLoading } from '@/components/layout';
 import { getImagePayloadUrl } from '@/lib/image';
+import { metaDescription } from '@/lib/richText';
 
 // A missing document used to `return {}`, which inherits from the parent layout
 // — and (org)/layout.tsx exports no metadata at all, so a mistyped slug rendered
@@ -28,7 +29,7 @@ export async function generateMetadata(props: EventPageProps): Promise<Metadata>
 
   return prepareMetadataInfo({
     title: event.heading || '',
-    description: event.subheading || event.description,
+    description: metaDescription(event.subheading, event.description),
     image: event.image,
     url: `/events/${slug}`,
     lng: lng as Language,
@@ -64,6 +65,12 @@ const EventContent = async ({ params }: { params: EventPageProps['params'] }) =>
         location={event.location ?? undefined}
         url={`${BASE_URL}/${lng}/events/${slug}`}
         image={image?.url ?? undefined}
+      />
+      <PageBreadcrumbJsonLd
+        section='events'
+        title={event.heading || slug}
+        path={`/events/${slug}`}
+        lng={lng}
       />
       <EventPage event={event} lng={lng} />
     </>

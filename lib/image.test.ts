@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Media } from '@/payload-types';
-import { getMetaImage } from './image';
+import type { ImageType, Media } from '@/payload-types';
+import { getMetaImage, getShareImage } from './image';
 
 const media = {
   id: '690b080bd9ef49dec832db6d',
@@ -30,5 +30,28 @@ describe('getMetaImage', () => {
     expect(
       getMetaImage({ image: { relationTo: 'media', value: { ...media, url: null } } })
     ).toBeUndefined();
+  });
+});
+
+describe('getShareImage', () => {
+  const cover = { imageType: 'upload', image: { ...media, url: 'https://x/cover.jpg' } };
+  const gallery = { internalImages: [{ image: 'bare-id' }, { image: media }] };
+
+  it('prefers the SEO image, then the cover, then the gallery', () => {
+    const doc = { cover: cover as ImageType, gallery };
+    expect(getShareImage({ ...doc, meta: { image: media } })?.url).toBe(media.url);
+    expect(getShareImage(doc)?.url).toBe('https://x/cover.jpg');
+    expect(getShareImage({ gallery })?.url).toBe(media.url);
+  });
+
+  it('skips a cover group with nothing chosen in it', () => {
+    const empty = { imageType: 'upload', image: null } as ImageType;
+    expect(getShareImage({ cover: empty, gallery })?.url).toBe(media.url);
+  });
+
+  it('uses an external photo, or nothing', () => {
+    const externalImages = [{ url: 'https://x/a.jpg', alt: 'A' }];
+    expect(getShareImage({ gallery: { externalImages } })?.url).toBe('https://x/a.jpg');
+    expect(getShareImage({})).toBeUndefined();
   });
 });

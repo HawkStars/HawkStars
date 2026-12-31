@@ -4982,6 +4982,9 @@ export interface HawkEvent {
    * Last day of the event (only for multi-day events)
    */
   endDate?: string | null;
+  /**
+   * The end of the event URL, e.g. "summer-camp". Accents are removed. It no longer changes when you edit the title.
+   */
   slug: string;
   type_event?: ('local_event' | 'international_event' | 'other') | null;
   /**

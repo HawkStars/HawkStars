@@ -246,6 +246,7 @@
     "hint": "Abre o seu programa de email com a mensagem já preenchida."
   },
   "artists": {
+    "meta_title": "{{- name}} — Artista na Galeria Hawk Stars",
     "title": "Artistas",
     "subtitle": "Os criadores cujas obras integram o catálogo da Galeria de Arte Impacto Social.",
     "search_placeholder": "Pesquisar artista por nome",
@@ -278,6 +279,7 @@
     "related_title": "Obras, Artistas & Curadoria"
   },
   "curator": {
+    "meta_title": "{{- name}} — Curadoria na Galeria Hawk Stars",
     "badge": "Curadoria",
     "works": "Obras com curadoria de {{- name}}"
   },

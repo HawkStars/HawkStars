@@ -10,31 +10,32 @@ import InstagramIcon from '@/public/images/icons/socials/instagram.svg';
 import LinkedinIcon from '@/public/images/icons/socials/linkedin.svg';
 import YoutubeIcon from '@/public/images/icons/socials/youtube.svg';
 
+import { SOCIAL_LINKS } from '@/lib/constants';
 import { useTranslation } from '@/i18n/client';
 import { useLanguageCookie } from '@/utils/contexts/AppProvider';
 
 const Icons = [
   {
     icon: YoutubeIcon,
-    href: 'https://www.youtube.com/@HawkStarsNGO',
+    href: SOCIAL_LINKS.youtube,
     labelKey: 'socials.youtube',
     openInNewTab: true,
   },
   {
     icon: InstagramIcon,
-    href: 'https://www.instagram.com/hawk.starsngo',
+    href: SOCIAL_LINKS.instagram,
     labelKey: 'socials.instagram',
     openInNewTab: true,
   },
   {
     icon: FacebookIcon,
-    href: 'https://www.facebook.com/hawkstarsngo',
+    href: SOCIAL_LINKS.facebook,
     labelKey: 'socials.facebook',
     openInNewTab: true,
   },
   {
     icon: LinkedinIcon,
-    href: 'https://www.linkedin.com/company/hawkstars-ngo',
+    href: SOCIAL_LINKS.linkedin,
     labelKey: 'socials.linkedin',
     openInNewTab: true,
   },

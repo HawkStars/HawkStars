@@ -5,6 +5,7 @@ import { LanguagePageProps } from '../../types';
 import { Language } from '@/i18n/settings';
 import { getServerTranslation } from '@/i18n';
 import { HawkStarsSection } from '@/components/layout';
+import { PageBreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import Link from 'next/link';
 import { SITE_GET_URLS, transformUrl } from '@/utils/paths';
 import { comparisonRows, KAData, kaData, kaTabs, TranslationFn } from './config';
@@ -26,6 +27,12 @@ async function KeyActionContent({ lng }: { lng: string }) {
 
   return (
     <HawkStarsSection padding='none' cap='none'>
+      <PageBreadcrumbJsonLd
+        section='erasmus'
+        title={t('breadcrumb_current')}
+        path={SITE_GET_URLS.erasmus_key_action}
+        lng={lng}
+      />
       <Breadcrumb t={t} lng={lng} />
       <HeroSection t={t} />
       <div className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>

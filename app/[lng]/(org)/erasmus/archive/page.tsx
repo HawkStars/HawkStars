@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { HawkStarsSection } from '@/components/layout';
+import { PageBreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import NavbarVariant from '@/components/navbar/NavbarVariant';
 import { SectionEyebrow } from '@/components/ui/SectionHeader';
 import { getServerTranslation } from '@/i18n';
@@ -44,6 +45,12 @@ const ErasmusArchivePage = async (props: LanguagePageProps) => {
 
   return (
     <HawkStarsSection padding='none' cap='none' className='bg-erasmus-dark flex-col'>
+      <PageBreadcrumbJsonLd
+        section='erasmus'
+        title={t('breadcrumb_current')}
+        path={SITE_GET_URLS.erasmus_archive}
+        lng={lng}
+      />
       <NavbarVariant variant='erasmus' />
 
       <header className='bg-erasmus-blue relative overflow-hidden px-4 pt-24 pb-16 sm:px-6 lg:px-8 lg:pb-20'>

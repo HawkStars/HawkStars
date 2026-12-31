@@ -14,6 +14,8 @@ import {
 } from '@/lib/payload/queries/artwork';
 import { getArtCategoryLabel } from '@/payload/collections/ArtCollection/categories';
 import { formatDimensions } from '@/lib/art-gallery/dimensions';
+import { richTextToPlain } from '@/lib/richText';
+import { ArtworkJsonLd, PageBreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { Button } from '@/components/ui/button';
 import { SectionHeader } from '@/components/art/ui';
 import { ArtRichText } from '@/components/art/ui/ArtRichText';
@@ -23,13 +25,7 @@ import ArtworkSpecs from '@/components/art/artwork/ArtworkSpecs';
 import AcquisitionPanel from '@/components/art/artwork/AcquisitionPanel';
 import { ArtworkShowcaseCard } from '@/components/art/artwork/ArtworkCard';
 import RelatedGalleryNews from '@/components/art/news/RelatedGalleryNews';
-import {
-  artistUrl,
-  artworkImage,
-  curatorUrl,
-  populated,
-  richTextToPlain,
-} from '@/components/art/artwork/helpers';
+import { artistUrl, artworkImage, curatorUrl, populated } from '@/components/art/artwork/helpers';
 
 type ArtworkPageProps = { params: Promise<LanguageProps & { slug: string }> };
 
@@ -81,6 +77,23 @@ export default async function ArtworkPage(props: ArtworkPageProps) {
 
   return (
     <>
+      <ArtworkJsonLd
+        title={artwork.title}
+        description={richTextToPlain(artwork.synopsis, 300)}
+        path={`/artwork/${slug}`}
+        image={image?.url}
+        artist={artist ? { name: artist.name, path: `/artist/${artist.slug}` } : undefined}
+        category={category}
+        technique={artwork.technique}
+        year={artwork.year}
+        lng={lng}
+      />
+      <PageBreadcrumbJsonLd
+        section='artwork'
+        title={artwork.title}
+        path={`/artwork/${slug}`}
+        lng={lng}
+      />
       <nav aria-label='Breadcrumb' className='mx-auto max-w-7xl px-4 pt-6 lg:px-8'>
         <ol className='text-art-muted flex flex-wrap items-center gap-2 text-xs'>
           <li>

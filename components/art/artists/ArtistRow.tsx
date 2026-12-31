@@ -7,7 +7,8 @@ import { ImageMedia } from '@/payload/components/Media';
 import { SITE_GET_URLS, transformUrl } from '@/utils/paths';
 import { Button } from '@/components/ui/button';
 import { ArtworkCard } from '../artwork/ArtworkCard';
-import { artistUrl, richTextToPlain } from '../artwork/helpers';
+import { artistUrl } from '../artwork/helpers';
+import { richTextToPlain } from '@/lib/richText';
 import { artworkDisciplines } from './helpers';
 
 const WORKS_SHOWN = 2;

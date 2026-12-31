@@ -4,22 +4,26 @@ import { getServerTranslation } from '@/i18n';
 import { LanguageProps } from '@/components/types';
 import { prepareMetadataInfo } from '@/utils/metadata';
 import { getArtworkByArtistQuery, getSingleArtistQuery } from '@/lib/payload/queries/artwork';
+import { PageBreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { SectionHeader } from '@/components/art/ui';
 import ProfileHero from '@/components/art/profile/ProfileHero';
 import { ArtworkCard } from '@/components/art/artwork/ArtworkCard';
 import RelatedGalleryNews from '@/components/art/news/RelatedGalleryNews';
 import { artworkDisciplines } from '@/components/art/artists/helpers';
-import { richTextToPlain } from '@/components/art/artwork/helpers';
+import { richTextToPlain } from '@/lib/richText';
 
 type ArtistPageProps = { params: Promise<LanguageProps & { slug: string }> };
 
 export async function generateMetadata(props: ArtistPageProps): Promise<Metadata> {
   const { lng, slug } = await props.params;
-  const artist = await getSingleArtistQuery(slug, lng);
+  const [artist, { t }] = await Promise.all([
+    getSingleArtistQuery(slug, lng),
+    getServerTranslation(lng, 'art'),
+  ]);
   if (!artist) return {};
 
   return prepareMetadataInfo({
-    title: artist.seo?.seo?.title || artist.name,
+    title: artist.seo?.seo?.title || t('artists.meta_title', { name: artist.name }),
     description:
       artist.seo?.seo?.description || richTextToPlain(artist.description, 155) || undefined,
     image: artist.image,
@@ -40,6 +44,12 @@ export default async function ArtistPage(props: ArtistPageProps) {
 
   return (
     <>
+      <PageBreadcrumbJsonLd
+        section='artist'
+        title={artist.name}
+        path={`/artist/${slug}`}
+        lng={lng}
+      />
       <ProfileHero
         name={artist.name}
         eyebrow={artworkDisciplines(artworks, lng).join(' • ') || t('artwork.artist')}

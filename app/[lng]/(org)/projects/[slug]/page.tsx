@@ -3,7 +3,9 @@ import { LanguageProps } from '@/components/types';
 import { notFound } from 'next/navigation';
 import { Language } from '@/i18n/settings';
 import { prepareMetadataInfo } from '@/utils/metadata';
-import { getMetaImage } from '@/lib/image';
+import { getShareImage } from '@/lib/image';
+import { metaDescription } from '@/lib/richText';
+import { PageBreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { Metadata } from 'next';
 import { getSingleProjectsQuery } from '@/lib/payload/queries/projects';
 import NewsSingleGallery from '@/components/news/single/NewsSingleGallery';
@@ -32,13 +34,13 @@ export async function generateMetadata(props: ProjectPageProps): Promise<Metadat
   const project = await getSingleProjectsQuery(slug, lng as Language);
   if (!project) return notFoundMetadata();
 
-  const seoTitle = project.meta?.title ?? project.heading;
-  const seoDescription = project.meta?.description ?? project.details?.text?.substring(0, 160);
+  const seoTitle = project.meta?.title || project.heading;
+  const seoDescription = metaDescription(project.meta?.description, project.details?.text);
 
   return prepareMetadataInfo({
     title: seoTitle,
     description: seoDescription,
-    image: getMetaImage(project.meta) ?? project.coverImage,
+    image: getShareImage({ ...project, cover: project.coverImage }),
     url: `/projects/${slug}`,
     lng: lng as Language,
   });
@@ -61,6 +63,12 @@ const ProjectContent = async ({ params }: { params: ProjectPageProps['params'] }
 
   return (
     <div>
+      <PageBreadcrumbJsonLd
+        section='projects'
+        title={project.heading || slug}
+        path={`/projects/${slug}`}
+        lng={lng}
+      />
       <ProjectsSingleHero {...project} lng={lng} />
       <SingleProjectPhases details={project.details} lng={lng} />
       <SingleProjectTravelMapWrapper {...project} lng={lng} />

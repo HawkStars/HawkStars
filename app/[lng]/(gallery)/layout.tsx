@@ -9,6 +9,7 @@ import { getGallerySettings } from '@/lib/payload/queries/artwork';
 import GalleryNavbar from '@/components/art/layout/GalleryNavbar';
 import GalleryFooter from '@/components/art/layout/GalleryFooter';
 import { GalleryLoading } from '@/components/art/layout/GalleryLoading';
+import { OrganizationJsonLd } from '@/components/seo/JsonLd';
 import { MotionObserver } from '@/components/ui/motion/MotionObserver';
 
 const playfair = Playfair_Display({
@@ -49,6 +50,7 @@ export default async function GalleryLayout(props: {
       className={`${playfair.variable} ${jakarta.variable} bg-art-charcoal`}
     >
       <body className='bg-art-charcoal text-art-text font-art-sans min-h-screen antialiased'>
+        <OrganizationJsonLd lng={lng} />
         <MotionObserver />
         <AppProvider lng={lng}>
           <GalleryLoading>

@@ -6,7 +6,8 @@ import { News } from '@/payload-types';
 import { ImageMedia } from '@/payload/components/Media';
 import { SITE_GET_URLS, transformUrl } from '@/utils/paths';
 import { Placard } from '../ui';
-import { readingMinutes, richTextToPlain } from '../artwork/helpers';
+import { readingMinutes } from '../artwork/helpers';
+import { richTextToPlain } from '@/lib/richText';
 
 const galleryNewsUrl = (lng: string, article: Pick<News, 'slug'>) =>
   transformUrl(lng, `${SITE_GET_URLS.gallery_news}/${article.slug}`);

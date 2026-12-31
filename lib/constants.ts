@@ -25,6 +25,17 @@ export const SITE_NAME = 'Hawk Stars NGO';
 export const SITE_LOCALE_PT = 'pt_PT';
 export const SITE_LOCALE_EN = 'en_US';
 
+export const SITE_LEGAL_NAME =
+  'Hawk Stars – Associação para a Educação, Inovação e Desenvolvimento Social';
+
+/** Official profiles: the footer icons and the organisation's structured data both use these. */
+export const SOCIAL_LINKS = {
+  youtube: 'https://www.youtube.com/@HawkStarsNGO',
+  instagram: 'https://www.instagram.com/hawk.starsngo',
+  facebook: 'https://www.facebook.com/hawkstarsngo',
+  linkedin: 'https://www.linkedin.com/company/hawkstars-ngo',
+} as const;
+
 /** Google Analytics */
 export const GA_MEASUREMENT_ID = 'G-PEH83S3H3K';
 

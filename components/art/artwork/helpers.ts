@@ -3,6 +3,7 @@ import type { Artist, Artwork, Curator, Media } from '@/payload-types';
 import { getArtCategoryLabel } from '@/payload/collections/ArtCollection/categories';
 import { formatDimensions } from '@/lib/art-gallery/dimensions';
 import { transformUrl } from '@/utils/paths';
+import { richTextToPlain } from '@/lib/richText';
 
 export const artworkUrl = (lng: string, artwork: Pick<Artwork, 'slug'>) =>
   transformUrl(lng, `/artwork/${artwork.slug}`);
@@ -34,24 +35,6 @@ export const categoryAndYear = (artwork: Artwork, lng: 'pt' | 'en') =>
 /** "Óleo sobre linho • 120 × 95 cm (sem moldura)", skipping whatever is missing. */
 export const artworkSpecs = (artwork: Artwork, lng: 'pt' | 'en') =>
   [artwork.technique, formatDimensions(artwork, lng)].filter(Boolean).join(' • ');
-
-type LexicalNode = { text?: string; children?: LexicalNode[] };
-
-/** Flattens Payload/Lexical rich text into plain text, for short excerpts. */
-export function richTextToPlain(data: unknown, maxLength?: number): string {
-  const root = (data as { root?: LexicalNode } | null | undefined)?.root;
-  if (!root) return '';
-
-  const blocks: string[] = [];
-  const collect = (node: LexicalNode): string =>
-    node.text ?? (node.children ?? []).map(collect).join('');
-  for (const child of root.children ?? []) blocks.push(collect(child));
-
-  const text = blocks.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
-  if (!maxLength || text.length <= maxLength) return text;
-  const cut = text.lastIndexOf(' ', maxLength);
-  return `${text.slice(0, cut > 0 ? cut : maxLength)}…`;
-}
 
 const WORDS_PER_MINUTE = 200;
 

@@ -4,8 +4,9 @@ import { Language } from '@/i18n/settings';
 import { getSingleNewsSlug } from '@/lib/payload/queries/news';
 import { prepareMetadataInfo } from '@/utils/metadata';
 import { LanguageProps } from '@/components/types';
-import { getImagePayloadUrl, getMetaImage } from '@/lib/image';
-import { ArticleJsonLd } from '@/components/seo/JsonLd';
+import { getImagePayloadUrl, getShareImage } from '@/lib/image';
+import { metaDescription } from '@/lib/richText';
+import { ArticleJsonLd, PageBreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { BASE_URL, SITE_NAME } from '@/lib/constants';
 import NewsSingleHero from '@/components/news/single/NewsSingleHero';
 import NewsSingleHeroNoImage from '@/components/news/single/NewsSingleHeroNoImage';
@@ -36,10 +37,9 @@ export async function generateMetadata(props: NewsSlugPageProps): Promise<Metada
   if (!article) return notFoundMetadata();
 
   return prepareMetadataInfo({
-    title: article.meta?.title ?? article.title,
-    description: article.meta?.description,
-    // SEO override (a Media upload) first, then the article's own ImageType hero.
-    image: getMetaImage(article.meta) ?? article.mainImage,
+    title: article.meta?.title || article.title,
+    description: metaDescription(article.meta?.description, article.lead, article.details?.text),
+    image: getShareImage({ ...article, cover: article.mainImage }),
     url: `/news/${slug}`,
     lng: lng as Language,
   });
@@ -69,11 +69,17 @@ const NewsArticleContent = async ({ params }: { params: NewsSlugPageProps['param
       <ArticleJsonLd
         title={title}
         url={`${BASE_URL}/${lng}/news/${slug}`}
-        image={heroImage?.url || undefined}
+        description={metaDescription(
+          article.meta?.description,
+          article.lead,
+          article.details?.text
+        )}
+        image={getShareImage({ ...article, cover: mainImage })?.url}
         publishedAt={publishedAt ?? undefined}
         modifiedAt={article?.updatedAt ?? undefined}
         lng={lng as Language}
       />
+      <PageBreadcrumbJsonLd section='news' title={title} path={`/news/${slug}`} lng={lng} />
       {/* ── Hero ── */}
       {heroImage ? (
         <NewsSingleHero {...article} heroImage={heroImage} lng={lng as Language} />

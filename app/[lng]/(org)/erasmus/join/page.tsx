@@ -5,6 +5,7 @@ import { LanguagePageProps } from '../../types';
 import { Language } from '@/i18n/settings';
 import { getServerTranslation } from '@/i18n';
 import { HawkStarsSection } from '@/components/layout';
+import { PageBreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import NavbarVariant from '@/components/navbar/NavbarVariant';
 import { SectionEyebrow } from '@/components/ui/SectionHeader';
 import { SITE_GET_URLS, transformUrl } from '@/utils/paths';
@@ -30,6 +31,12 @@ const ErasmusJoinPage = async (props: LanguagePageProps) => {
 
   return (
     <HawkStarsSection padding='none' cap='none' className='flex-col'>
+      <PageBreadcrumbJsonLd
+        section='erasmus'
+        title={t('breadcrumb_current')}
+        path={SITE_GET_URLS.erasmus_join}
+        lng={lng}
+      />
       <NavbarVariant variant='erasmus' />
       <Breadcrumb t={t} lng={lng} />
       <HeroSection t={t} lng={lng} />

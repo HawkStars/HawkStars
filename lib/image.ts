@@ -1,4 +1,4 @@
-import { ImageType, Media } from '@/payload-types';
+import { ImageType, Media, MultiImageType } from '@/payload-types';
 
 /**
  * Shared neutral blur placeholder (1x1 neutral-200 #e5e5e5 PNG). Fallback for
@@ -64,7 +64,7 @@ const isImageType = (obj: unknown): obj is ImageType => {
 };
 
 const createOGImageUrl = (
-  image?: ImageType | Media | string | null
+  image?: ImageType | Media | CustomImageProps | string | null
 ): CustomImageProps | undefined => {
   if (isImageType(image)) return getImagePayloadUrl(image);
   if (typeof image === 'string') return { url: image, alt: undefined };
@@ -101,4 +101,29 @@ const getMetaImage = (
   return value && typeof value === 'object' && value.url ? value : undefined;
 };
 
-export { getImagePayloadUrl, createOGImageUrl, getMetaImage };
+/** First photo of a gallery, as a share image for documents without a cover. */
+const getFirstGalleryImage = (gallery?: MultiImageType | null): CustomImageProps | undefined => {
+  const internal = gallery?.internalImages?.find(
+    ({ image }) => image && typeof image === 'object' && image.url
+  )?.image as Media | undefined;
+  if (internal) return createOGImageUrl(internal);
+
+  const external = gallery?.externalImages?.find(({ url }) => url);
+  return external ? { url: external.url, alt: external.alt } : undefined;
+};
+
+/**
+ * The image that represents a document when it is shared: the SEO tab's image, then its
+ * cover, then the first gallery photo. A cover group can exist with nothing chosen in it,
+ * so each candidate only counts when it resolves to a URL.
+ */
+const getShareImage = (doc: {
+  meta?: Parameters<typeof getMetaImage>[0];
+  cover?: ImageType | Media | string | null;
+  gallery?: MultiImageType | null;
+}): CustomImageProps | undefined => {
+  const candidates = [createOGImageUrl(getMetaImage(doc.meta)), createOGImageUrl(doc.cover)];
+  return candidates.find((image) => image?.url) ?? getFirstGalleryImage(doc.gallery);
+};
+
+export { getImagePayloadUrl, createOGImageUrl, getMetaImage, getShareImage };

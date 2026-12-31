@@ -6,7 +6,8 @@ import { Curator } from '@/payload-types';
 import { ImageMedia } from '@/payload/components/Media';
 import { Button } from '@/components/ui/button';
 import { SectionHeader } from '../ui';
-import { curatorUrl, richTextToPlain } from '../artwork/helpers';
+import { curatorUrl } from '../artwork/helpers';
+import { richTextToPlain } from '@/lib/richText';
 
 /**
  * Overview of the curators on the gallery home page: photo, role and a short

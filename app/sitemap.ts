@@ -12,6 +12,21 @@ import { ART_COLLECTION_CACHE_TAG } from '@/payload/collections/ArtCollection';
 import { ARTIST_CACHE_TAG } from '@/payload/collections/Artist';
 import { CURATOR_CACHE_TAG } from '@/payload/collections/Curator';
 
+/** Escapes the URL and lists its translation, so crawlers pair the two languages. */
+const withLanguageAlternates = (
+  entry: MetadataRoute.Sitemap[number]
+): MetadataRoute.Sitemap[number] => {
+  const url = encodeURI(entry.url);
+  const path = url.slice(BASE_URL.length).replace(/^\/(?:pt|en)(?=\/|$)/, '');
+  return {
+    ...entry,
+    url,
+    alternates: {
+      languages: Object.fromEntries(languages.map((lng) => [lng, `${BASE_URL}/${lng}${path}`])),
+    },
+  };
+};
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return buildSitemap();
 }
@@ -204,5 +219,5 @@ async function buildSitemap(): Promise<MetadataRoute.Sitemap> {
     Sentry.captureException(error);
   }
 
-  return sitemapRoutes;
+  return sitemapRoutes.map(withLanguageAlternates);
 }

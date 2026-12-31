@@ -135,13 +135,20 @@ const Navbar: FC<NavbarProps> = ({ headerInfo, lng }) => {
               : 'pointer-events-none invisible -translate-y-1 opacity-0'
           )}
         >
-          {shownMenu && (
-            <DropdownComponent
-              title={shownMenu.dropdown?.dropdownTitle}
-              links={shownMenu.dropdown?.links}
-              structure={shownMenu.dropdown?.structure as 'single-column' | 'two-columns'}
-            />
-          )}
+          {/* Every menu is rendered and all but the shown one hidden: the links have to be in
+              the HTML for search engines to find those pages. Hidden images stay unloaded. */}
+          {columns.map((column) => {
+            if (!column.isMultiColumn) return null;
+            return (
+              <div key={column.id} className={cn(column !== shownMenu && 'hidden')}>
+                <DropdownComponent
+                  title={column.dropdown?.dropdownTitle}
+                  links={column.dropdown?.links}
+                  structure={column.dropdown?.structure as 'single-column' | 'two-columns'}
+                />
+              </div>
+            );
+          })}
         </div>
       </nav>
     </header>

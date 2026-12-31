@@ -7,7 +7,8 @@ import { LanguageProps } from '@/components/types';
 import { prepareMetadataInfo } from '@/utils/metadata';
 import { SITE_GET_URLS, transformUrl } from '@/utils/paths';
 import { BASE_URL } from '@/lib/constants';
-import { getImagePayloadUrl, getMetaImage } from '@/lib/image';
+import { getImagePayloadUrl, getShareImage } from '@/lib/image';
+import { metaDescription } from '@/lib/richText';
 import { getSingleNewsSlug } from '@/lib/payload/queries/news';
 import { ImageMedia } from '@/payload/components/Media';
 import { ArticleJsonLd } from '@/components/seo/JsonLd';
@@ -24,10 +25,12 @@ export async function generateMetadata(props: GalleryArticlePageProps): Promise<
   if (!article) return {};
 
   return prepareMetadataInfo({
-    title: article.meta?.title ?? article.title,
-    description: article.meta?.description,
-    image: getMetaImage(article.meta) ?? getImagePayloadUrl(article.mainImage)?.url,
-    url: `${SITE_GET_URLS.gallery_news}/${slug}`,
+    title: article.meta?.title || article.title,
+    description: metaDescription(article.meta?.description, article.lead, article.details?.text),
+    image: getShareImage({ ...article, cover: article.mainImage }),
+    // The same article is published at /news/[slug]. Both name that one as canonical, so
+    // search engines don't treat them as competing copies.
+    url: `${SITE_GET_URLS.news}/${slug}`,
     lng,
   });
 }
@@ -48,7 +51,12 @@ export default async function GalleryArticlePage(props: GalleryArticlePageProps)
     <>
       <ArticleJsonLd
         title={article.title}
-        url={`${BASE_URL}/${lng}${SITE_GET_URLS.gallery_news}/${slug}`}
+        description={metaDescription(
+          article.meta?.description,
+          article.lead,
+          article.details?.text
+        )}
+        url={`${BASE_URL}/${lng}${SITE_GET_URLS.news}/${slug}`}
         image={heroImage?.url || undefined}
         publishedAt={article.publishedAt ?? undefined}
         modifiedAt={article.updatedAt ?? undefined}

@@ -5,23 +5,36 @@ import { LanguageProps } from '@/components/types';
 import { prepareMetadataInfo } from '@/utils/metadata';
 import { getMetaImage } from '@/lib/image';
 import { getArtworkByCuratorQuery, getSingleCuratorQuery } from '@/lib/payload/queries/artwork';
+import { PageBreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { SectionHeader } from '@/components/art/ui';
 import ProfileHero from '@/components/art/profile/ProfileHero';
 import { ArtworkCard } from '@/components/art/artwork/ArtworkCard';
 import RelatedGalleryNews from '@/components/art/news/RelatedGalleryNews';
-import { richTextToPlain } from '@/components/art/artwork/helpers';
+import { metaDescription, richTextToPlain } from '@/lib/richText';
 
 type CuratorPageProps = { params: Promise<LanguageProps & { slug: string }> };
 
 export async function generateMetadata(props: CuratorPageProps): Promise<Metadata> {
   const { lng, slug } = await props.params;
-  const curator = await getSingleCuratorQuery(slug, lng);
+  const [curator, { t }] = await Promise.all([
+    getSingleCuratorQuery(slug, lng),
+    getServerTranslation(lng, 'art'),
+  ]);
   if (!curator) return {};
 
+  // Some curators are also artists with their own page and the same biography, so the title
+  // and description have to say this page is about their curating.
+  const seoTitle = curator.meta?.title?.trim();
+  const intro = t('curator.works', { name: curator.name });
+
   return prepareMetadataInfo({
-    title: curator.meta?.title || curator.name,
+    title:
+      seoTitle && seoTitle !== curator.name
+        ? seoTitle
+        : t('curator.meta_title', { name: curator.name }),
     description:
-      curator?.meta?.description || richTextToPlain(curator.description, 155) || undefined,
+      curator.meta?.description ||
+      metaDescription(null, `${intro}. ${richTextToPlain(curator.description)}`),
     image: getMetaImage(curator.meta) ?? curator.image,
     url: `/curator/${slug}`,
     lng,
@@ -40,6 +53,12 @@ export default async function CuratorPage(props: CuratorPageProps) {
 
   return (
     <>
+      <PageBreadcrumbJsonLd
+        section='curator'
+        title={curator.name}
+        path={`/curator/${slug}`}
+        lng={lng}
+      />
       <ProfileHero
         name={curator.name}
         eyebrow={t('curator.badge')}
