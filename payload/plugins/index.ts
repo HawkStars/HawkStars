@@ -29,7 +29,7 @@ export const plugins: Plugin[] = [
       'curators',
       'initiatives',
     ],
-    globals: ['events-list', 'projects-list', 'main-page', 'news-list'],
+    globals: ['events-list', 'projects-list', 'news-list'],
     uploadsCollection: 'media',
     interfaceName: 'meta',
   }),

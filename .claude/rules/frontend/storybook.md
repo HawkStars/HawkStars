@@ -153,7 +153,7 @@ Stories are organized into categories via the `title` field in `meta`. Use these
 
 | Category          | Used for                       | Example titles                                                      |
 | ----------------- | ------------------------------ | ------------------------------------------------------------------- |
-| `Hero/`           | Hero block variants            | `Hero/Simple`, `Hero/HeroSlideshow`, `Hero/HeroWithBackgroundImage` |
+| `Hero/`           | Hero block variants            | `Hero/Simple`, `Hero/HeroWithBackgroundImage`                       |
 | `Section/`        | Content section blocks         | `Section/Content With Image`, `Section/CampaignCountdownBlock`      |
 | `Content/`        | Data display blocks            | `Content/SectionTitleBlock`, `Content/DataGridBlock`                |
 | `Cards/`          | Card-based blocks              | `Cards/SocialProofBlock`                                            |
@@ -163,8 +163,8 @@ Stories are organized into categories via the `title` field in `meta`. Use these
 | `News & Events/`  | News, events, agenda blocks    | `News & Events/Latest News`, `News & Events/AgendaBlock`            |
 | `Organization/`   | Sponsors, team blocks          | `Organization/Sponsors`                                             |
 | `Extra/`          | Miscellaneous blocks           | `Extra/FAQBlock`, `Extra/DonationProgressBlock`                     |
-| `Blocks/`         | Generic blocks                 | `Blocks/BentoGrid`                                                  |
-| `Utils/`          | UI primitives and utilities    | `Utils/Button`, `Utils/Spinner`, `Utils/Typography`, `Utils/Colors` |
+| `Blocks/`         | Generic blocks                 | `Blocks/Info/FAQ`                                                   |
+| `Utils/`          | UI primitives and utilities    | `Utils/Button`, `Utils/Typography`, `Utils/Colors`                  |
 | `Header/`         | Navbar and dropdown components | `Header/Navbar`, `Header/DropdownV1`                                |
 | `Navigation/`     | Footer                         | `Navigation/Footer`                                                 |
 

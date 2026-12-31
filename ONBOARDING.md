@@ -53,7 +53,7 @@ Under `app/[lng]/(org)/`: home (`page.tsx`), `art`/`artwork`/`curator` (the soci
 
 **Collections** (declaration order in `payload.config.ts`): `Users` (admin auth, a single `isAdmin` role flag rather than a separate roles collection), `Media`, `Documents`, `ArtCollection` (artworks), `BoardMember`, `Contribution`, `Curator`, `HawkProject`, `HawkEvent`, `MemberProject`, `Partner`, `Sponsor`, `Pages`, `News`, `Notification`.
 
-**Globals**: `Header`, `Footer`, `MainPage` (homepage), `NewsList`/`ProjectsList`/`EventsList` (per-section listing-page config), `Settings` (exported as `WebsiteSettings`, slug `settings`), `CrowdfundingSettings`.
+**Globals**: `Header`, `Footer`, `NewsList`/`ProjectsList`/`EventsList` (per-section listing-page config), `Settings` (exported as `WebsiteSettings`, slug `settings`), `CrowdfundingSettings`.
 
 **Access control** (`payload/access/`): three composable functions — `anyone`, `authenticated`, `authenticatedAdmin` (`user.isAdmin`) — plus `authenticatedOrPublished` for the drafts-enabled collections. Every account belongs to a person associated with the NGO and is created by an admin (there is no public sign-up), and there are two tiers: **User** (any account — creates, edits and publishes all content) and **Admin** (`isAdmin` — adds deletes, users, settings and donations). There is no editor tier; the `isEditor` flag and `authenticatedEditor` were removed in September 2026 because with two tiers they were identical to `authenticated`. `.claude/access-control.md` is the canonical description.
 

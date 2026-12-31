@@ -7,10 +7,8 @@ import type {
   VideoBlock as VideoBlockProps,
   TestimonialBlock as TestimonialBlockProps,
   GlobalVillageAboutSectionBlock as GlobalVillageAboutSectionBlockProps,
-  HeroSlideshowBlock as HeroSlideshowBlockProps,
   MultiRowImageBlock as MultiRowImageProps,
   TitleDescriptionBlock as TitleDescriptionBlockProps,
-  BentoGridBlock as BentoGridBlockProps,
   StatsBlock as StatsBlockProps,
   AccordionBlock as AccordionBlockProps,
   SimpleGallery as SimpleGalleryBlockProps,
@@ -61,10 +59,8 @@ export type BlockNodeTypes = SerializedBlockNode<
   | VideoBlockProps
   | TestimonialBlockProps
   | GlobalVillageAboutSectionBlockProps
-  | HeroSlideshowBlockProps
   | MultiRowImageProps
   | TitleDescriptionBlockProps
-  | BentoGridBlockProps
   | StatsBlockProps
   | AccordionBlockProps
   | SimpleGalleryBlockProps

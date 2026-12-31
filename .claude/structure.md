@@ -54,7 +54,7 @@ payload/                    # Payload CMS configuration
 ├── collections/            # Content types: Users, Media, Pages, News, HawkProject,
 │                           #   HawkEvent, ArtCollection, BoardMember, Contribution,
 │                           #   Curator, Partner, Sponsor, Notification, Documents
-├── globals/                # Header, Footer, MainPage, NewsList, ProjectsList,
+├── globals/                # Header, Footer, NewsList, ProjectsList,
 │                           #   EventsList, WebsiteSettings, CrowdfundingSettings
 ├── components/             # Admin UI components (Logo, RichText, LivePreview, admin panels)
 ├── fields/                 # Custom fields (Link, Image, SectionID, etc.)

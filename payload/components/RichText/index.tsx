@@ -30,7 +30,6 @@ import Paragraph from '../utils/paragraph';
 import MultiRowImage from '@/payload/blocks/MultiRowImage/Component';
 import { TitleDescriptionBlock } from '@/payload/blocks/TitleDescriptionBlock/Component';
 import { NodeTypes } from './config';
-import BentoGridBlock from '@/payload/blocks/BentoGridBlock/Component';
 import Heading from '../utils/heading';
 import { StatsBlock } from '@/payload/blocks/StatsBlock/Component';
 import { AccordionBlock } from '@/payload/blocks/AccordionBlock/Component';
@@ -99,8 +98,8 @@ const makeInternalDocToHref =
  * Storybook. Building it lazily defers every binding read to first render,
  * by which point all modules in the cycle are fully initialized.
  */
-// Client blocks are code-split. RichText backs the homepage and every CMS page, and
-// importing all 45 blocks statically meant a page containing only a Hero and a
+// Client blocks are code-split. RichText backs every CMS page, and
+// importing all the blocks statically meant a page containing only a Hero and a
 // MediaBlock still shipped the JS for the donation widget, the agenda calendar, embla
 // and every carousel block. `dynamic()` without `ssr: false` keeps them
 // server-rendered — only the client chunk is deferred to when the block is used.
@@ -126,9 +125,6 @@ const DonationWidgetBlock = dynamic(() =>
 );
 const FAQBlock = dynamic(() =>
   import('@/payload/blocks/FAQBlock/Component').then((m) => m.FAQBlock)
-);
-const HeroSlideshowBlock = dynamic(() =>
-  import('@/payload/blocks/HeroSlideshowBlock/Component').then((m) => m.HeroSlideshowBlock)
 );
 const ImageComparisonSliderBlock = dynamic(() =>
   import('@/payload/blocks/ImageComparisonSliderBlock/Component').then(
@@ -165,14 +161,12 @@ const getBlockComponents = (): Record<string, ComponentType<any>> => ({
   cta: CallToActionBlock,
   hero: HeroBlock,
   heroWithBackgroundImage: HeroWithBackgroundImageBlock,
-  heroSlideshowBlock: HeroSlideshowBlock,
   contentWithImage: ContentWithImageBlock,
   videoBlock: VideoBlock,
   testimonialBlock: TestimonialBlock,
   globalVillageAboutSection: GlobalVillageAboutSectionBlockComponent,
   multiRowImage: MultiRowImage,
   titleDescriptionBlock: TitleDescriptionBlock,
-  bentoGrid: BentoGridBlock,
   statsBlock: StatsBlock,
   accordion: AccordionBlock,
   simpleGallery: SimpleGallery,

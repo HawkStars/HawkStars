@@ -140,7 +140,7 @@ export const Header: GlobalConfig = {
 };
 ```
 
-- Global slugs use `camelCase` (e.g., `'header'`, `'mainPage'`, `'crowdfundingSettings'`).
+- Global slugs use `camelCase` (e.g., `'header'`, `'footer'`, `'crowdfundingSettings'`).
 - Always add an `afterChange` revalidation hook for globals that affect the frontend (header, footer, settings pages).
 - Label globals with localized strings when the slug is displayed to editors in both languages.
 
