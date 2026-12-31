@@ -164,7 +164,7 @@ Stories are organized into categories via the `title` field in `meta`. Use these
 | `Organization/`   | Sponsors, team blocks          | `Organization/Sponsors`                                             |
 | `Extra/`          | Miscellaneous blocks           | `Extra/FAQBlock`, `Extra/DonationProgressBlock`                     |
 | `Blocks/`         | Generic blocks                 | `Blocks/BentoGrid`                                                  |
-| `Utils/`          | UI primitives and utilities    | `Utils/Button`, `Utils/Spinner`, `Utils/Typography`, `Utils/Colors` |
+| `Utils/`          | UI primitives and utilities    | `Utils/Button`, `Utils/Typography`, `Utils/Colors`                  |
 | `Header/`         | Navbar and dropdown components | `Header/Navbar`, `Header/DropdownV1`                                |
 | `Navigation/`     | Footer                         | `Navigation/Footer`                                                 |
 

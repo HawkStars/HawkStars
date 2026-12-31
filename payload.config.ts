@@ -49,7 +49,6 @@ import { Pages } from './payload/collections/Pages';
 import { ImpactReport } from './payload/collections/ImpactReport';
 import { plugins } from './payload/plugins';
 import { HawkProject } from './payload/collections/HawkProject';
-import { MainPage } from './payload/globals/MainPage/config';
 import { DefaultBlocks } from './payload/blocks';
 import { NewsList } from './payload/globals/NewsList/config';
 import { ProjectsList } from './payload/globals/ProjectsList/config';
@@ -157,7 +156,6 @@ export default buildConfig({
         { label: 'Desktop', name: 'desktop', width: 1440, height: 900 },
       ],
       collections: ['pages', 'news', 'hawk_projects', 'hawk_events'],
-      globals: ['main-page'],
       url: ({ data, collectionConfig, locale }) => {
         const baseUrl = getServerSideURL();
         const lang = locale?.code || 'pt';
@@ -204,7 +202,6 @@ export default buildConfig({
   globals: [
     Header,
     Footer,
-    MainPage,
     NewsList,
     ProjectsList,
     EventsList,

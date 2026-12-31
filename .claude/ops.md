@@ -50,7 +50,6 @@ If the secret is absent the job logs a skip and passes, so forks and secret-less
 - **Sentry**: Error tracking + performance monitoring (org: `hawkstars`, project: `website`)
 - **EasyPay**: Portuguese payment gateway for donations (test + production APIs)
 - **Google APIs**: Gmail OAuth2 (email sending), Google Drive (document storage)
-- **Instagram**: Graph API for social feed (token auto-refreshed via Payload job)
 - **Leaflet**: Interactive maps for partners page
 - **Chromatic**: Visual regression testing for Storybook
 

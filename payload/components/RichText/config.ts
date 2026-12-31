@@ -37,7 +37,6 @@ import type {
   LatestNewsBlock as LatestNewsBlockProps,
   GrowthVisionBlock as GrowthVisionBlockProps,
   WhyHereWhyNowBlock as WhyHereWhyNowBlockProps,
-  InstagramBlock as InstagramBlockProps,
   AgendaBlock as AgendaBlockProps,
   CrowdfundingImageBannerBlock as CrowdfundingImageBannerBlockProps,
   SectionListBlock as SectionListBlockProps,
@@ -92,7 +91,6 @@ export type BlockNodeTypes = SerializedBlockNode<
   | LatestNewsBlockProps
   | GrowthVisionBlockProps
   | WhyHereWhyNowBlockProps
-  | InstagramBlockProps
   | AgendaBlockProps
   | CrowdfundingImageBannerBlockProps
   | SectionListBlockProps

@@ -45,7 +45,7 @@ const config: StorybookConfig = {
     // to do with the dependency that caused it.
     //
     // `react-day-picker/locale` is reached only from components/ui/calendar.tsx,
-    // via Calendar.stories.tsx and DatePicker.stories.tsx. Add an entry here
+    // via Calendar.stories.tsx. Add an entry here
     // whenever a story graph gains a new bare import from a subpath like this.
     config.optimizeDeps = {
       ...config.optimizeDeps,
