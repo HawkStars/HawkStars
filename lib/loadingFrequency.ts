@@ -22,9 +22,19 @@ export const LOADING_FREQUENCY = {
  * `everyMs` also applies to visitors who already have one. Without storage (blocked by
  * the browser) the animation is always due.
  *
+ * Never due for bots: they keep no storage, so every page they render would be covered by
+ * the animation. The pattern skips "Cubot", a phone brand.
+ *
  * Must stay self-contained: `loadingScript` sends its source to the browser.
  */
 export function claimLoading(storageKey: string, everyMs: number): boolean {
+  if (
+    /(^|[^u])bot|crawl|spider|slurp|facebookexternalhit|Google-InspectionTool/i.test(
+      navigator.userAgent
+    )
+  ) {
+    return false;
+  }
   try {
     const now = Date.now();
     const age = now - Number(localStorage.getItem(storageKey) ?? NaN);

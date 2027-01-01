@@ -67,6 +67,29 @@ describe('claimLoading', () => {
     expect(claim(seasonal)).toBe(true);
   });
 
+  it.each([
+    'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+    'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)',
+    'Mozilla/5.0 (compatible; Google-InspectionTool/1.0;)',
+    'facebookexternalhit/1.1',
+  ])('never shows the animation to a bot: %s', (userAgent) => {
+    vi.stubGlobal('navigator', { userAgent });
+    expect(claim(seasonal)).toBe(false);
+
+    const dataset: Record<string, string> = {};
+    vi.stubGlobal('document', { documentElement: { dataset }, addEventListener: vi.fn() });
+    new Function(loadingScript(seasonal))();
+    expect(dataset).toEqual({ loadingSeen: '' });
+  });
+
+  it.each([
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1',
+    'Mozilla/5.0 (Linux; Android 13; CUBOT P80) AppleWebKit/537.36 Chrome/140.0 Mobile',
+  ])('shows the animation to a person: %s', (userAgent) => {
+    vi.stubGlobal('navigator', { userAgent });
+    expect(claim(seasonal)).toBe(true);
+  });
+
   it('runs as an inline script', () => {
     const dataset: Record<string, string> = {};
     vi.stubGlobal('document', { documentElement: { dataset }, addEventListener: vi.fn() });
